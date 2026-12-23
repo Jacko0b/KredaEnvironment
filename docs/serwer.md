@@ -8,27 +8,36 @@ Program w Go z repo [KredaServer](https://github.com/Jacko0b/KredaServer/tree/ro
 
 | Miejsce | Za co odpowiada |
 |---|---|
-| `cmd/kreda` | czyta ustawienia, otwiera bazę, składa serwisy, uruchamia serwer HTTP i zamyka go po SIGTERM |
-| `internal/serwer` | adresy HTTP, podawanie strony, nagłówki bezpieczeństwa i odmowa zmian z obcych stron |
-| `internal/konta` | tworzenie tablic i sprawdzanie, czy istnieją |
+| `cmd/kreda` | [komendy](uruchamianie.md#pierwsze-konto-i-zapomniane-hasło) `konto` i `haslo`, a bez argumentów: czyta ustawienia, otwiera bazę, składa serwisy, uruchamia serwer HTTP i zamyka go po SIGTERM |
+| `internal/serwer` | [tabela adresów HTTP](#kto-może-wejść) z wymaganym prawem, ciasteczko sesji, podawanie strony, nagłówki bezpieczeństwa i odmowa zmian z obcych stron |
+| `internal/konta` | hasła, spowalnianie zgadywania, sesje, tablice i ich właściciele, przepustki |
 | `internal/magazyn` | baza w pliku: połączenia, [migracje](dane.md#migracje) i zapytania SQL |
 | `buduj.sh` | jedyne miejsce z poleceniem budowania serwera, używane przez bramkę i Dockerfile z KredaEnvironment |
 
-Serwer potrafi utworzyć tablicę i sprawdzić, czy istnieje. Nie ma kont ani uprawnień: kto może połączyć się z serwerem,
-ten może tworzyć tablice i pytać o nie. Rysunków nie przyjmuje.
+Serwer loguje osoby, tworzy tablice i pokazuje je tylko ich członkom. Zapraszać jeszcze nie można, więc jedynym członkiem
+jest właściciel. Rysunków serwer nie przyjmuje.
 
 Przy starcie serwer najpierw wykonuje migracje i wczytuje stronę, a dopiero potem przyjmuje ruch. Po SIGTERM czeka do
 3 sekund na trwające żądania, niedokończone przerywa i zamyka bazę.
 
+## Kto może wejść
+
+Wszystkie adresy są w jednej tabeli w `internal/serwer/adresy.go`. Przy każdym stoi prawo: `kazdy`, `zalogowany` albo
+`czlonek`. Adres bez prawa zatrzymuje start serwera. Test `cmd/kreda/dostep_test.go` przechodzi po całej tabeli bez sesji
+i jako obca osoba, więc nowy adres trafia do niego sam.
+
+Członek tablicy dostaje **przepustkę** (`konta.Przepustka`): dowód, że `konta` sprawdziły, kto, na której tablicy i co może.
+Inne pakiety przyjmują ją zamiast identyfikatora tablicy i nie umieją jej wypełnić, a pusta jest odrzucana.
+
 ## Plan: serwisy w jednym programie
 
 Kod w `internal/` dzieli się na serwisy rozdzielone jak osobne programy, ale działające w jednym procesie.
-Na razie istnieją `serwer`, `magazyn` i początek `konta`.
+Na razie istnieją `serwer`, `magazyn` i `konta`.
 
 | Serwis | Za co ma odpowiadać |
 |---|---|
 | `serwer` | dodatkowo przyjęcie WebSocketu. Bez dostępu do bazy. |
-| `konta` | hasła, sesje, zaproszenia, członkowie tablic i przepustki mówiące, kto co może |
+| `konta` | dodatkowo zaproszenia i zarządzanie członkami tablic |
 | `pokoj` | życie jednej otwartej tablicy: osoby, kursory, widoki, zmiany na żywo |
 | `obrazy` | pliki obrazów na dysku |
 | `protokol` | kształt wiadomości i sprawdzanie danych od przeglądarki |

@@ -9,15 +9,17 @@ jest zawsze oznaczone słowem **Plan**.
 przeglądarka: klient w React
   │ strona i /api pod jednym adresem
   ▼
-serwer w Go ──► kreda.db (lista tablic)
+serwer w Go ──► kreda.db (konta, sesje i tablice)
 ```
 
 1. Serwer podaje przeglądarce zbudowaną stronę.
-2. Na stronie powitalnej wpisujesz login. Klient prosi serwer o nową tablicę i przechodzi pod jej adres.
-3. Na tablicy rysujesz i mażesz, ale tylko u siebie. Rysunek znika po odświeżeniu strony.
+2. Logujesz się nickiem i hasłem. Pierwsze konto zakłada właściciel serwera
+   [komendą](uruchamianie.md#pierwsze-konto-i-zapomniane-hasło).
+3. Widzisz listę swoich tablic. Otwierasz jedną z nich albo tworzysz nową. Cudzej tablicy nie zobaczysz.
+4. Na tablicy rysujesz i mażesz, ale tylko u siebie. Rysunek znika po odświeżeniu strony.
 
-**Plan:** ten sam program prowadzi też rysowanie na żywo i zapisuje rysunki. Tablicę widzą tylko
-zaproszone osoby. Powody są w [decyzjach](decyzje.md).
+**Plan:** ten sam program prowadzi też rysowanie na żywo i zapisuje rysunki, a na tablicę można
+zaprosić inne osoby. Powody są w [decyzjach](decyzje.md).
 
 ## Gdzie co jest
 
