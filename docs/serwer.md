@@ -9,17 +9,17 @@ Program w Go z repo [KredaServer](https://github.com/Jacko0b/KredaServer/tree/ro
 | Miejsce | Za co odpowiada |
 |---|---|
 | `cmd/kreda` | czyta ustawienia, otwiera bazę, składa serwisy, uruchamia serwer HTTP i zamyka go po SIGTERM |
-| `internal/serwer` | adresy HTTP i lista stron, które mogą wołać API |
+| `internal/serwer` | adresy HTTP, podawanie strony, nagłówki bezpieczeństwa i odmowa zmian z obcych stron |
 | `internal/konta` | tworzenie tablic i sprawdzanie, czy istnieją |
 | `internal/protokol` | kształt elementu i listy zmian, sprawdzanie danych od przeglądarki. Nikt go jeszcze nie woła. |
 | `internal/magazyn` | baza w pliku: połączenia, [migracje](dane.md#migracje), [elementy i kawałki](dane.md#elementy-i-wersje) |
-| `buduj.sh` | jedyne miejsce z poleceniem budowania, używane przez Dockerfile i bramkę |
+| `buduj.sh` | jedyne miejsce z poleceniem budowania serwera, używane przez bramkę i Dockerfile z KredaEnvironment |
 
 Serwer potrafi utworzyć tablicę i sprawdzić, czy istnieje. Nie ma kont ani uprawnień: kto może połączyć się z serwerem,
 ten może tworzyć tablice i pytać o nie. Rysunków nie przyjmuje.
 
-Przy starcie serwer najpierw wykonuje migracje, a dopiero potem przyjmuje ruch. Po SIGTERM czeka do 3 sekund na trwające
-żądania, niedokończone przerywa i zamyka bazę.
+Przy starcie serwer najpierw wykonuje migracje i wczytuje stronę, a dopiero potem przyjmuje ruch. Po SIGTERM czeka do
+3 sekund na trwające żądania, niedokończone przerywa i zamyka bazę.
 
 ## Plan: serwisy w jednym programie
 
@@ -28,15 +28,12 @@ Na razie istnieją `serwer`, `magazyn`, `protokol` i początek `konta`.
 
 | Serwis | Za co ma odpowiadać |
 |---|---|
-| `serwer` | adresy HTTP, podawanie strony, przyjęcie WebSocketu. Bez dostępu do bazy. |
+| `serwer` | dodatkowo przyjęcie WebSocketu. Bez dostępu do bazy. |
 | `konta` | hasła, sesje, zaproszenia, członkowie tablic i przepustki mówiące, kto co może |
 | `pokoj` | życie jednej otwartej tablicy: osoby, kursory, widoki, zmiany na żywo |
 | `obrazy` | pliki obrazów na dysku |
 | `protokol` | kształt wiadomości i sprawdzanie danych od przeglądarki |
 | `magazyn` | jedyne miejsce z SQL |
-
-Cały program razem ze stroną będzie budował `bramka/buduj.sh` w KredaE2E. Tego skryptu jeszcze nie ma. Gdy powstanie,
-wywoła `buduj.sh` serwera, żeby flagi budowania zostały w jednym miejscu.
 
 ## Granice serwisów
 

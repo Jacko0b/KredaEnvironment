@@ -25,10 +25,16 @@ kolejną rzeczą do pilnowania. Kopia danych to kopia folderu. Ceną jest kompil
 **Znane luki sprawdzają pełne testy w Actions, a nie szybka bramka.** Lista luk zmienia się bez zmian w kodzie i wymaga
 internetu, więc szybka bramka raz by przechodziła, a raz nie.
 
+**Jeden program podaje stronę i API.** Strona pod osobnym adresem wymagała zgody serwera na obce źródła, adresu serwera
+wpisanego w klienta i drugiego programu do pilnowania. Pod jednym adresem nic z tego nie jest potrzebne.
+
+**Serwer trzyma stronę w pamięci.** To kilkaset kilobajtów. Kompresja odbywa się raz, przy starcie, a adres z przeglądarki
+nigdy nie jest ścieżką na dysku. Nowa strona wymaga ponownego uruchomienia serwera.
+
 ## Plan
 
-**WebSocket i JSON zamiast SignalR.** SignalR został po serwerze .NET. Zwykły WebSocket nie wymaga po stronie klienta
-żadnej biblioteki.
+**WebSocket i JSON zamiast SignalR.** SignalR był częścią serwera .NET i został usunięty, bo serwer w Go go nie obsługiwał.
+Zwykły WebSocket nie wymaga po stronie klienta żadnej biblioteki.
 
 **Wszystko zamknięte, dopóki nie zostanie jawnie otwarte.** Kreda może stać w internecie, więc zapomniane ustawienie ma
 blokować dostęp, a nie go dawać.

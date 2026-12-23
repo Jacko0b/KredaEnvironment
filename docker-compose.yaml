@@ -1,33 +1,16 @@
-# Cała Kreda na jednym komputerze do pracy nad kodem: serwer w Go z bazą w pliku i klient z Vite.
-# Porty są otwarte tylko dla tego komputera.
+# Cała Kreda w jednym kontenerze pod http://localhost:8080, dostępna tylko z tego komputera.
 services:
-  kreda-server:
-    container_name: kreda-server
-    image: kreda-server
-    build: ./server
+  kreda:
+    build: .
     environment:
-      PORT: "5000"
-      KREDA_DANE: "/home/nonroot/dane"
-      DOZWOLONE_ZRODLA: "http://localhost:8080"
-    ports:
-      - "127.0.0.1:5000:5000"
-    volumes:
-      # Ten katalog w obrazie należy do użytkownika serwera, więc nowy wolumin też.
-      - dane:/home/nonroot
-    restart: on-failure:3
-
-  kreda-client:
-    container_name: kreda-client
-    image: kreda-client
-    build:
-      context: ./client
-      target: base
-      dockerfile: Dockerfile
+      # Ten sam port w środku i na zewnątrz, bo serwer przyjmuje zmiany tylko z http://localhost:PORT.
+      PORT: "8080"
+      KREDA_DANE: /home/nonroot/dane
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
-      - ./client:/workspace
-    entrypoint: ./dev-entrypoint.sh
+      # Ten katalog w obrazie należy do użytkownika serwera, więc nowy wolumin też.
+      - dane:/home/nonroot
     restart: on-failure:3
 
 volumes:
