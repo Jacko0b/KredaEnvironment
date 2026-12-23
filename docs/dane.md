@@ -33,7 +33,7 @@ ograniczenia czasu, żeby także bardzo spóźniona powtórka niczego nie zmieni
 ### Kawałki i różnice
 
 Kawałek to kwadrat 1024×1024 jednostki. Element jest wpisany do każdego, przez który przechodzi jego obrys. Zajmujący więcej
-niż 64 kawałki ma jeden wpis `wszystkie` i dostaje go każdy odczyt.
+niż 64 kawałki ma jeden wpis `wszystkie` i dostaje go każdy odczyt, więc przy kilku kawałkach naraz się powtarza.
 
 Odczyt kawałka podaje całość albo różnice od wersji, którą czytający już zna: elementy dodane i zmienione oraz te, które
 odeszły lub zostały usunięte. O tych drugich mówi ślad, czyli wpis z czasem odejścia. Ślady starsze niż 7 dni znikają przy
