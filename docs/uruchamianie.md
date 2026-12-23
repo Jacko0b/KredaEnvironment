@@ -22,6 +22,9 @@ uprawnień administratora. Pierwszy start trwa dłużej, bo pobiera paczki i kom
 | `make stop` | zatrzymuje kontener i go zostawia |
 | `make down` | zatrzymuje i usuwa kontener, dane w woluminie `dane` zostają |
 
+Dziennik pokazuje `docker compose logs kreda`. Co w nim jest i po czym poznać zgadywanie haseł, opisuje
+[serwer.md](serwer.md#dziennik).
+
 Port jest otwarty tylko na `127.0.0.1`, więc z innego komputera Kreda nie jest dostępna.
 
 ### Pierwsze konto i zapomniane hasło

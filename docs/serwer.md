@@ -29,6 +29,21 @@ i jako obca osoba, więc nowy adres trafia do niego sam.
 Członek tablicy dostaje **przepustkę** (`konta.Przepustka`): dowód, że `konta` sprawdziły, kto, na której tablicy i co może.
 Inne pakiety przyjmują ją zamiast identyfikatora tablicy i nie umieją jej wypełnić, a pusta jest odrzucana.
 
+## Dziennik
+
+Serwer pisze dziennik na standardowe wyjście: jedna linia JSON na zdarzenie, z polami `time`, `level` i `msg`.
+Komendy `konto` i `haslo` dziennika nie prowadzą.
+
+Zdarzenia, które właściciel śledzi własnymi narzędziami, mają też pole `zdarzenie`. Jego nazwy i wartości są stałe,
+więc nie wolno ich zmieniać. Pole `msg` jest dla człowieka i może się zmienić.
+
+| `zdarzenie` | Kiedy |
+|---|---|
+| `logowanie_nieudane` | każda odpowiedź 401 albo 429 na `POST /api/logowanie`. Wiele takich linii znaczy, że ktoś zgaduje hasła. |
+
+W dzienniku celowo nie ma nicków, haseł, kluczy sesji ani adresów z zaproszeniem. Nieudane logowanie nie mówi więc,
+czyje konto ani skąd.
+
 ## Plan: serwisy w jednym programie
 
 Kod w `internal/` dzieli się na serwisy rozdzielone jak osobne programy, ale działające w jednym procesie.
