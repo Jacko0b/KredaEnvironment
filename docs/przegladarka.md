@@ -36,13 +36,17 @@ Kształt elementów i zmian opisuje
 [PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#elementy-i-zmiany).
 
 **Trzy warstwy** to trzy elementy `canvas`, jeden nad drugim: kropki, gotowe elementy i ruch na żywo. Każda rysuje się
-tylko po zmianie, najwyżej raz na klatkę. Po dodaniu lub usunięciu elementu warstwa gotowych rysuje od nowa tylko
-prostokąt, w którym coś się zmieniło, dlatego gęsta tablica nie przycina się przy rysowaniu.
+tylko po zmianie, a od nowa najwyżej raz na klatkę. Nowy element leży nad pozostałymi, więc warstwa gotowych tylko go
+dorysowuje i gęsta tablica nie przycina się przy rysowaniu. Po zmianie lub usunięciu elementu rysuje od nowa prostokąt,
+w którym coś się zmieniło.
 
 **Współrzędne** elementów i narzędzi dotyczą tablicy, a nie ekranu. Przelicza je wyłącznie `widok.ts`.
 
 **Nacisk pena** zwęża linię najwyżej do jednej piątej grubości. Należy do punktu, w którym kończy się przesunięcie. Punkt
 początkowy nie ma w protokole miejsca na nacisk, więc kreska pena zaczyna się przesunięciem `[0, 0, nacisk]`.
+
+**Bardzo długa kreska**, która po usunięciu zbędnych punktów ma ich ponad 3000, dzieli się na kilka elementów, bo wiadomość
+ma limit 64 KB. Gumka usuwa wtedy tylko dotkniętą część, a półprzezroczysta kreska jest w miejscu styku ciemniejsza.
 
 ### Nowy rodzaj elementu
 
