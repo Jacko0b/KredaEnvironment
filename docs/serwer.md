@@ -11,7 +11,8 @@ Program w Go z repo [KredaServer](https://github.com/Jacko0b/KredaServer/tree/ro
 | `cmd/kreda` | czyta ustawienia, otwiera bazę, składa serwisy, uruchamia serwer HTTP i zamyka go po SIGTERM |
 | `internal/serwer` | adresy HTTP i lista stron, które mogą wołać API |
 | `internal/konta` | tworzenie tablic i sprawdzanie, czy istnieją |
-| `internal/magazyn` | baza w pliku: połączenia, [migracje](dane.md#migracje) i zapytania SQL |
+| `internal/protokol` | kształt elementu i listy zmian, sprawdzanie danych od przeglądarki. Nikt go jeszcze nie woła. |
+| `internal/magazyn` | baza w pliku: połączenia, [migracje](dane.md#migracje), [elementy i kawałki](dane.md#elementy-i-wersje) |
 | `buduj.sh` | jedyne miejsce z poleceniem budowania, używane przez Dockerfile i bramkę |
 
 Serwer potrafi utworzyć tablicę i sprawdzić, czy istnieje. Nie ma kont ani uprawnień: kto może połączyć się z serwerem,
@@ -23,7 +24,7 @@ Przy starcie serwer najpierw wykonuje migracje, a dopiero potem przyjmuje ruch. 
 ## Plan: serwisy w jednym programie
 
 Kod w `internal/` dzieli się na serwisy rozdzielone jak osobne programy, ale działające w jednym procesie.
-Na razie istnieją `serwer`, `magazyn` i początek `konta`.
+Na razie istnieją `serwer`, `magazyn`, `protokol` i początek `konta`.
 
 | Serwis | Za co ma odpowiadać |
 |---|---|
