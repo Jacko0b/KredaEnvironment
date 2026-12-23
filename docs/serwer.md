@@ -34,6 +34,9 @@ Na razie istnieją `serwer`, `magazyn` i początek `konta`.
 | `protokol` | kształt wiadomości i sprawdzanie danych od przeglądarki |
 | `magazyn` | jedyne miejsce z SQL |
 
+Cały program razem ze stroną będzie budował `bramka/buduj.sh` w KredaE2E. Tego skryptu jeszcze nie ma. Gdy powstanie,
+wywoła `buduj.sh` serwera, żeby flagi budowania zostały w jednym miejscu.
+
 ## Granice serwisów
 
 Kto kogo może wołać, zapisuje [.golangci.yml](https://github.com/Jacko0b/KredaServer/blob/rozwoj/.golangci.yml) w regule `depguard`.

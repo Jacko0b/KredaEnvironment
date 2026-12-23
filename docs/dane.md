@@ -3,8 +3,10 @@
 ## Dzisiaj
 
 Serwer trzyma dane w bazie SQLite: w pliku `kreda.db` w folderze wskazanym przez `KREDA_DANE`. Folder tworzy sam,
-z prawami tylko dla siebie. Gdy serwer działa, obok leżą `kreda.db-wal` i `kreda.db-shm`. To część bazy, więc nie wolno
-ich usuwać, a kopię folderu robi się po zatrzymaniu serwera.
+z prawami tylko dla siebie. Gdy istniejący folder jest dostępny dla innych użytkowników, serwer nie startuje.
+
+Gdy serwer działa, obok leżą `kreda.db-wal` i `kreda.db-shm`. To część bazy, więc nie wolno ich usuwać, a kopię folderu
+robi się po zatrzymaniu serwera.
 
 W bazie są dwie tabele:
 
