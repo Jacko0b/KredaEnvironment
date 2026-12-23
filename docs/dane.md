@@ -26,8 +26,10 @@ Login leży tylko w `localStorage` przeglądarki.
 Kształt elementu i listy zmian opisuje [PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#elementy-i-zmiany).
 Baza nie zagląda do wyglądu, więc nowy rodzaj elementu nie wymaga zmiany tabel.
 
-Listy zmian zapisuje jedna gorutyna. Bierze wszystkie, które akurat czekają, i zapisuje w jednej transakcji, a błędną
-wycofuje bez ruszania pozostałych. Każda zapisana lista podnosi wersję tablicy o 1. Tabela `listy` pamięta je bez
+Listy zmian zapisuje jedna gorutyna, wspólna dla wszystkich tablic. Łączy te, które akurat czekają, w jedną transakcję,
+a błędną wycofuje bez ruszania pozostałych. Gdy transakcja zmieniła już tyle wpisów w kawałkach, ile wynosi
+[limit jednej listy](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#elementy-i-zmiany), reszta czeka na
+następną. Każda zapisana lista podnosi wersję tablicy o 1. Tabela `listy` pamięta je bez
 ograniczenia czasu, żeby także bardzo spóźniona powtórka niczego nie zmieniła.
 
 ### Kawałki i różnice
