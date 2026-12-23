@@ -10,6 +10,7 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/UserContext.tsx` | login zapamiętany w `localStorage`, bez hasła i konta |
 | `src/Components/WelcomePage.tsx` | strona powitalna: login i utworzenie tablicy |
 | `src/Components/Whiteboard.tsx` | ekran tablicy: miejsce na płótno i paski narzędzi |
+| `src/Components/WyborKoloru.tsx`, `kolory.ts` | wybór koloru ołówka i lista kolorów z grubością i kryciem |
 | `src/tablica/` | [płótno](#płótno): rysowanie, elementy i narzędzia, bez Reacta |
 | `src/polaczenie/` | wszystko, co rozmawia z serwerem. Na razie utworzenie tablicy. |
 | `src/App.scss` | wygląd całej aplikacji |
@@ -44,6 +45,9 @@ w którym coś się zmieniło.
 
 **Nacisk pena** zwęża linię najwyżej do jednej piątej grubości. Należy do punktu, w którym kończy się przesunięcie. Punkt
 początkowy nie ma w protokole miejsca na nacisk, więc kreska pena zaczyna się przesunięciem `[0, 0, nacisk]`.
+
+**Krycie** nakłada się raz na cały element: `krycie.ts` rysuje go najpierw w pełnym kryciu na pomocniczym płótnie. Dlatego
+linia pena może powstawać z wielu małych wypełnień. Jedno duże trwałoby przy długiej kresce dłużej niż klatka.
 
 **Bardzo długa kreska**, która po usunięciu zbędnych punktów ma ich ponad 3000, dzieli się na kilka elementów, bo wiadomość
 ma limit 64 KB. Gumka usuwa wtedy tylko dotkniętą część, a półprzezroczysta kreska jest w miejscu styku ciemniejsza.
