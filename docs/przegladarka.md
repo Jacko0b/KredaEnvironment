@@ -6,13 +6,14 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 
 | Miejsce | Za co odpowiada |
 |---|---|
-| `src/main.tsx` | adresy stron: `/` i `/whiteboards/{id}` |
-| `src/UserContext.tsx` | login zapamiętany w `localStorage`, bez hasła i konta |
-| `src/Components/WelcomePage.tsx` | strona powitalna: login i utworzenie tablicy |
-| `src/Components/Whiteboard.tsx` | ekran tablicy: miejsce na płótno i paski narzędzi |
+| `src/main.tsx` | adresy stron: `/` i `/tablica/{id}`, oba tylko dla zalogowanych |
+| `src/Components/TylkoZalogowani.tsx`, `Logowanie.tsx` | [logowanie](#logowanie) w miejscu ekranu, który go wymaga |
+| `src/Components/MojeTablice.tsx` | lista moich tablic, nowa tablica i wylogowanie |
+| `src/Components/Tablica.tsx` | wejście na tablicę: ładowanie, brak dostępu albo `Whiteboard.tsx` |
+| `src/Components/Whiteboard.tsx` | ekran tablicy: miejsce na płótno, nazwa i paski narzędzi |
 | `src/Components/WyborKoloru.tsx`, `kolory.ts` | wybór koloru ołówka i lista kolorów z grubością i kryciem |
 | `src/tablica/` | [płótno](#płótno): rysowanie, elementy i narzędzia, bez Reacta |
-| `src/polaczenie/` | wszystko, co rozmawia z serwerem. Na razie utworzenie tablicy. |
+| `src/polaczenie/` | wszystko, co rozmawia z serwerem: żądania, stan sesji i pobieranie danych ekranu |
 | `src/App.scss` | wygląd całej aplikacji |
 
 Czego jeszcze nie ma, choć widać to na ekranie albo w kodzie:
@@ -20,8 +21,14 @@ Czego jeszcze nie ma, choć widać to na ekranie albo w kodzie:
 - **Rysowania z innymi.** Klient nie wysyła rysunku i nie pokazuje innych osób. Rysunek jest tylko w pamięci
   przeglądarki i znika po odświeżeniu strony.
 - **Przesuwania i przybliżania tablicy.** Widok jest stały: 100%, od punktu (0, 0).
-- **Działania części przycisków.** Zaznaczanie, łapka, obraz i tekst są wyłączone. Plus i minus oraz wybór
-  koloru na stronie powitalnej nie reagują na kliknięcie.
+- **Działania części przycisków.** Zaznaczanie, łapka, obraz i tekst są wyłączone. Plus i minus nie reagują
+  na kliknięcie.
+
+## Logowanie
+
+Logowanie nie ma własnego adresu. Gdy sesji nie ma, pokazuje się zamiast ekranu, a adres strony zostaje, więc po zalogowaniu
+wraca ta sama tablica. Klucza sesji strona nie widzi, bo ciasteczko ma `HttpOnly`. O braku sesji decyduje wyłącznie odpowiedź
+401 na żądanie, które jej wymaga. Rozpoznaje ją jedno miejsce: `src/polaczenie/sesja.ts`.
 
 ## Płótno
 
