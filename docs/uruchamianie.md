@@ -2,14 +2,16 @@
 
 ## Całość w Dockerze
 
-Potrzebne są Git, Docker z Compose i dostęp do GitHuba po SSH.
+Potrzebne są Git i Docker z Compose.
 
 ```bash
-git clone https://github.com/Jacko0b/KredaEnvironment.git
+git clone --branch rozwoj https://github.com/Jacko0b/KredaEnvironment.git
 cd KredaEnvironment
 git submodule update --init --remote
 make up
 ```
+
+Serwer i klient to submoduły w `server/` i `client/`. Trzecie polecenie pobiera ich najnowszą wersję z gałęzi `rozwoj`.
 
 | Co | Adres |
 |---|---|

@@ -23,9 +23,9 @@ zaproszone osoby. Powody są w [decyzjach](decyzje.md).
 
 | Repo | Co zawiera | Opis |
 |---|---|---|
-| [KredaClient](https://github.com/Jacko0b/KredaClient) | strona: React i TypeScript | [przegladarka.md](przegladarka.md) |
-| [KredaServer](https://github.com/Jacko0b/KredaServer) | serwer w Go i migracje bazy | [serwer.md](serwer.md), [dane.md](dane.md) |
-| [KredaEnvironment](https://github.com/Jacko0b/KredaEnvironment) | docker compose i ta dokumentacja | [uruchamianie.md](uruchamianie.md) |
+| [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj) | strona: React i TypeScript | [przegladarka.md](przegladarka.md) |
+| [KredaServer](https://github.com/Jacko0b/KredaServer/tree/rozwoj) | serwer w Go i migracje bazy | [serwer.md](serwer.md), [dane.md](dane.md) |
+| [KredaEnvironment](https://github.com/Jacko0b/KredaEnvironment/tree/rozwoj) | docker compose i ta dokumentacja | [uruchamianie.md](uruchamianie.md) |
 | [KredaE2E](https://github.com/Jacko0b/KredaE2E) | testy całości i bramka, przez którą przechodzi każda zmiana | [uruchamianie.md](uruchamianie.md#bramka) |
 
 Dwie umowy leżą przy kodzie, którego dotyczą:

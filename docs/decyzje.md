@@ -4,8 +4,8 @@ Ważne wybory i ich powody. Nową decyzję dopisz na końcu. Gdy zmienia starsz�
 
 ## Obowiązują dzisiaj
 
-**Serwer w Go zamiast .NET.** Kreda ma działać na laptopie obok innych programów. Go daje jeden mały plik bez środowiska
-uruchomieniowego i zajmuje mało pamięci.
+**Serwer w Go zamiast .NET.** Kreda ma działać na osobnym, małym serwerze, więc musi być lekka. Go daje jeden mały
+plik bez środowiska uruchomieniowego i zajmuje mało pamięci.
 
 **Biblioteka standardowa zamiast frameworka i ORM.** Adresów i zapytań jest mało, a zwykłe HTTP i SQL można przeczytać bez
 znajomości dodatkowych narzędzi.

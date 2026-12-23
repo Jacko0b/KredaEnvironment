@@ -1,6 +1,6 @@
 # Przeglądarka
 
-Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient): React, TypeScript i Vite.
+Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj): React, TypeScript i Vite.
 
 ## Dzisiaj
 

@@ -1,6 +1,6 @@
 # Serwer
 
-Program w Go z repo [KredaServer](https://github.com/Jacko0b/KredaServer). Adresy i odpowiedzi opisuje
+Program w Go z repo [KredaServer](https://github.com/Jacko0b/KredaServer/tree/rozwoj). Adresy i odpowiedzi opisuje
 [PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md), a zmienne środowiska
 [UMOWA.md](https://github.com/Jacko0b/KredaE2E/blob/rozwoj/UMOWA.md).
 
