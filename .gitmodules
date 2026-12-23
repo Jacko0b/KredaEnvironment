@@ -1,8 +1,8 @@
 [submodule "server"]
 	path = server
-	url = git@github.com:KredaWhiteboard/KredaServer.git
-	branch = master
+	url = https://github.com/Jacko0b/KredaServer.git
+	branch = rozwoj
 [submodule "client"]
 	path = client
-	url = git@github.com:KredaWhiteboard/KredaClient.git
-	branch = master
+	url = https://github.com/Jacko0b/KredaClient.git
+	branch = rozwoj
