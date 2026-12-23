@@ -11,7 +11,8 @@ Program w Go z repo [KredaServer](https://github.com/Jacko0b/KredaServer/tree/ro
 | `cmd/kreda` | [komendy](uruchamianie.md#pierwsze-konto-i-zapomniane-hasło) `konto` i `haslo`, a bez argumentów: czyta ustawienia, otwiera bazę, składa serwisy, uruchamia serwer HTTP i zamyka go po SIGTERM |
 | `internal/serwer` | [tabela adresów HTTP](#kto-może-wejść) z wymaganym prawem, ciasteczko sesji, podawanie strony, nagłówki bezpieczeństwa i odmowa zmian z obcych stron |
 | `internal/konta` | hasła, spowalnianie zgadywania, sesje, tablice i ich właściciele, przepustki |
-| `internal/magazyn` | baza w pliku: połączenia, [migracje](dane.md#migracje) i zapytania SQL |
+| `internal/protokol` | kształt elementu i listy zmian, sprawdzanie danych od przeglądarki. Nikt go jeszcze nie woła. |
+| `internal/magazyn` | baza w pliku: połączenia, [migracje](dane.md#migracje), zapytania SQL, [elementy i kawałki](dane.md#elementy-i-wersje) |
 | `buduj.sh` | jedyne miejsce z poleceniem budowania serwera, używane przez bramkę i Dockerfile z KredaEnvironment |
 
 Serwer loguje osoby, tworzy tablice i pokazuje je tylko ich członkom. Zapraszać jeszcze nie można, więc jedynym członkiem
@@ -47,7 +48,7 @@ czyje konto ani skąd.
 ## Plan: serwisy w jednym programie
 
 Kod w `internal/` dzieli się na serwisy rozdzielone jak osobne programy, ale działające w jednym procesie.
-Na razie istnieją `serwer`, `magazyn` i `konta`.
+Na razie istnieją `serwer`, `konta`, `protokol` i `magazyn`.
 
 | Serwis | Za co ma odpowiadać |
 |---|---|

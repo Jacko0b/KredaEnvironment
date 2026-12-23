@@ -14,14 +14,38 @@ W bazie są tabele:
 |---|---|
 | `konta` | nick i skrót hasła (bcrypt) |
 | `sesje` | kto jest zalogowany i kiedy ostatnio się odezwał. Zamiast klucza sesji jest jego skrót SHA-256. |
-| `tablice` | identyfikator tablicy, nazwa i czas utworzenia |
+| `tablice` | identyfikator tablicy, nazwa, czas utworzenia, numer wersji i wersja, od której są ślady |
 | `czlonkowie` | kto jest na której tablicy i czy jest jej właścicielem |
+| `elementy` | elementy tablic: położenie, kolejność, autor, wersja i wygląd jako JSON |
+| `kawalki` | który element jest w którym kawałku i ślady tych, które odeszły |
+| `listy` | identyfikatory zapisanych list zmian i wersje, które dostały |
 | `migracje` | nazwy plików SQL, które ta baza już wykonała |
 
 Haseł i kluczy sesji w bazie nie ma, są tylko ich skróty. Tablice utworzone, zanim powstały konta, nie mają członków, więc
 nikt ich nie otworzy.
 
-Rysunków serwer nie zapisuje. Przeglądarka trzyma tylko ciasteczko z kluczem sesji.
+Zapis i odczyt elementów są gotowe w `internal/magazyn`, ale serwer nie przyjmuje jeszcze rysunków od przeglądarki.
+Przeglądarka trzyma tylko ciasteczko z kluczem sesji.
+
+### Elementy i wersje
+
+Kształt elementu i listy zmian opisuje [PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#elementy-i-zmiany).
+Baza nie zagląda do wyglądu, więc nowy rodzaj elementu nie wymaga zmiany tabel.
+
+Listy zmian zapisuje jedna gorutyna, wspólna dla wszystkich tablic. Łączy te, które akurat czekają, w jedną transakcję,
+a błędną wycofuje bez ruszania pozostałych. Gdy transakcja skasowała lub zmieniła już tyle wpisów w kawałkach, ile wynosi
+[limit jednej listy](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#elementy-i-zmiany), reszta czeka na
+następną. Każda zapisana lista podnosi wersję tablicy o 1. Tabela `listy` pamięta je bez
+ograniczenia czasu, żeby także bardzo spóźniona powtórka niczego nie zmieniła.
+
+### Kawałki i różnice
+
+Kawałek to kwadrat 1024×1024 jednostki. Element jest wpisany do każdego, przez który przechodzi jego obrys. Zajmujący więcej
+niż 64 kawałki ma jeden wpis `wszystkie` i dostaje go każdy odczyt, więc przy kilku kawałkach naraz się powtarza.
+
+Odczyt kawałka podaje całość albo różnice od wersji, którą czytający już zna: elementy dodane i zmienione oraz te, które
+odeszły lub zostały usunięte. O tych drugich mówi ślad, czyli wpis z czasem odejścia. Ślady starsze niż 7 dni znikają
+porcjami przy kolejnych zapisach, od najstarszych. Kto zna tylko wersję sprzed skasowanego śladu, dostaje cały kawałek od nowa.
 
 ### Połączenia
 
@@ -37,5 +61,5 @@ nowych opisuje [README serwera](https://github.com/Jacko0b/KredaServer/blob/rozw
 
 ## Plan
 
-- W `kreda.db` także zaproszenia i elementy rysunku.
+- W `kreda.db` także zaproszenia.
 - Obok, w folderze `obrazy/`, pliki obrazów nazwane skrótem swojej zawartości, więc ten sam obraz zajmuje miejsce tylko raz.
