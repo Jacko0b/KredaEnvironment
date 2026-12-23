@@ -7,16 +7,16 @@ jest zawsze oznaczone słowem **Plan**.
 
 ```
 przeglądarka: klient w React
-  │ POST /whiteboards (nowa tablica)
+  │ strona i /api pod jednym adresem
   ▼
 serwer w Go ──► kreda.db (lista tablic)
 ```
 
-1. Na stronie powitalnej wpisujesz login. Klient prosi serwer o nową tablicę i przechodzi pod jej adres.
-2. Na tablicy rysujesz i mażesz, ale tylko u siebie. Klient próbuje połączyć się na żywo przez SignalR, a serwer w Go tego
-   nie obsługuje. Rysunek znika po odświeżeniu strony.
+1. Serwer podaje przeglądarce zbudowaną stronę.
+2. Na stronie powitalnej wpisujesz login. Klient prosi serwer o nową tablicę i przechodzi pod jej adres.
+3. Na tablicy rysujesz i mażesz, ale tylko u siebie. Rysunek znika po odświeżeniu strony.
 
-**Plan:** jeden program w Go podaje stronę, prowadzi rysowanie na żywo i trzyma dane w plikach. Tablicę widzą tylko
+**Plan:** ten sam program prowadzi też rysowanie na żywo i zapisuje rysunki. Tablicę widzą tylko
 zaproszone osoby. Powody są w [decyzjach](decyzje.md).
 
 ## Gdzie co jest
