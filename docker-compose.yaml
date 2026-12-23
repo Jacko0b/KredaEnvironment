@@ -1,36 +1,19 @@
-# Cała Kreda na jednym komputerze do pracy nad kodem: Postgres, serwer w Go i klient z Vite.
+# Cała Kreda na jednym komputerze do pracy nad kodem: serwer w Go z bazą w pliku i klient z Vite.
+# Porty są otwarte tylko dla tego komputera.
 services:
-  postgres:
-    container_name: postgres
-    image: postgres:15
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: postgres
-    volumes:
-      - ./postgres/pg_hba.conf:/opt/postgres/pg_hba.conf:ro
-      - postgres:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
-    healthcheck:
-      test: ["CMD", "pg_isready", "-U", "postgres"]
-      interval: 2s
-      retries: 30
-    restart: on-failure:3
-
   kreda-server:
     container_name: kreda-server
     image: kreda-server
     build: ./server
     environment:
       PORT: "5000"
-      DATABASE_URL: "postgres://postgres:postgres@postgres:5432/postgres?sslmode=disable"
+      KREDA_DANE: "/home/nonroot/dane"
       DOZWOLONE_ZRODLA: "http://localhost:8080"
     ports:
-      - "5000:5000"
-    depends_on:
-      postgres:
-        condition: service_healthy
+      - "127.0.0.1:5000:5000"
+    volumes:
+      # Ten katalog w obrazie należy do użytkownika serwera, więc nowy wolumin też.
+      - dane:/home/nonroot
     restart: on-failure:3
 
   kreda-client:
@@ -41,11 +24,11 @@ services:
       target: base
       dockerfile: Dockerfile
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     volumes:
       - ./client:/workspace
     entrypoint: ./dev-entrypoint.sh
     restart: on-failure:3
 
 volumes:
-  postgres:
+  dane:
