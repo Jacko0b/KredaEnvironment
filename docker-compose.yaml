@@ -1,3 +1,4 @@
+# Cała Kreda na jednym komputerze do pracy nad kodem: Postgres, serwer w Go i klient z Vite.
 services:
   postgres:
     container_name: postgres
