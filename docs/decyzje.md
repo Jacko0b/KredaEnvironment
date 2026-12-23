@@ -19,13 +19,13 @@ Zobacz [granice serwisów](serwer.md#granice-serwisów).
 **Każdy plik źródłowy zaczyna się opisem.** Nowa osoba od razu widzi, po co jest plik, bez czytania całego kodu.
 Bramka sprawdza, czy opis jest, a czy jest dobry, ocenia człowiek albo recenzent.
 
+**SQLite w pliku zamiast osobnego serwera bazy.** Kreda działa na jednym komputerze, więc drugi program byłby tylko
+kolejną rzeczą do pilnowania. Kopia danych to kopia folderu. Ceną jest kompilator C przy budowaniu.
+
 **Znane luki sprawdzają pełne testy w Actions, a nie szybka bramka.** Lista luk zmienia się bez zmian w kodzie i wymaga
 internetu, więc szybka bramka raz by przechodziła, a raz nie.
 
 ## Plan
-
-**SQLite zamiast Postgresa.** Kreda działa na jednym komputerze, więc osobny serwer bazy to tylko dodatkowy program
-do pilnowania. Kopia danych będzie kopią folderu.
 
 **WebSocket i JSON zamiast SignalR.** SignalR został po serwerze .NET. Zwykły WebSocket nie wymaga po stronie klienta
 żadnej biblioteki.

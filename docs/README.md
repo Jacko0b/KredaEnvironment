@@ -9,7 +9,7 @@ jest zawsze oznaczone słowem **Plan**.
 przeglądarka: klient w React
   │ POST /whiteboards (nowa tablica)
   ▼
-serwer w Go ──► Postgres (lista tablic)
+serwer w Go ──► kreda.db (lista tablic)
 ```
 
 1. Na stronie powitalnej wpisujesz login. Klient prosi serwer o nową tablicę i przechodzi pod jej adres.

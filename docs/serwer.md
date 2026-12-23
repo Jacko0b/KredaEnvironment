@@ -8,20 +8,22 @@ Program w Go z repo [KredaServer](https://github.com/Jacko0b/KredaServer/tree/ro
 
 | Miejsce | Za co odpowiada |
 |---|---|
-| `cmd/kreda` | czyta ustawienia, otwiera bazę, uruchamia serwer HTTP i zamyka go po SIGTERM |
-| `internal/serwer/serwer.go` | adresy HTTP, zapytania o tablice i lista stron, które mogą wołać API |
-| `internal/serwer/baza.go` | połączenie z Postgresem i migracje |
+| `cmd/kreda` | czyta ustawienia, otwiera bazę, składa serwisy, uruchamia serwer HTTP i zamyka go po SIGTERM |
+| `internal/serwer` | adresy HTTP i lista stron, które mogą wołać API |
+| `internal/konta` | tworzenie tablic i sprawdzanie, czy istnieją |
+| `internal/magazyn` | baza w pliku: połączenia, [migracje](dane.md#migracje) i zapytania SQL |
+| `buduj.sh` | jedyne miejsce z poleceniem budowania, używane przez Dockerfile i bramkę |
 
 Serwer potrafi utworzyć tablicę i sprawdzić, czy istnieje. Nie ma kont ani uprawnień: kto może połączyć się z serwerem,
 ten może tworzyć tablice i pytać o nie. Rysunków nie przyjmuje.
 
 Przy starcie serwer najpierw wykonuje migracje, a dopiero potem przyjmuje ruch. Po SIGTERM czeka do 3 sekund na trwające
-żądania, a niedokończone przerywa.
+żądania, niedokończone przerywa i zamyka bazę.
 
 ## Plan: serwisy w jednym programie
 
 Kod w `internal/` dzieli się na serwisy rozdzielone jak osobne programy, ale działające w jednym procesie.
-Na razie istnieje tylko `serwer`.
+Na razie istnieją `serwer`, `magazyn` i początek `konta`.
 
 | Serwis | Za co ma odpowiadać |
 |---|---|
@@ -31,6 +33,9 @@ Na razie istnieje tylko `serwer`.
 | `obrazy` | pliki obrazów na dysku |
 | `protokol` | kształt wiadomości i sprawdzanie danych od przeglądarki |
 | `magazyn` | jedyne miejsce z SQL |
+
+Cały program razem ze stroną będzie budował `bramka/buduj.sh` w KredaE2E. Tego skryptu jeszcze nie ma. Gdy powstanie,
+wywoła `buduj.sh` serwera, żeby flagi budowania zostały w jednym miejscu.
 
 ## Granice serwisów
 

@@ -17,7 +17,6 @@ Serwer i klient to submoduły w `server/` i `client/`. Trzecie polecenie pobiera
 |---|---|
 | strona | http://localhost:8080 |
 | serwer | http://localhost:5000, stan pod `/zdrowie` |
-| Postgres | `localhost:5432` |
 
 Klient działa w trybie deweloperskim: zmiana w `client/` od razu trafia do przeglądarki. Pierwszy start trwa dłużej,
 bo instaluje paczki. Zmiana w `server/` wymaga `docker compose up -d --build`.
@@ -26,10 +25,9 @@ bo instaluje paczki. Zmiana w `server/` wymaga `docker compose up -d --build`.
 |---|---|
 | `make up` | uruchamia całość w tle |
 | `make stop` | zatrzymuje kontenery i je zostawia |
-| `make down` | zatrzymuje i usuwa kontenery, dane bazy zostają |
+| `make down` | zatrzymuje i usuwa kontenery, dane w woluminie `dane` zostają |
 
-To ustawienia do pracy nad kodem: hasło bazy jest wpisane w pliku, a porty są dostępne także z sieci. Nie wystawiaj ich
-do internetu.
+Porty są otwarte tylko na `127.0.0.1`, więc z innego komputera Kreda nie jest dostępna. To ustawienia do pracy nad kodem.
 
 ## Jedna część osobno
 
@@ -48,4 +46,4 @@ Oprócz testów bramka pilnuje dwóch zasad:
 Pełne testy w Actions sprawdzają też znane luki w bibliotekach: `govulncheck` w Go oraz `npm audit` w kliencie i KredaE2E.
 W npm zatrzymują je luki poważne i krytyczne (`high` i wyżej), a w Go każda, do której kod naprawdę dochodzi.
 
-**Plan:** jeden program do uruchomienia, bez osobnej bazy i osobnego serwera strony.
+**Plan:** jeden program do uruchomienia, bez osobnego serwera strony.
