@@ -13,26 +13,22 @@ make up
 
 Serwer i klient to submoduły w `server/` i `client/`. Trzecie polecenie pobiera ich najnowszą wersję z gałęzi `rozwoj`.
 
-| Co | Adres |
-|---|---|
-| strona | http://localhost:8080 |
-| serwer | http://localhost:5000, stan pod `/zdrowie` |
-
-Klient działa w trybie deweloperskim: zmiana w `client/` od razu trafia do przeglądarki. Pierwszy start trwa dłużej,
-bo instaluje paczki. Zmiana w `server/` wymaga `docker compose up -d --build`.
+Powstaje jeden kontener ze stroną i serwerem: http://localhost:8080, a stan serwera pod `/zdrowie`. Program działa w nim bez
+uprawnień administratora. Pierwszy start trwa dłużej, bo pobiera paczki i kompiluje SQLite.
 
 | Polecenie | Co robi |
 |---|---|
-| `make up` | uruchamia całość w tle |
-| `make stop` | zatrzymuje kontenery i je zostawia |
-| `make down` | zatrzymuje i usuwa kontenery, dane w woluminie `dane` zostają |
+| `make up` | buduje i uruchamia całość w tle, także po zmianie w kodzie |
+| `make stop` | zatrzymuje kontener i go zostawia |
+| `make down` | zatrzymuje i usuwa kontener, dane w woluminie `dane` zostają |
 
-Porty są otwarte tylko na `127.0.0.1`, więc z innego komputera Kreda nie jest dostępna. To ustawienia do pracy nad kodem.
+Port jest otwarty tylko na `127.0.0.1`, więc z innego komputera Kreda nie jest dostępna.
 
-## Jedna część osobno
+## Praca nad kodem
 
-- Serwer: [README serwera](https://github.com/Jacko0b/KredaServer/blob/rozwoj/README.md).
-- Klient: [README klienta](https://github.com/Jacko0b/KredaClient/blob/rozwoj/README.md).
+Bez Dockera, z klientem, który od razu pokazuje zmiany: uruchom serwer według
+[README serwera](https://github.com/Jacko0b/KredaServer/blob/rozwoj/README.md), a potem `npm run dev` według
+[README klienta](https://github.com/Jacko0b/KredaClient/blob/rozwoj/README.md).
 
 ## Bramka
 
@@ -45,5 +41,3 @@ Oprócz testów bramka pilnuje dwóch zasad:
 
 Pełne testy w Actions sprawdzają też znane luki w bibliotekach: `govulncheck` w Go oraz `npm audit` w kliencie i KredaE2E.
 W npm zatrzymują je luki poważne i krytyczne (`high` i wyżej), a w Go każda, do której kod naprawdę dochodzi.
-
-**Plan:** jeden program do uruchomienia, bez osobnego serwera strony.
