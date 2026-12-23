@@ -24,8 +24,9 @@ Przy starcie serwer najpierw wykonuje migracje i wczytuje stronę, a dopiero pot
 ## Kto może wejść
 
 Wszystkie adresy są w jednej tabeli w `internal/serwer/adresy.go`. Przy każdym stoi prawo: `kazdy`, `zalogowany`, `czlonek`
-albo `wlasciciel`. Zakładanie konta jest dla każdego, bo zaproszenie z treści żądania sprawdza dopiero `konta`. Adres bez prawa zatrzymuje start serwera. Test `cmd/kreda/dostep_test.go` przechodzi po całej tabeli bez sesji
-i jako obca osoba, więc nowy adres trafia do niego sam.
+albo `wlasciciel`. Zakładanie konta jest dla każdego, bo zaproszenie z treści żądania sprawdza dopiero `konta`. Adres bez
+prawa zatrzymuje start serwera. Test `cmd/kreda/dostep_test.go` przechodzi po całej tabeli bez sesji i jako obca osoba, więc
+nowy adres trafia do niego sam.
 
 Członek tablicy dostaje **przepustkę** (`konta.Przepustka`): dowód, że `konta` sprawdziły, kto, na której tablicy i co może.
 Inne pakiety przyjmują ją zamiast identyfikatora tablicy i nie umieją jej wypełnić, a pusta jest odrzucana.

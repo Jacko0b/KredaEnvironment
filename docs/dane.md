@@ -23,8 +23,7 @@ W bazie są tabele:
 | `migracje` | nazwy plików SQL, które ta baza już wykonała |
 
 Haseł, kluczy sesji i kluczy zaproszeń w bazie nie ma, są tylko ich skróty. Wygasłe zaproszenia kasuje porcjami tworzenie
-następnych. Tablice utworzone, zanim powstały konta, nie mają członków, więc
-nikt ich nie otworzy.
+następnych. Tablice utworzone, zanim powstały konta, nie mają członków, więc nikt ich nie otworzy.
 
 Zapis i odczyt elementów są gotowe w `internal/magazyn`, ale serwer nie przyjmuje jeszcze rysunków od przeglądarki.
 Przeglądarka trzyma tylko ciasteczko z kluczem sesji.
