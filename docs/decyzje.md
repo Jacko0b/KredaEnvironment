@@ -31,6 +31,18 @@ wpisanego w klienta i drugiego programu do pilnowania. Pod jednym adresem nic z 
 **Serwer trzyma stronę w pamięci.** To kilkaset kilobajtów. Kompresja odbywa się raz, przy starcie, a adres z przeglądarki
 nigdy nie jest ścieżką na dysku. Nowa strona wymaga ponownego uruchomienia serwera.
 
+**Sesja w bazie zamiast podpisanego żetonu.** Wylogowanie i zmiana hasła działają od razu, bo wystarczy usunąć wpis. Żeton
+byłby ważny do końca swojego terminu.
+
+**Ciasteczko `__Host-kreda` ma `Secure` zawsze, także na komputerze programisty.** Chromium przyjmuje je na
+`http://localhost`, więc nie ma osobnych ustawień do pracy i na serwer, które można pomylić.
+
+**Prawo do adresu jest wpisane w tabeli obok niego.** Sprawdzanie w środku każdej funkcji łatwo pominąć, a tego nie
+widać. Tu brak prawa zatrzymuje start.
+
+**Pierwsze konto i zapomniane hasło obsługuje komenda.** Kto może ją uruchomić, ma już dostęp do danych, a Kreda nie
+wysyła e-maili.
+
 ## Plan
 
 **WebSocket i JSON zamiast SignalR.** SignalR był częścią serwera .NET i został usunięty, bo serwer w Go go nie obsługiwał.

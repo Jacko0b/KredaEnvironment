@@ -22,7 +22,21 @@ uprawnień administratora. Pierwszy start trwa dłużej, bo pobiera paczki i kom
 | `make stop` | zatrzymuje kontener i go zostawia |
 | `make down` | zatrzymuje i usuwa kontener, dane w woluminie `dane` zostają |
 
+Dziennik pokazuje `docker compose logs kreda`. Co w nim jest i po czym poznać zgadywanie haseł, opisuje
+[serwer.md](serwer.md#dziennik).
+
 Port jest otwarty tylko na `127.0.0.1`, więc z innego komputera Kreda nie jest dostępna.
+
+### Pierwsze konto i zapomniane hasło
+
+Nowa Kreda nie ma żadnego konta. Pierwsze zakłada komenda, przy działającym kontenerze:
+
+```bash
+read -rs HASLO && echo "$HASLO" | docker compose exec -T kreda /kreda konto ola
+```
+
+Hasło wpisz i zatwierdź Enterem, nie będzie go widać. Musi mieć od 10 znaków do 72 bajtów i nie może być jednym
+z najpopularniejszych. Zapomniane hasło zmienia ta sama komenda z `haslo` zamiast `konto` i kończy wszystkie sesje tej osoby.
 
 ## Praca nad kodem
 
