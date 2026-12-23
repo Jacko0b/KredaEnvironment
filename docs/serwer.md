@@ -10,25 +10,29 @@ Program w Go z repo [KredaServer](https://github.com/Jacko0b/KredaServer/tree/ro
 |---|---|
 | `cmd/kreda` | [komendy](uruchamianie.md#pierwsze-konto-i-zapomniane-hasło) `konto` i `haslo`, a bez argumentów: czyta ustawienia, otwiera bazę, składa serwisy, uruchamia serwer HTTP i zamyka go po SIGTERM |
 | `internal/serwer` | [tabela adresów HTTP](#kto-może-wejść) z wymaganym prawem, ciasteczko sesji, podawanie strony, nagłówki bezpieczeństwa i odmowa zmian z obcych stron |
-| `internal/konta` | hasła, spowalnianie zgadywania, sesje, tablice i ich właściciele, przepustki |
+| `internal/konta` | hasła, spowalnianie zgadywania, sesje, tablice, zaproszenia i członkowie, przepustki |
 | `internal/protokol` | kształt elementu i listy zmian, sprawdzanie danych od przeglądarki. Nikt go jeszcze nie woła. |
 | `internal/magazyn` | baza w pliku: połączenia, [migracje](dane.md#migracje), zapytania SQL, [elementy i kawałki](dane.md#elementy-i-wersje) |
 | `buduj.sh` | jedyne miejsce z poleceniem budowania serwera, używane przez bramkę i Dockerfile z KredaEnvironment |
 
-Serwer loguje osoby, tworzy tablice i pokazuje je tylko ich członkom. Zapraszać jeszcze nie można, więc jedynym członkiem
-jest właściciel. Rysunków serwer nie przyjmuje.
+Serwer loguje osoby, tworzy tablice i pokazuje je tylko ich członkom. Właściciel zaprasza i usuwa osoby. Rysunków serwer
+nie przyjmuje.
 
 Przy starcie serwer najpierw wykonuje migracje i wczytuje stronę, a dopiero potem przyjmuje ruch. Po SIGTERM czeka do
 3 sekund na trwające żądania, niedokończone przerywa i zamyka bazę.
 
 ## Kto może wejść
 
-Wszystkie adresy są w jednej tabeli w `internal/serwer/adresy.go`. Przy każdym stoi prawo: `kazdy`, `zalogowany` albo
-`czlonek`. Adres bez prawa zatrzymuje start serwera. Test `cmd/kreda/dostep_test.go` przechodzi po całej tabeli bez sesji
+Wszystkie adresy są w jednej tabeli w `internal/serwer/adresy.go`. Przy każdym stoi prawo: `kazdy`, `zalogowany`, `czlonek`
+albo `wlasciciel`. Zakładanie konta jest dla każdego, bo zaproszenie z treści żądania sprawdza dopiero `konta`. Adres bez prawa zatrzymuje start serwera. Test `cmd/kreda/dostep_test.go` przechodzi po całej tabeli bez sesji
 i jako obca osoba, więc nowy adres trafia do niego sam.
 
 Członek tablicy dostaje **przepustkę** (`konta.Przepustka`): dowód, że `konta` sprawdziły, kto, na której tablicy i co może.
 Inne pakiety przyjmują ją zamiast identyfikatora tablicy i nie umieją jej wypełnić, a pusta jest odrzucana.
+
+Przepustka mówi, co było prawdą w chwili wydania. Kto trzyma otwartą tablicę, bierze z `konta.DopokiCzlonek` kontekst, który
+kończy się w chwili usunięcia osoby. Tak o usunięciu dowie się `pokoj`: kontekst weźmie `serwer`, przyjmując WebSocket,
+i przekaże go razem z przepustką. Dziś nikt go jeszcze nie woła.
 
 ## Dziennik
 
@@ -53,7 +57,6 @@ Na razie istnieją `serwer`, `konta`, `protokol` i `magazyn`.
 | Serwis | Za co ma odpowiadać |
 |---|---|
 | `serwer` | dodatkowo przyjęcie WebSocketu. Bez dostępu do bazy. |
-| `konta` | dodatkowo zaproszenia i zarządzanie członkami tablic |
 | `pokoj` | życie jednej otwartej tablicy: osoby, kursory, widoki, zmiany na żywo |
 | `obrazy` | pliki obrazów na dysku |
 | `protokol` | kształt wiadomości i sprawdzanie danych od przeglądarki |

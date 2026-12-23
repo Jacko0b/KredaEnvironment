@@ -29,7 +29,7 @@ Port jest otwarty tylko na `127.0.0.1`, więc z innego komputera Kreda nie jest 
 
 ### Pierwsze konto i zapomniane hasło
 
-Nowa Kreda nie ma żadnego konta. Pierwsze zakłada komenda, przy działającym kontenerze:
+Nowa Kreda nie ma żadnego konta. Następne osoby zakładają je z zaproszenia na tablicę, a pierwsze konto zakłada komenda, przy działającym kontenerze:
 
 ```bash
 read -rs HASLO && echo "$HASLO" | docker compose exec -T kreda /kreda konto ola
