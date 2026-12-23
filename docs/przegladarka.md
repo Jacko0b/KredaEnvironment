@@ -9,23 +9,68 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/main.tsx` | adresy stron: `/` i `/whiteboards/{id}` |
 | `src/UserContext.tsx` | login zapamiętany w `localStorage`, bez hasła i konta |
 | `src/Components/WelcomePage.tsx` | strona powitalna: login i utworzenie tablicy |
-| `src/Components/Whiteboard.tsx` | ekran tablicy: warstwy i paski narzędzi |
-| `src/Components/useDrawing.ts` | ołówek, gumka i kropki w tle |
-| `src/Components/useZoomPan.ts`, `usePanning.ts` | przybliżanie kółkiem i przesuwanie łapką |
+| `src/Components/Whiteboard.tsx` | ekran tablicy: miejsce na płótno i paski narzędzi |
+| `src/tablica/` | [płótno](#płótno): rysowanie, elementy i narzędzia, bez Reacta |
 | `src/polaczenie/` | wszystko, co rozmawia z serwerem. Na razie utworzenie tablicy. |
 | `src/App.scss` | wygląd całej aplikacji |
 
-Tablica to dwa elementy `canvas` wielkości okna: rysunek i kropki. Kreska powstaje od razu na
-rysunku i nie jest nigdzie zapamiętana.
-
 Czego jeszcze nie ma, choć widać to na ekranie albo w kodzie:
 
-- **Rysowania z innymi.** Klient nie wysyła rysunku i nie pokazuje innych osób.
-- **Działania części przycisków.** Strzałka, obraz i tekst dają się wybrać, ale nic nie robią. Plus i minus oraz wybór
+- **Rysowania z innymi.** Klient nie wysyła rysunku i nie pokazuje innych osób. Rysunek jest tylko w pamięci
+  przeglądarki i znika po odświeżeniu strony.
+- **Przesuwania i przybliżania tablicy.** Widok jest stały: 100%, od punktu (0, 0).
+- **Działania części przycisków.** Zaznaczanie, łapka, obraz i tekst są wyłączone. Plus i minus oraz wybór
   koloru na stronie powitalnej nie reagują na kliknięcie.
+
+## Płótno
+
+React widzi tylko `utworzPlotno` z `src/tablica/plotno.ts`. Wywołuje `wybierz(narzędzie, styl)`, gdy ktoś coś kliknie
+w panelu, a ruch wskaźnika nigdy do niego nie wraca, więc nie odświeża komponentów.
+
+Zmiany mają jedno wejście i jedno wyjście, z których skorzysta połączenie z serwerem:
+
+- `przyjmij(zmiany)` pokazuje zmiany zrobione gdzie indziej,
+- funkcja `poZmianie`, podana przy tworzeniu płótna, dostaje zmiany zrobione na nim.
+
+Kształt elementów i zmian opisuje
+[PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#elementy-i-zmiany).
+
+**Trzy warstwy** to trzy elementy `canvas`, jeden nad drugim: kropki, gotowe elementy i ruch na żywo. Każda rysuje się
+tylko po zmianie, najwyżej raz na klatkę. Po dodaniu lub usunięciu elementu warstwa gotowych rysuje od nowa tylko
+prostokąt, w którym coś się zmieniło, dlatego gęsta tablica nie przycina się przy rysowaniu.
+
+**Współrzędne** elementów i narzędzi dotyczą tablicy, a nie ekranu. Przelicza je wyłącznie `widok.ts`.
+
+**Nacisk pena** zwęża linię najwyżej do jednej piątej grubości. Należy do punktu, w którym kończy się przesunięcie. Punkt
+początkowy nie ma w protokole miejsca na nacisk, więc kreska pena zaczyna się przesunięciem `[0, 0, nacisk]`.
+
+### Nowy rodzaj elementu
+
+Dodaj plik w `src/tablica/rodzaje/` i wpisz go w `rodzaje/index.ts`: do typu `ElementTablicy` i do spisu. Rodzaj daje
+cztery funkcje opisane w `rodzaje/rodzaj.ts`:
+
+| Funkcja | Co robi |
+|---|---|
+| `narysuj` | rysuje element na płótnie |
+| `obrys` | podaje prostokąt, w którym element się mieści, razem z grubością linii. Poza nim nic nie może zostać narysowane, bo zostałby ślad po usunięciu. |
+| `trafiony` | mówi, czy element leży nie dalej od punktu niż podany promień |
+| `przesun` | zwraca element w nowym miejscu, bez zmieniania starego |
+
+Rysowanie, gumka i pamięć elementów działają wtedy z nowym rodzajem bez zmian.
+
+### Nowe narzędzie
+
+Dodaj plik w `src/tablica/narzedzia/` i wpisz go w `narzedzia/index.ts`, a przycisk na liście w `Whiteboard.tsx`.
+Narzędzie to funkcja, która dostaje `Otoczenie`, czyli wszystko, co wolno jej zrobić z tablicą, i zwraca trzy funkcje
+opisane w `narzedzia/narzedzie.ts`:
+
+| Funkcja | Kiedy |
+|---|---|
+| `nacisnieto` | naciśnięto przycisk myszy albo przyłożono palec lub pen |
+| `przesunieto` | przesunięto wskaźnik. Dostaje wszystkie punkty od poprzedniego wywołania. |
+| `puszczono` | puszczono wskaźnik albo system przerwał ruch |
 
 ## Plan
 
 - Rysowanie na żywo przez zwykły WebSocket, także w `src/polaczenie/`.
-- Tablica jako osobny moduł bez Reacta, a w React tylko panele i przyciski, żeby ruch myszy ich nie odświeżał.
 - Nieskończona tablica podzielona na kawałki: ładuje się tylko to, co widać.
