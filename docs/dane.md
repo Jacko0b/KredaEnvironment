@@ -27,7 +27,7 @@ Kształt elementu i listy zmian opisuje [PROTOKOL.md](https://github.com/Jacko0b
 Baza nie zagląda do wyglądu, więc nowy rodzaj elementu nie wymaga zmiany tabel.
 
 Listy zmian zapisuje jedna gorutyna, wspólna dla wszystkich tablic. Łączy te, które akurat czekają, w jedną transakcję,
-a błędną wycofuje bez ruszania pozostałych. Gdy transakcja zmieniła już tyle wpisów w kawałkach, ile wynosi
+a błędną wycofuje bez ruszania pozostałych. Gdy transakcja skasowała lub zmieniła już tyle wpisów w kawałkach, ile wynosi
 [limit jednej listy](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#elementy-i-zmiany), reszta czeka na
 następną. Każda zapisana lista podnosi wersję tablicy o 1. Tabela `listy` pamięta je bez
 ograniczenia czasu, żeby także bardzo spóźniona powtórka niczego nie zmieniła.
@@ -38,8 +38,8 @@ Kawałek to kwadrat 1024×1024 jednostki. Element jest wpisany do każdego, prze
 niż 64 kawałki ma jeden wpis `wszystkie` i dostaje go każdy odczyt, więc przy kilku kawałkach naraz się powtarza.
 
 Odczyt kawałka podaje całość albo różnice od wersji, którą czytający już zna: elementy dodane i zmienione oraz te, które
-odeszły lub zostały usunięte. O tych drugich mówi ślad, czyli wpis z czasem odejścia. Ślady starsze niż 7 dni znikają przy
-najbliższym zapisie. Kto zna tylko wersję sprzed skasowanego śladu, dostaje cały kawałek od nowa.
+odeszły lub zostały usunięte. O tych drugich mówi ślad, czyli wpis z czasem odejścia. Ślady starsze niż 7 dni znikają
+porcjami przy kolejnych zapisach, od najstarszych. Kto zna tylko wersję sprzed skasowanego śladu, dostaje cały kawałek od nowa.
 
 ### Połączenia
 
