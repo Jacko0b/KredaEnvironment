@@ -49,6 +49,9 @@ początkowy nie ma w protokole miejsca na nacisk, więc kreska pena zaczyna się
 **Krycie** nakłada się raz na cały element: `krycie.ts` rysuje go najpierw w pełnym kryciu na pomocniczym płótnie. Dlatego
 linia pena może powstawać z wielu małych wypełnień. Jedno duże trwałoby przy długiej kresce dłużej niż klatka.
 
+**Kreska w trakcie rysowania** odświeża tylko fragment z nowymi punktami. Narzędzie podaje go w `pokazNaZywo` razem
+z elementem.
+
 **Bardzo długa kreska**, która po usunięciu zbędnych punktów ma ich ponad 3000, dzieli się na kilka elementów, bo wiadomość
 ma limit 64 KB. Gumka usuwa wtedy tylko dotkniętą część, a półprzezroczysta kreska jest w miejscu styku ciemniejsza.
 
@@ -59,7 +62,7 @@ cztery funkcje opisane w `rodzaje/rodzaj.ts`:
 
 | Funkcja | Co robi |
 |---|---|
-| `narysuj` | rysuje element na płótnie |
+| `narysuj` | rysuje element na płótnie. Dostaje też obszar, poza którym nic nie będzie widać. |
 | `obrys` | podaje prostokąt, w którym element się mieści, razem z grubością linii. Poza nim nic nie może zostać narysowane, bo zostałby ślad po usunięciu. |
 | `trafiony` | mówi, czy element leży nie dalej od punktu niż podany promień |
 | `przesun` | zwraca element w nowym miejscu, bez zmieniania starego |
