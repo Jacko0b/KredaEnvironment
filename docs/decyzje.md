@@ -46,13 +46,18 @@ wysyła e-maili.
 **Zaproszenia jako link zamiast listy kont.** Kreda nie wysyła e-maili i nie pokazuje, kto ma konto. Właściciel sam przekazuje
 link, a klucz po `#` nie trafia do dzienników serwerów po drodze. W bazie jest tylko skrót, więc link widać raz.
 
-**O usunięciu osoby mówi zakończony kontekst.** `konta.DopokiCzlonek` daje kontekst, który trwa tak długo jak członkostwo.
+**O utracie prawa do tablicy mówi zakończony kontekst.** `konta.DopokiMaPrawo` daje kontekst, który trwa tak długo jak członkostwo
+i sesja.
 Pokój nie musi przez to znać identyfikatorów osób ani pytać bazy, a przerwanie połączenia kontekstem jest w Go zwyczajne.
 
-## Plan
-
 **WebSocket i JSON zamiast SignalR.** SignalR był częścią serwera .NET i został usunięty, bo serwer w Go go nie obsługiwał.
-Zwykły WebSocket nie wymaga po stronie klienta żadnej biblioteki.
+Zwykły WebSocket nie wymaga po stronie klienta żadnej biblioteki. Po stronie serwera obsługuje go `github.com/coder/websocket`,
+bo biblioteka standardowa Go tego nie umie.
+
+**Jedna tablica zapisuje listy zmian po kolei.** Gdyby zapisywała kilka naraz, wyniki mogłyby dotrzeć do kart w złej kolejności
+i po zerwaniu połączenia karta prosiłaby o różnice od zbyt nowej wersji. Ceną jest osobna transakcja na każdą listę tej tablicy.
+
+## Plan
 
 **Wszystko zamknięte, dopóki nie zostanie jawnie otwarte.** Kreda może stać w internecie, więc zapomniane ustawienie ma
 blokować dostęp, a nie go dawać.
