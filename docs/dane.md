@@ -47,6 +47,8 @@ niż 64 kawałki ma jeden wpis `wszystkie` i dostaje go każdy odczyt, więc prz
 Odczyt kawałka podaje całość albo różnice od wersji, którą czytający już zna: elementy dodane i zmienione oraz te, które
 odeszły lub zostały usunięte. O tych drugich mówi ślad, czyli wpis z czasem odejścia. Ślady starsze niż 7 dni znikają
 porcjami przy kolejnych zapisach, od najstarszych. Kto zna tylko wersję sprzed skasowanego śladu, dostaje cały kawałek od nowa.
+Duży kawałek czyta się w kilku porcjach, w kolejności identyfikatorów elementów, bo tak leżą w kluczu głównym. Kolejność według
+wersji wymagałaby drugiego indeksu, który spowalniałby każdy zapis.
 
 ### Połączenia
 

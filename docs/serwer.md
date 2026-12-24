@@ -20,8 +20,9 @@ Serwer loguje osoby, tworzy tablice i pokazuje je tylko ich członkom. Właścic
 serwer przyjmuje przez WebSocket, zapisuje i przekazuje innym, ale klient jeszcze z tego nie korzysta.
 
 Przy starcie serwer najpierw wykonuje migracje i wczytuje stronę, a dopiero potem przyjmuje ruch. Po SIGTERM
-zamyka WebSockety i dopisuje listy zmian, które już odebrał. Potem czeka do 3 sekund na trwające żądania, niedokończone
-przerywa i zamyka bazę.
+zamyka WebSockety, dopisuje listy zmian, które już odebrał, i czeka na trwające żądania. Ma na to wszystko razem 3 sekundy.
+Potem przerywa żądania, a list, które jeszcze czekają, nie zapisuje i nie potwierdza, więc przeglądarki wyślą je ponownie.
+Na końcu dokańcza zaczętą transakcję i zamyka bazę.
 
 ## Kto może wejść
 
@@ -51,8 +52,9 @@ Wiadomości i limity opisuje [PROTOKOL.md](https://github.com/Jacko0b/KredaServe
   wiadomość do jej kolejki, a gdy ta jest pełna, pomija ruch na żywo albo rozłącza kartę.
 - **Lista zmian** czeka na zapis w gorutynie autora, więc baza nie wstrzymuje ruchu na żywo. Jedna tablica zapisuje i ogłasza listy
   po kolei, dzięki czemu wszyscy dostają je w kolejności wersji. Listy różnych tablic baza łączy w jedną transakcję.
-- **Kawałki** czyta gorutyna pokoju, po jednym, gdy karta odebrała poprzedni. Ta sama gorutyna ogłasza zmiany, więc odczyt nie jest
-  starszy od tego, co karta już dostała, a w pamięci czeka najwyżej jeden kawałek na kartę.
+- **Kawałki** czyta gorutyna pokoju, porcjami, następną po wysłaniu poprzedniej. Ta sama gorutyna ogłasza zmiany, więc odczyt nie
+  jest starszy od tego, co karta już dostała. Na wolne miejsce w limicie porcji czeka osobna gorutyna karty, a osobny limit osoby
+  sprawia, że jej nieodbierające karty wstrzymują tylko ją.
 
 ## Dziennik
 
