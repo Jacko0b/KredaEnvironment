@@ -38,6 +38,8 @@ read -rs HASLO && echo "$HASLO" | docker compose exec -T kreda /kreda konto ola
 Hasło wpisz i zatwierdź Enterem, nie będzie go widać. Musi mieć od 10 znaków do 72 bajtów i nie może być jednym
 z najpopularniejszych. Zapomniane hasło zmienia ta sama komenda z `haslo` zamiast `konto` i kończy wszystkie sesje tej osoby.
 
+Następne osoby zakładają konto same, [z zaproszenia na tablicę](przegladarka.md#zaproszenie).
+
 ## Praca nad kodem
 
 Bez Dockera, z klientem, który od razu pokazuje zmiany: uruchom serwer według

@@ -43,6 +43,12 @@ widać. Tu brak prawa zatrzymuje start.
 **Pierwsze konto i zapomniane hasło obsługuje komenda.** Kto może ją uruchomić, ma już dostęp do danych, a Kreda nie
 wysyła e-maili.
 
+**Zaproszenia jako link zamiast listy kont.** Kreda nie wysyła e-maili i nie pokazuje, kto ma konto. Właściciel sam przekazuje
+link, a klucz po `#` nie trafia do dzienników serwerów po drodze. W bazie jest tylko skrót, więc link widać raz.
+
+**O usunięciu osoby mówi zakończony kontekst.** `konta.DopokiCzlonek` daje kontekst, który trwa tak długo jak członkostwo.
+Pokój nie musi przez to znać identyfikatorów osób ani pytać bazy, a przerwanie połączenia kontekstem jest w Go zwyczajne.
+
 ## Plan
 
 **WebSocket i JSON zamiast SignalR.** SignalR był częścią serwera .NET i został usunięty, bo serwer w Go go nie obsługiwał.

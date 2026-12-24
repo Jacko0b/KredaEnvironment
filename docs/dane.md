@@ -16,13 +16,14 @@ W bazie są tabele:
 | `sesje` | kto jest zalogowany i kiedy ostatnio się odezwał. Zamiast klucza sesji jest jego skrót SHA-256. |
 | `tablice` | identyfikator tablicy, nazwa, czas utworzenia, numer wersji i wersja, od której są ślady |
 | `czlonkowie` | kto jest na której tablicy i czy jest jej właścicielem |
+| `zaproszenia` | na którą tablicę, ile miejsc jest wolnych i do kiedy. Zamiast klucza z linku jest jego skrót SHA-256. |
 | `elementy` | elementy tablic: położenie, kolejność, autor, wersja i wygląd jako JSON |
 | `kawalki` | który element jest w którym kawałku i ślady tych, które odeszły |
 | `listy` | identyfikatory zapisanych list zmian i wersje, które dostały |
 | `migracje` | nazwy plików SQL, które ta baza już wykonała |
 
-Haseł i kluczy sesji w bazie nie ma, są tylko ich skróty. Tablice utworzone, zanim powstały konta, nie mają członków, więc
-nikt ich nie otworzy.
+Haseł, kluczy sesji i kluczy zaproszeń w bazie nie ma, są tylko ich skróty. Wygasłe zaproszenia kasuje porcjami tworzenie
+następnych. Tablice utworzone, zanim powstały konta, nie mają członków, więc nikt ich nie otworzy.
 
 Zapis i odczyt elementów są gotowe w `internal/magazyn`, ale serwer nie przyjmuje jeszcze rysunków od przeglądarki.
 Przeglądarka trzyma tylko ciasteczko z kluczem sesji.
@@ -61,5 +62,4 @@ nowych opisuje [README serwera](https://github.com/Jacko0b/KredaServer/blob/rozw
 
 ## Plan
 
-- W `kreda.db` także zaproszenia.
 - Obok, w folderze `obrazy/`, pliki obrazów nazwane skrótem swojej zawartości, więc ten sam obraz zajmuje miejsce tylko raz.
