@@ -28,6 +28,10 @@ albo `wlasciciel`. Zakładanie konta jest dla każdego, bo zaproszenie z treści
 prawa zatrzymuje start serwera. Test `cmd/kreda/dostep_test.go` przechodzi po całej tabeli bez sesji i jako obca osoba, więc
 nowy adres trafia do niego sam.
 
+Serwer liczy naraz najwyżej dwa skróty haseł, bo każdy zajmuje cały rdzeń. Konta z zaproszeń powstają po kolei i biorą
+najwyżej jedno z tych miejsc, więc logowanie nie czeka na zakładanie kont. Skrót liczy się dopiero, gdy zaproszenie działa,
+a nick jest wolny, i zawsze zużywa miejsce w zaproszeniu.
+
 Członek tablicy dostaje **przepustkę** (`konta.Przepustka`): dowód, że `konta` sprawdziły, kto, na której tablicy i co może.
 Inne pakiety przyjmują ją zamiast identyfikatora tablicy i nie umieją jej wypełnić, a pusta jest odrzucana.
 
