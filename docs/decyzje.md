@@ -47,8 +47,8 @@ wysyła e-maili.
 link, a klucz po `#` nie trafia do dzienników serwerów po drodze. W bazie jest tylko skrót, więc link widać raz.
 
 **O utracie prawa do tablicy mówi zakończony kontekst.** `konta.DopokiMaPrawo` daje kontekst, który trwa tak długo jak członkostwo
-i sesja.
-Pokój nie musi przez to znać identyfikatorów osób ani pytać bazy, a przerwanie połączenia kontekstem jest w Go zwyczajne.
+i sesja. Pokój nie musi przez to znać identyfikatorów osób ani pytać bazy, a przerwanie połączenia kontekstem jest w Go
+zwyczajne.
 
 **WebSocket i JSON zamiast SignalR.** SignalR był częścią serwera .NET i został usunięty, bo serwer w Go go nie obsługiwał.
 Zwykły WebSocket nie wymaga po stronie klienta żadnej biblioteki. Po stronie serwera obsługuje go `github.com/coder/websocket`,
