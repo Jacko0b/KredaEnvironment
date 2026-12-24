@@ -53,8 +53,8 @@ wersji wymagałaby drugiego indeksu, który spowalniałby każdy zapis.
 ### Połączenia
 
 Serwer ma jedno połączenie do zapisu i jedno do odczytu. SQLite i tak przyjmuje jeden zapis naraz, więc zapisy czekają
-na swoją kolej w programie, a nie na zajętej bazie. W trybie WAL odczyt nie czeka na zapis. Każde połączenie ma najwyżej 8 MB
-pamięci podręcznej i sprawdza klucze obce.
+na swoją kolej w programie, a nie na zajętej bazie. W trybie WAL odczyt nie czeka na zapis. Pamięć podręczna ma
+razem 8 MB: 6 MB odczyt, z którego idą kawałki, i 2 MB zapis. Oba połączenia sprawdzają klucze obce.
 
 ### Migracje
 
