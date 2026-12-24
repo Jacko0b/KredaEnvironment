@@ -23,9 +23,9 @@ Czego jeszcze nie ma, choć widać to na ekranie albo w kodzie:
 
 - **Rysowania z innymi.** Klient nie wysyła rysunku i nie pokazuje innych osób. Rysunek jest tylko w pamięci
   przeglądarki i znika po odświeżeniu strony.
-- **Przesuwania i przybliżania tablicy.** Widok jest stały: 100%, od punktu (0, 0).
-- **Działania części przycisków.** Zaznaczanie, łapka, obraz i tekst są wyłączone. Plus i minus nie reagują
-  na kliknięcie.
+- **Przybliżania tablicy.** Widok ma stale 100%. Miejsce na tablicy nie jest zapamiętywane: po odświeżeniu strony
+  widać znów punkt (0, 0).
+- **Działania części przycisków.** Zaznaczanie, obraz i tekst są wyłączone. Plus i minus nie reagują na kliknięcie.
 
 ## Logowanie
 
@@ -71,6 +71,21 @@ z elementem.
 **Bardzo długa kreska**, która po usunięciu zbędnych punktów ma ich ponad 3000, dzieli się na kilka elementów, bo wiadomość
 ma limit 64 KB. Gumka usuwa wtedy tylko dotkniętą część, a półprzezroczysta kreska jest w miejscu styku ciemniejsza.
 
+### Przesuwanie
+
+Tablicę przesuwają: narzędzie Łapka, środkowy przycisk myszy, spacja z lewym przyciskiem, dwa palce oraz kółko
+i gładzik. Środkowy przycisk, spacja i palce używają tej samej ręki co Łapka (`narzedzia/lapka.ts`), a wybrane narzędzie
+się nie zmienia. Które zdarzenie należy do kogo, rozstrzyga wyłącznie `wskaznik.ts`:
+
+- drugi palec przerywa to, co robi pierwszy, a gest trwa do podniesienia ostatniego palca,
+- przesuwanie kończy się też po utracie fokusu i przy ruchu bez wciśniętego przycisku, gdy puszczenie nie dotarło,
+- kółko z Ctrl zostaje dla przeglądarki, a w trakcie rysowania i przeciągania kółko nic nie robi.
+
+Kursor wynika z atrybutu `data-przesuwanie` (`mozna` albo `trwa`), który płótno ustawia na swoim kontenerze.
+
+Narysowanie gęstego ekranu od nowa trwa dłużej niż klatka, więc przy przesuwaniu warstwa kopiuje gotowy obraz o całe
+piksele i rysuje tylko odsłonięte paski. Dlatego `widok.ts` zaokrągla przesunięcie widoku do pikseli ekranu.
+
 ### Nowy rodzaj elementu
 
 Dodaj plik w `src/tablica/rodzaje/` i wpisz go w `rodzaje/index.ts`: do typu `ElementTablicy` i do spisu. Rodzaj daje
@@ -89,7 +104,8 @@ Rysowanie, gumka i pamięć elementów działają wtedy z nowym rodzajem bez zmi
 
 Dodaj plik w `src/tablica/narzedzia/` i wpisz go w `narzedzia/index.ts`, a przycisk na liście w `Whiteboard.tsx`.
 Narzędzie to funkcja, która dostaje `Otoczenie`, czyli wszystko, co wolno jej zrobić z tablicą, i zwraca trzy funkcje
-opisane w `narzedzia/narzedzie.ts`:
+opisane w `narzedzia/narzedzie.ts`. Narzędzie, które przesuwa widok zamiast zmieniać tablicę, ma też znacznik
+`przesuwaWidok`.
 
 | Funkcja | Kiedy |
 |---|---|
