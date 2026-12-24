@@ -13,22 +13,21 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/Zaproszenie.tsx`, `NoweKonto.tsx` | [wejście z linku](#zaproszenie): dołączenie albo założenie konta |
 | `src/Components/Zapros.tsx`, `OknoZaproszen.tsx` | przycisk „Zaproś” właściciela i jego okno. Części okna: `TworzenieLinku.tsx`, `ListaZaproszen.tsx`, `ListaCzlonkow.tsx`. |
 | `src/Components/Okienko.tsx`, `Pole.tsx`, `Komunikat.tsx` | wspólne części ekranów: wąski panel, pole formularza, ramka z komunikatem |
-| `src/Components/Whiteboard.tsx` | ekran tablicy: warstwy, nazwa i paski narzędzi |
-| `src/Components/useDrawing.ts` | ołówek, gumka i kropki w tle |
-| `src/Components/useZoomPan.ts`, `usePanning.ts` | przybliżanie kółkiem i przesuwanie łapką |
+| `src/Components/Whiteboard.tsx` | ekran tablicy: miejsce na płótno, nazwa i paski narzędzi |
+| `src/Components/WyborKoloru.tsx`, `kolory.ts` | wybór koloru ołówka i lista kolorów z grubością i kryciem |
+| `src/tablica/` | [płótno](#płótno): rysowanie, elementy i narzędzia, bez Reacta |
 | `src/polaczenie/` | wszystko, co rozmawia z serwerem: żądania, stan sesji i pobieranie danych ekranu |
 | `src/App.scss` | wygląd całej aplikacji |
 
-Tablica to dwa elementy `canvas` wielkości okna: rysunek i kropki. Kreska powstaje od razu na
-rysunku i nie jest nigdzie zapamiętana.
-
 Czego jeszcze nie ma, choć widać to na ekranie albo w kodzie:
 
-- **Rysowania z innymi.** Klient nie wysyła rysunku i nie pokazuje innych osób.
-- **Działania części przycisków.** Strzałka, obraz i tekst dają się wybrać, ale nic nie robią. Plus i minus
-  nie reagują na kliknięcie.
+- **Rysowania z innymi.** Klient nie wysyła rysunku i nie pokazuje innych osób. Rysunek jest tylko w pamięci
+  przeglądarki i znika po odświeżeniu strony.
+- **Przesuwania i przybliżania tablicy.** Widok jest stały: 100%, od punktu (0, 0).
+- **Działania części przycisków.** Zaznaczanie, łapka, obraz i tekst są wyłączone. Plus i minus nie reagują
+  na kliknięcie.
 
-### Logowanie
+## Logowanie
 
 Logowanie nie ma własnego adresu. Gdy sesji nie ma, pokazuje się zamiast ekranu, a adres strony zostaje, więc po zalogowaniu
 wraca ta sama tablica. Klucza sesji strona nie widzi, bo ciasteczko ma `HttpOnly`. O braku sesji decyduje wyłącznie odpowiedź
@@ -40,8 +39,65 @@ Link ma postać `/zaproszenie#KLUCZ`. Ekran pyta serwer tylko o to, kto jest zal
 „Dołącz do tablicy”, formularz nowego konta albo zwykłe logowanie. Klucz wysyła dopiero przycisk, w treści żądania, i dopiero
 wtedy okazuje się, czy zaproszenie działa. Wejście na tablicę zastępuje wpis w historii, żeby klucz nie został pod „Wstecz”.
 
+## Płótno
+
+React widzi tylko `utworzPlotno` z `src/tablica/plotno.ts`. Wywołuje `wybierz(narzędzie, styl)`, gdy ktoś coś kliknie
+w panelu, a ruch wskaźnika nigdy do niego nie wraca, więc nie odświeża komponentów.
+
+Zmiany mają jedno wejście i jedno wyjście, z których skorzysta połączenie z serwerem:
+
+- `przyjmij(zmiany)` pokazuje zmiany zrobione gdzie indziej,
+- funkcja `poZmianie`, podana przy tworzeniu płótna, dostaje zmiany zrobione na nim.
+
+Kształt elementów i zmian opisuje
+[PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#elementy-i-zmiany).
+
+**Trzy warstwy** to trzy elementy `canvas`, jeden nad drugim: kropki, gotowe elementy i ruch na żywo. Każda rysuje się
+tylko po zmianie, a od nowa najwyżej raz na klatkę. Nowy element leży nad pozostałymi, więc warstwa gotowych tylko go
+dorysowuje i gęsta tablica nie przycina się przy rysowaniu. Po zmianie lub usunięciu elementu rysuje od nowa prostokąt,
+w którym coś się zmieniło.
+
+**Współrzędne** elementów i narzędzi dotyczą tablicy, a nie ekranu. Przelicza je wyłącznie `widok.ts`.
+
+**Nacisk pena** zwęża linię najwyżej do jednej piątej grubości. Należy do punktu, w którym kończy się przesunięcie. Punkt
+początkowy nie ma w protokole miejsca na nacisk, więc kreska pena zaczyna się przesunięciem `[0, 0, nacisk]`.
+
+**Krycie** nakłada się raz na cały element: `krycie.ts` rysuje go najpierw w pełnym kryciu na pomocniczym płótnie. Dlatego
+linia pena może powstawać z wielu małych wypełnień. Jedno duże trwałoby przy długiej kresce dłużej niż klatka.
+
+**Kreska w trakcie rysowania** odświeża tylko fragment z nowymi punktami. Narzędzie podaje go w `pokazNaZywo` razem
+z elementem.
+
+**Bardzo długa kreska**, która po usunięciu zbędnych punktów ma ich ponad 3000, dzieli się na kilka elementów, bo wiadomość
+ma limit 64 KB. Gumka usuwa wtedy tylko dotkniętą część, a półprzezroczysta kreska jest w miejscu styku ciemniejsza.
+
+### Nowy rodzaj elementu
+
+Dodaj plik w `src/tablica/rodzaje/` i wpisz go w `rodzaje/index.ts`: do typu `ElementTablicy` i do spisu. Rodzaj daje
+cztery funkcje opisane w `rodzaje/rodzaj.ts`:
+
+| Funkcja | Co robi |
+|---|---|
+| `narysuj` | rysuje element na płótnie. Dostaje też obszar, poza którym nic nie będzie widać. |
+| `obrys` | podaje prostokąt, w którym element się mieści, razem z grubością linii. Poza nim nic nie może zostać narysowane, bo zostałby ślad po usunięciu. |
+| `trafiony` | mówi, czy element leży nie dalej od punktu niż podany promień |
+| `przesun` | zwraca element w nowym miejscu, bez zmieniania starego |
+
+Rysowanie, gumka i pamięć elementów działają wtedy z nowym rodzajem bez zmian.
+
+### Nowe narzędzie
+
+Dodaj plik w `src/tablica/narzedzia/` i wpisz go w `narzedzia/index.ts`, a przycisk na liście w `Whiteboard.tsx`.
+Narzędzie to funkcja, która dostaje `Otoczenie`, czyli wszystko, co wolno jej zrobić z tablicą, i zwraca trzy funkcje
+opisane w `narzedzia/narzedzie.ts`:
+
+| Funkcja | Kiedy |
+|---|---|
+| `nacisnieto` | naciśnięto przycisk myszy albo przyłożono palec lub pen |
+| `przesunieto` | przesunięto wskaźnik. Dostaje wszystkie punkty od poprzedniego wywołania. |
+| `puszczono` | puszczono wskaźnik albo system przerwał ruch |
+
 ## Plan
 
 - Rysowanie na żywo przez zwykły WebSocket, także w `src/polaczenie/`.
-- Tablica jako osobny moduł bez Reacta, a w React tylko panele i przyciski, żeby ruch myszy ich nie odświeżał.
 - Nieskończona tablica podzielona na kawałki: ładuje się tylko to, co widać.
