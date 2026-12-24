@@ -41,6 +41,8 @@ Inne pakiety przyjmują ją zamiast identyfikatora tablicy i nie umieją jej wyp
 Przepustka mówi, co było prawdą w chwili wydania. Kto trzyma otwartą tablicę, potrzebuje też kontekstu z `konta.DopokiMaPrawo`,
 który kończy się w chwili usunięcia osoby albo wylogowania. Bierze go `serwer`, przyjmując WebSocket, i przekazuje pokojowi razem
 z przepustką. Hasło zmienia osobna komenda, a sesja wygasa sama, więc `konta` co 20 sekund sprawdzają to w bazie.
+Samo sprawdzanie nie przedłuża sesji. Pokój zgłasza każdą wiadomość od osoby funkcją, którą dostał od `serwera`, a `konta` odnotowują
+użycie przy następnym sprawdzeniu. Gdy baza zawiedzie, kontekst kończy się z przyczyną, po której przeglądarka łączy się ponownie.
 
 ## Pokój
 
