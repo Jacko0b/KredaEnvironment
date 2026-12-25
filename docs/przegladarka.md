@@ -76,6 +76,10 @@ wielkie współrzędne płótno zaokrągla i daleko od początku kropki by drga�
 [PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#kreska), a liczy ją wyłącznie `krzywa.ts`:
 z niej korzystają rysowanie, gumka i usuwanie zbędnych punktów.
 
+Linię pena i odległość od gumki liczy się z krótkich odcinków. `krzywa.ts` połowi łuki tylko tam, gdzie sięgają
+rysowanego obszaru albo gumki, i przestaje, gdy odcinków jest bardzo dużo. Dzięki temu cudza kreska o ogromnych łukach nie
+zatrzymuje karty, a zwykła wygląda tak samo.
+
 **Ołówek** pomija punkty bliższe niż 3 px od poprzedniego, chyba że zmienił się nacisk, bo mysz podaje całe piksele i wolny
 ruch dawałby schodki. Po puszczeniu dodaje ostatnie miejsce wskaźnika, a `uproszczenie.ts` usuwa punkty, bez których krzywa
 przesuwa się najwyżej o 0,2 px.
