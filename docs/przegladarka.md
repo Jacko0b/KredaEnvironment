@@ -18,7 +18,7 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/PasekNarzedzi.tsx` | pasek narzędzi: pionowy z lewej, a w małym oknie poziomy na dole |
 | `src/Components/PrzyciskNarzedzia.tsx` | przycisk z samą ikoną, wspólny dla paska narzędzi i przybliżania |
 | `src/Components/Przyblizanie.tsx` | panel z procentem i przyciskami [przybliżania](#przybliżanie) |
-| `src/Components/WyborKoloru.tsx`, `kolory.ts` | wybór koloru ołówka i lista kolorów z grubością i kryciem |
+| `src/Components/WyborKoloru.tsx`, `kolory.ts` | [wybór koloru ołówka](#kolory-ołówka) i lista kolorów z grubością i kryciem |
 | `src/tablica/` | [płótno](#płótno): rysowanie, elementy i narzędzia, bez Reacta |
 | `src/polaczenie/` | wszystko, co rozmawia z serwerem: żądania, stan sesji, pobieranie danych ekranu i [rozmowa na żywo](#rozmowa-na-żywo) |
 | `src/App.scss` | wygląd całej aplikacji |
@@ -42,6 +42,12 @@ wraca ta sama tablica. Klucza sesji strona nie widzi, bo ciasteczko ma `HttpOnly
 Link ma postać `/zaproszenie#KLUCZ`. Ekran pyta serwer tylko o to, kto jest zalogowany, i według stanu sesji pokazuje przycisk
 „Dołącz do tablicy”, formularz nowego konta albo zwykłe logowanie. Klucz wysyła dopiero przycisk, w treści żądania, i dopiero
 wtedy okazuje się, czy zaproszenie działa. Wejście na tablicę zastępuje wpis w historii, żeby klucz nie został pod „Wstecz”.
+
+## Kolory ołówka
+
+Panel otwiera wybranie Ołówka, a ponowne naciśnięcie aktywnego Ołówka zamyka go lub otwiera. Zamyka go też Escape, wybór
+innego narzędzia i każde naciśnięcie płótna, które mimo to trafia do narzędzia. Czy panel jest otwarty, wie tylko
+`Whiteboard.tsx`.
 
 ## Płótno
 
