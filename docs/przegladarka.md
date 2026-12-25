@@ -13,7 +13,9 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/Zaproszenie.tsx`, `NoweKonto.tsx` | [wejście z linku](#zaproszenie): dołączenie albo założenie konta |
 | `src/Components/Zapros.tsx`, `OknoZaproszen.tsx` | przycisk „Zaproś” właściciela i jego okno. Części okna: `TworzenieLinku.tsx`, `ListaZaproszen.tsx`, `ListaCzlonkow.tsx`. |
 | `src/Components/Okienko.tsx`, `Pole.tsx`, `Komunikat.tsx`, `NieZnaleziono.tsx` | wspólne części ekranów: wąski panel, pole formularza, ramka z komunikatem, ekran „nie ma” z przejściem do „Moje tablice” |
-| `src/Components/Whiteboard.tsx` | ekran tablicy: miejsce na płótno, nazwa i paski narzędzi |
+| `src/Components/Whiteboard.tsx` | ekran tablicy: miejsce na płótno, nazwa i panele |
+| `src/Components/PasekNarzedzi.tsx` | pasek narzędzi: pionowy z lewej, a w małym oknie poziomy na dole |
+| `src/Components/PrzyciskNarzedzia.tsx` | przycisk z samą ikoną, wspólny dla paska narzędzi i przybliżania |
 | `src/Components/Przyblizanie.tsx` | panel z procentem i przyciskami [przybliżania](#przybliżanie) |
 | `src/Components/WyborKoloru.tsx`, `kolory.ts` | wybór koloru ołówka i lista kolorów z grubością i kryciem |
 | `src/tablica/` | [płótno](#płótno): rysowanie, elementy i narzędzia, bez Reacta |
@@ -94,7 +96,7 @@ Zakres i progi przycisków są w `widok.ts`. Przybliżyć można tak:
 |---|---|
 | kółko z Ctrl lub Cmd, rozsuwanie palców na gładziku | punkt tablicy pod kursorem |
 | dwa palce na ekranie (także przy przesuwaniu) | punkt złapany między palcami, który idzie za ich środkiem |
-| przyciski „−” i „+” | środek płótna. Skaczą do najbliższego progu. |
+| przyciski „Oddal” i „Przybliż” | środek płótna. Skaczą do najbliższego progu. |
 
 - Po zmianie przybliżenia warstwy rysują się od nowa, bo rozciągnięty obraz byłby nieostry.
 - Odległość palców liczy się po `touchmove`, czyli gdy znane są nowe miejsca wszystkich naraz.
@@ -120,7 +122,7 @@ Rysowanie, gumka i pamięć elementów działają wtedy z nowym rodzajem bez zmi
 
 ### Nowe narzędzie
 
-Dodaj plik w `src/tablica/narzedzia/` i wpisz go w `narzedzia/index.ts`, a przycisk na liście w `Whiteboard.tsx`.
+Dodaj plik w `src/tablica/narzedzia/` i wpisz go w `narzedzia/index.ts`, a przycisk na liście w `PasekNarzedzi.tsx`.
 Narzędzie to funkcja, która dostaje `Otoczenie`, czyli wszystko, co wolno jej zrobić z tablicą, i zwraca trzy funkcje
 opisane w `narzedzia/narzedzie.ts`. Narzędzie, które przesuwa widok zamiast zmieniać tablicę, ma też znacznik
 `przesuwaWidok`.
