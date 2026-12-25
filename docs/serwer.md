@@ -55,10 +55,12 @@ Wiadomości i limity opisuje [PROTOKOL.md](https://github.com/Jacko0b/KredaServe
 - **Poczekalnia** liczy bajty we wszystkich kolejkach: karty, osoby i całego serwera. Gdy brakuje miejsca, wybiera
   osobę, na którą czeka najwięcej, i rozłącza tę z jej kart, która najdłużej nie odbiera. Czekające wiadomości mają więc stałą
   granicę, choćby takich kart było wiele i choćby od razu wracały, a osoba, która odbiera powoli, ale zajmuje mniej, zostaje.
-  Zmianę, którą kilka kart widzi tak samo, pokój koduje raz. Granica jest dobrana razem z celem pamięci dla Go w `cmd/kreda`,
-  żeby cały serwer mieścił się w 60 MB.
+  Zmianę, którą kilka kart widzi tak samo, pokój koduje raz i wstawia do ich kolejek, zanim zakoduje następną. Granica jest
+  dobrana razem z celem pamięci dla Go w `cmd/kreda`, żeby cały serwer mieścił się w 60 MB.
 - **Lista zmian** czeka na zapis w gorutynie autora, więc baza nie wstrzymuje ruchu na żywo. Jedna tablica zapisuje i ogłasza listy
   po kolei, dzięki czemu wszyscy dostają je w kolejności wersji. Listy różnych tablic baza łączy w jedną transakcję.
+  Wyjątkiem są listy, które przywracają usunięte elementy: są krótkie, ale serwer wczytuje dla nich dużo danych, więc naraz
+  zapisuje i rozsyła ich tylko kilka.
 - **Kawałki** czyta gorutyna pokoju, porcjami, następną po wysłaniu poprzedniej. Ta sama gorutyna ogłasza zmiany, więc odczyt nie
   jest starszy od tego, co karta już dostała. Na miejsce w limicie osoby i na koniec wysyłania czeka osobna
   gorutyna karty, więc nieodbierająca karta wstrzymuje najwyżej pozostałe karty swojej osoby. Miejsce wspólne dla całego

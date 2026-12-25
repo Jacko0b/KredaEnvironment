@@ -18,6 +18,7 @@ W bazie są tabele:
 | `czlonkowie` | kto jest na której tablicy i czy jest jej właścicielem |
 | `zaproszenia` | na którą tablicę, ile miejsc jest wolnych i do kiedy. Zamiast klucza z linku jest jego skrót SHA-256. |
 | `elementy` | elementy tablic: położenie, kolejność, autor, wersja i wygląd jako JSON |
+| `usuniete` | które z elementów są usunięte, przez kogo i kiedy |
 | `kawalki` | który element jest w którym kawałku i ślady tych, które odeszły |
 | `listy` | identyfikatory zapisanych list zmian i wersje, które dostały |
 | `migracje` | nazwy plików SQL, które ta baza już wykonała |
@@ -37,6 +38,10 @@ a błędną wycofuje bez ruszania pozostałych. Gdy transakcja skasowała lub zm
 [limit jednej listy](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#elementy-i-zmiany), reszta czeka na
 następną. Każda zapisana lista podnosi wersję tablicy o 1. Tabela `listy` pamięta je bez
 ograniczenia czasu, żeby także bardzo spóźniona powtórka niczego nie zmieniła.
+
+Usunięty element znika z kawałków, ale w tabeli `elementy` zostaje jeszcze 7 dni, żeby osoba, która go usunęła, mogła go
+[przywrócić](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#przywracanie). Potem znika na stałe, porcjami przy
+kolejnych zapisach. Porcja liczy się do limitu transakcji tak samo jak skasowane ślady.
 
 ### Kawałki i różnice
 

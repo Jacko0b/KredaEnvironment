@@ -16,7 +16,8 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/Whiteboard.tsx` | ekran tablicy: miejsce na płótno, nazwa i panele |
 | `src/Components/Obecnosc.tsx` | panel ze [stanem połączenia](#stan-połączenia) i listą osób |
 | `src/Components/PasekNarzedzi.tsx` | pasek narzędzi: pionowy z lewej, a w małym oknie poziomy na dole |
-| `src/Components/PrzyciskNarzedzia.tsx` | przycisk z samą ikoną, wspólny dla paska narzędzi i przybliżania |
+| `src/Components/PrzyciskNarzedzia.tsx` | przycisk z samą ikoną, wspólny dla paska narzędzi, cofania i przybliżania |
+| `src/Components/CofnijPonow.tsx` | przyciski [cofania i ponawiania](#cofnij-i-ponów) obok nazwy tablicy |
 | `src/Components/Przyblizanie.tsx` | panel z procentem i przyciskami [przybliżania](#przybliżanie) |
 | `src/Components/PanelRysowania.tsx`, `WyborKoloru.tsx` | [panel rysowania](#panel-rysowania): ołówek albo zakreślacz, jego szerokość i kolor |
 | `src/Components/wygladKresek.ts` | ikony, kolory, szerokości i początkowe style narzędzi rysowania |
@@ -52,7 +53,8 @@ pokazuje jego ikonę i otwiera panel, w którym można je zmienić. Ponowne naci
 Escape, wybór innego narzędzia i każde naciśnięcie płótna, które mimo to trafia do narzędzia.
 
 Każde z tych narzędzi ma własny styl, czyli kolor, grubość i krycie, pamiętany do wyjścia z tablicy. Style, ostatnio używane
-narzędzie i to, czy panel jest otwarty, zna tylko `Whiteboard.tsx`.
+narzędzie i to, czy panel jest otwarty, zna tylko `Whiteboard.tsx`. W oknie węższym niż 1024 px panel leży pod
+nagłówkiem, żeby obok przycisków cofania zmieściła się nazwa.
 
 ## Płótno
 
@@ -61,7 +63,7 @@ tylko wtedy, gdy ktoś coś kliknie w panelu. Ruch wskaźnika nigdy nie wraca do
 
 **Stan elementów** jest w jednym miejscu, w `src/tablica/elementy.ts`. Przy każdym elemencie są tam obok siebie: to, co ma serwer,
 i moje zmiany, których jeszcze nie potwierdził. Na ekranie wygrywa moja zmiana. Płótno nie zmienia `Elementów` samo: oddaje zmiany
-funkcji `wykonaj`, a rysuje to, co `Elementy` zgłoszą jako zmienione.
+funkcji `wykonaj`, skąd przez [historię](#cofnij-i-ponów) trafiają do rozmowy, a rysuje to, co `Elementy` zgłoszą jako zmienione.
 
 Kształt elementów i zmian opisuje
 [PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#elementy-i-zmiany).
@@ -110,6 +112,19 @@ tolerancją, aż się zmieści.
 elementy znikają od razu tylko na moim ekranie: gumka podaje je w `ukryj`, a płótno pomija je przy rysowaniu, dopóki ruch trwa.
 `Elementy` zmieniają się dopiero po puszczeniu, więc ruch przerwany drugim palcem nie zostawia śladu. Jedno przeciągnięcie
 usuwa najwyżej 1000 elementów, bo tyle mieści wiadomość, a pozostałe zostają widoczne.
+
+### Cofnij i ponów
+
+`src/tablica/historia.ts` pamięta działania z otwartej karty, bez limitu i tylko do odświeżenia strony. Działanie to jedna
+kreska albo jeden ruch gumką. Zanim je wykona, pyta `Elementy` o listę odwrotną, a cofnięcie wysyła ją jak każdą inną zmianę.
+Dlatego historia nie zna rodzajów elementów, a cofnięcie widzą wszyscy.
+
+- Odwrotnością usunięcia jest [przywrócenie](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#przywracanie) po samym
+  identyfikatorze: wygląd, autora i kolejność pamięta serwer. `Elementy` też pamiętają ostatni wygląd i miejsce tego, co
+  sam zmieniałem, więc przywrócony element widać od razu.
+- Cofnięcie w trakcie rysowania lub ruchu gumką przerywa tylko ten ruch, a ponowienie nic wtedy nie robi. U innych przerwana
+  kreska może zostać na ekranie do 10 sekund, bo protokół nie ma na to wiadomości.
+- Skróty są w `src/tablica/skroty.ts`. W polu do pisania i przy otwartym oknie „Zaproś” należą do przeglądarki.
 
 ### Przesuwanie
 
