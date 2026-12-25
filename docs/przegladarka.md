@@ -57,7 +57,10 @@ Escape, wybór innego narzędzia i każde naciśnięcie płótna, które mimo to
 Każde z tych narzędzi ma własny styl, czyli kolor, grubość i krycie. Kolor i grubość są zapamiętane w tej przeglądarce
 (`localStorage`, klucz `kreda.rysowanie`), wspólnie dla wszystkich tablic i kont; krycie zawsze pochodzi z kodu. Dwie karty
 nie uzgadniają ich na żywo, zostaje ostatni zapis. Style, ostatnio używane narzędzie i to, czy panel jest otwarty, zna tylko
-`Whiteboard.tsx`. W oknie węższym niż 1024 px panel leży pod nagłówkiem, żeby obok przycisków cofania zmieściła się nazwa.
+`Whiteboard.tsx`.
+
+Panel otwiera się przy pasku narzędzi: nad poziomym albo z prawej strony pionowego. Przy pionowym pasku i oknie od 1024 px
+stoi w jednym rzędzie z nagłówkiem.
 
 `Suwak.tsx` i `WyborKoloru.tsx` nie wiedzą nic o kreskach, żeby mogły ich używać także inne rodzaje elementów.
 `WyborKoloru` dostaje paletę i wybrany kolor, a kolor spoza palety pokazuje przy „Własnym kolorze”.
