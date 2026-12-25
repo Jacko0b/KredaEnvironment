@@ -90,12 +90,12 @@ przesuwa się najwyżej o 0,2 px.
 **Krycie** nakłada się raz na cały element: `krycie.ts` rysuje go najpierw w pełnym kryciu na pomocniczym płótnie. Dlatego
 linia pena może powstawać z wielu małych wypełnień. Jedno duże trwałoby przy długiej kresce dłużej niż klatka.
 
-**Kreska w trakcie rysowania** odświeża tylko fragment z nowymi punktami i trzema poprzednimi, bo nowy punkt
-zmienia też koniec narysowanej krzywej. Narzędzie podaje go w `pokazNaZywo` razem
-z elementem.
+**Kreska w trakcie rysowania** odświeża tylko fragment z nowymi punktami i trzema poprzednimi, bo nowy punkt zmienia
+też koniec narysowanej krzywej. Narzędzie podaje go w `pokazNaZywo` razem z elementem.
 
 **Bardzo długa kreska**, która po usunięciu zbędnych punktów ma ich ponad 3000, dzieli się na kilka elementów, bo wiadomość
-ma limit 64 KB. Części stykają się w środku odcinka, gdzie i tak łączą się dwa łuki, więc styku nie widać. Gumka usuwa wtedy tylko dotkniętą część, a półprzezroczysta kreska jest w miejscu styku ciemniejsza.
+ma limit 64 KB. Części stykają się w środku odcinka, gdzie i tak łączą się dwa łuki, więc styku nie widać. Gumka usuwa
+wtedy tylko dotkniętą część, a półprzezroczysta kreska jest w miejscu styku ciemniejsza.
 
 ### Przesuwanie
 
