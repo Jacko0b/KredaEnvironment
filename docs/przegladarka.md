@@ -73,17 +73,30 @@ wielkie współrzędne płótno zaokrągla i daleko od początku kropki by drga�
 
 **Współrzędne** elementów i narzędzi dotyczą tablicy, a nie ekranu. Przelicza je wyłącznie `widok.ts`.
 
-**Nacisk pena** zwęża linię najwyżej do jednej piątej grubości. Należy do punktu, w którym kończy się przesunięcie. Punkt
-początkowy nie ma w protokole miejsca na nacisk, więc kreska pena zaczyna się przesunięciem `[0, 0, nacisk]`.
+**Kreska jest krzywą** poprowadzoną przez środki odcinków między punktami. Regułę opisuje
+[PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#kreska), a liczy ją wyłącznie `krzywa.ts`:
+z niej korzystają rysowanie, gumka i usuwanie zbędnych punktów.
+
+Linię pena i odległość od gumki liczy się z krótkich odcinków. `krzywa.ts` połowi łuki tylko tam, gdzie sięgają
+rysowanego obszaru albo gumki, i przestaje, gdy odcinków jest bardzo dużo. Dzięki temu cudza kreska o ogromnych łukach nie
+zatrzymuje karty, a zwykła wygląda tak samo.
+
+**Ołówek** pomija punkty bliższe niż 3 px od poprzedniego, chyba że zmienił się nacisk, bo mysz podaje całe piksele i wolny
+ruch dawałby schodki. Po puszczeniu dodaje ostatnie miejsce wskaźnika, a `uproszczenie.ts` usuwa punkty, bez których krzywa
+przesuwa się najwyżej o 0,2 px.
+
+**Nacisk pena** zwęża linię najwyżej do 0,35 grubości. Pen, który przy naciśnięciu podaje dokładnie 0,5, nie mierzy nacisku
+(tak każe Pointer Events), więc cała kreska ma stałą grubość, jak mysz i palec.
 
 **Krycie** nakłada się raz na cały element: `krycie.ts` rysuje go najpierw w pełnym kryciu na pomocniczym płótnie. Dlatego
 linia pena może powstawać z wielu małych wypełnień. Jedno duże trwałoby przy długiej kresce dłużej niż klatka.
 
-**Kreska w trakcie rysowania** odświeża tylko fragment z nowymi punktami. Narzędzie podaje go w `pokazNaZywo` razem
-z elementem.
+**Kreska w trakcie rysowania** odświeża tylko fragment z nowymi punktami i trzema poprzednimi, bo nowy punkt zmienia
+też koniec narysowanej krzywej. Narzędzie podaje go w `pokazNaZywo` razem z elementem.
 
 **Bardzo długa kreska**, która po usunięciu zbędnych punktów ma ich ponad 3000, dzieli się na kilka elementów, bo wiadomość
-ma limit 64 KB. Gumka usuwa wtedy tylko dotkniętą część, a półprzezroczysta kreska jest w miejscu styku ciemniejsza.
+ma limit 64 KB. Części stykają się w środku odcinka, gdzie i tak łączą się dwa łuki, więc styku nie widać. Gumka usuwa
+wtedy tylko dotkniętą część, a półprzezroczysta kreska jest w miejscu styku ciemniejsza.
 
 **Gumka** usuwa całe elementy. Ruch od naciśnięcia do puszczenia to jedna lista zmian, a po pustym miejscu żadna. Dotknięte
 elementy znikają od razu tylko na moim ekranie: gumka podaje je w `ukryj`, a płótno pomija je przy rysowaniu, dopóki ruch trwa.
