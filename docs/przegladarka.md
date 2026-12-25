@@ -27,7 +27,7 @@ Czego jeszcze nie ma, choć widać to na ekranie albo w kodzie:
 
 - **Kursorów innych osób i przechodzenia do ich widoku.** Lista osób pokazuje same nicki.
 - **Zapisu niewysłanych zmian w przeglądarce.** Zmiany bez potwierdzenia serwera żyją tylko w otwartej karcie: przepadają po jej
-  zamknięciu i po wygaśnięciu sesji.
+  zamknięciu, po wygaśnięciu sesji i gdy [zaloguje się ktoś inny](#rozmowa-na-żywo).
 - **Zapamiętywania widoku.** Po odświeżeniu strony widać znów punkt (0, 0) przy 100%.
 - **Działania części przycisków.** Zaznaczanie, obraz i tekst są wyłączone.
 
@@ -163,6 +163,11 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
   zestaw. Przeglądarka trzyma najwyżej 200 kawałków i zapomina te, na które najdawniej patrzyła.
 - **Cały kawałek od nowa** zastępuje poprzednią treść dopiero po ostatniej porcji. Do tego czasu stare elementy zostają, więc
   rysunek nie miga, a przerwane wczytywanie nie zabiera elementów wspólnych z sąsiednim kawałkiem.
+- **Niezapisane zmiany należą do osoby, która je narysowała.** Rozmowa zna jej nick z `GET /api/tablice/{id}`, a po każdym
+  połączeniu porównuje go z pierwszą wiadomością `osoby`, zanim cokolwiek wyśle. Gdy w przeglądarce zalogował się ktoś inny,
+  także w drugiej karcie, rozmowa się kończy, a zmiany przepadają.
+- **Cudza kreska na żywo** ma limit: z jednej karty widać najwyżej 10 kresek i 5000 przesunięć razem. Nadmiar jest pomijany,
+  więc bardzo długa kreska przestaje rosnąć do chwili, gdy przyjdzie gotowa.
 - **Tempo:** listy idą najwyżej co 20 ms, ruch co 50 ms, a prośby o kawałki co 100 ms. Razem mieści się to w limicie wiadomości.
 - **Wyjście z tablicy** nie urywa zapisu: połączenie zamyka się dopiero, gdy serwer odpowie na wszystkie zmiany. Zamknięcie karty
   przed tą chwilą poprzedza pytanie przeglądarki. Wyjątkiem jest stan „Rozłączono”: połączyć może tylko przycisk na tablicy,
@@ -178,4 +183,5 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
 | Rozłączono | serwer zamknął połączenie kodem 1008, choć dostęp nadal jest. Czeka na przycisk. |
 
 Gdy połączenie się nie otworzy albo zamknie się z kodem 1008, klient pyta `GET /api/tablice/{id}`. Odpowiedź 404 daje ekran „Nie masz
-już dostępu do tej tablicy”, a 401 logowanie. W obu przypadkach próby się kończą.
+już dostępu do tej tablicy”, a 401 logowanie. Połączenie, które należy do innej osoby niż ta, która otworzyła tablicę, daje ekran
+„W tej przeglądarce zalogowano inne konto”. We wszystkich trzech przypadkach próby się kończą.
