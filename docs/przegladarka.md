@@ -66,6 +66,9 @@ tylko po zmianie, a od nowa najwyżej raz na klatkę. Nowy element leży nad poz
 dorysowuje i gęsta tablica nie przycina się przy rysowaniu. Po zmianie lub usunięciu elementu rysuje od nowa prostokąt,
 w którym coś się zmieniło.
 
+**Kropki** leżą co 30 jednostek. `tlo.ts` rysuje je od razu w pikselach płótna, z układu podanego przez `widok.ts`, bo
+wielkie współrzędne płótno zaokrągla i daleko od początku kropki by drgały.
+
 **Współrzędne** elementów i narzędzi dotyczą tablicy, a nie ekranu. Przelicza je wyłącznie `widok.ts`.
 
 **Nacisk pena** zwęża linię najwyżej do jednej piątej grubości. Należy do punktu, w którym kończy się przesunięcie. Punkt
