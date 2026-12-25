@@ -25,7 +25,6 @@ W bazie są tabele:
 Haseł, kluczy sesji i kluczy zaproszeń w bazie nie ma, są tylko ich skróty. Wygasłe zaproszenia kasuje porcjami tworzenie
 następnych. Tablice utworzone, zanim powstały konta, nie mają członków, więc nikt ich nie otworzy.
 
-Serwer zapisuje i czyta elementy, ale klient jeszcze ich nie wysyła.
 Przeglądarka trzyma tylko ciasteczko z kluczem sesji.
 
 ### Elementy i wersje

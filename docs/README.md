@@ -7,7 +7,7 @@ jest zawsze oznaczone słowem **Plan**.
 
 ```
 przeglądarka: klient w React
-  │ strona i /api pod jednym adresem
+  │ strona, /api i WebSocket pod jednym adresem
   ▼
 serwer w Go ──► kreda.db (konta, sesje, tablice, zaproszenia i elementy)
 ```
@@ -18,10 +18,8 @@ serwer w Go ──► kreda.db (konta, sesje, tablice, zaproszenia i elementy)
 3. Widzisz listę swoich tablic. Otwierasz jedną z nich albo tworzysz nową. Cudzej tablicy nie zobaczysz.
 4. Na swoją tablicę zapraszasz inne osoby linkiem. Kto nie ma konta, zakłada je z zaproszenia. Możesz cofnąć
    zaproszenie albo usunąć osobę.
-5. Na tablicy rysujesz i mażesz, ale tylko u siebie. Rysunek znika po odświeżeniu strony.
-
-**Plan:** klient łączy się z [pokojem](serwer.md#pokój), który już zapisuje rysunki i przekazuje je innym na żywo. Powody są
-w [decyzjach](decyzje.md).
+5. Na tablicy rysujecie razem: cudze kreski widać już w trakcie rysowania, a gotowe zapisuje [pokój](serwer.md#pokój). Bez
+   połączenia można rysować dalej, a zmiany [wyślą się po jego powrocie](przegladarka.md#rozmowa-na-żywo).
 
 ## Gdzie co jest
 

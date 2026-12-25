@@ -17,7 +17,7 @@ Program w Go z repo [KredaServer](https://github.com/Jacko0b/KredaServer/tree/ro
 | `buduj.sh` | jedyne miejsce z poleceniem budowania serwera, używane przez bramkę i Dockerfile z KredaEnvironment |
 
 Serwer loguje osoby, tworzy tablice i pokazuje je tylko ich członkom. Właściciel zaprasza i usuwa osoby. Rysunki
-serwer przyjmuje przez WebSocket, zapisuje i przekazuje innym, ale klient jeszcze z tego nie korzysta.
+serwer przyjmuje przez WebSocket, zapisuje i przekazuje innym.
 
 Przy starcie serwer najpierw wykonuje migracje i wczytuje stronę, a dopiero potem przyjmuje ruch. Po SIGTERM
 zamyka WebSockety, dopisuje listy zmian, które już odebrał, i czeka na trwające żądania. Ma na to wszystko razem 3 sekundy.
