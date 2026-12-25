@@ -97,6 +97,11 @@ też koniec narysowanej krzywej. Narzędzie podaje go w `pokazNaZywo` razem z el
 ma limit 64 KB. Części stykają się w środku odcinka, gdzie i tak łączą się dwa łuki, więc styku nie widać. Gumka usuwa
 wtedy tylko dotkniętą część, a półprzezroczysta kreska jest w miejscu styku ciemniejsza.
 
+**Gumka** usuwa całe elementy. Ruch od naciśnięcia do puszczenia to jedna lista zmian, a po pustym miejscu żadna. Dotknięte
+elementy znikają od razu tylko na moim ekranie: gumka podaje je w `ukryj`, a płótno pomija je przy rysowaniu, dopóki ruch trwa.
+`Elementy` zmieniają się dopiero po puszczeniu, więc ruch przerwany drugim palcem nie zostawia śladu. Jedno przeciągnięcie
+usuwa najwyżej 1000 elementów, bo tyle mieści wiadomość, a pozostałe zostają widoczne.
+
 ### Przesuwanie
 
 Tablicę przesuwają: narzędzie Łapka, środkowy przycisk myszy, spacja z lewym przyciskiem, dwa palce oraz kółko
