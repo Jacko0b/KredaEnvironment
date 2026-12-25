@@ -51,8 +51,8 @@ innego narzędzia i każde naciśnięcie płótna, które mimo to trafia do narz
 
 ## Płótno
 
-`Whiteboard.tsx` tworzy `Elementy`, płótno i [rozmowę z serwerem](#rozmowa-na-żywo) i łączy je ze sobą. Potem wywołuje tylko
-`wybierz(narzędzie, styl)`, gdy ktoś coś kliknie w panelu. Ruch wskaźnika nigdy nie wraca do Reacta, więc nie odświeża komponentów.
+`Whiteboard.tsx` tworzy `Elementy`, płótno i [rozmowę z serwerem](#rozmowa-na-żywo) i łączy je ze sobą. Potem odzywa się do nich
+tylko wtedy, gdy ktoś coś kliknie w panelu. Ruch wskaźnika nigdy nie wraca do Reacta, więc nie odświeża komponentów.
 
 **Stan elementów** jest w jednym miejscu, w `src/tablica/elementy.ts`. Przy każdym elemencie są tam obok siebie: to, co ma serwer,
 i moje zmiany, których jeszcze nie potwierdził. Na ekranie wygrywa moja zmiana. Płótno nie zmienia `Elementów` samo: oddaje zmiany
@@ -162,7 +162,8 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
   zestaw. Przeglądarka trzyma najwyżej 200 kawałków i zapomina te, na które najdawniej patrzyła.
 - **Tempo:** listy idą najwyżej co 20 ms, ruch co 50 ms, a prośby o kawałki co 100 ms. Razem mieści się to w limicie wiadomości.
 - **Wyjście z tablicy** nie urywa zapisu: połączenie zamyka się dopiero, gdy serwer odpowie na wszystkie zmiany. Zamknięcie karty
-  przed tą chwilą poprzedza pytanie przeglądarki.
+  przed tą chwilą poprzedza pytanie przeglądarki. Wyjątkiem jest stan „Rozłączono”: połączyć może tylko przycisk na tablicy,
+  więc wyjście z niej porzuca zmiany bez potwierdzenia.
 
 ### Stan połączenia
 
