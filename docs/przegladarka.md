@@ -14,6 +14,7 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/Zapros.tsx`, `OknoZaproszen.tsx` | przycisk „Zaproś” właściciela i jego okno. Części okna: `TworzenieLinku.tsx`, `ListaZaproszen.tsx`, `ListaCzlonkow.tsx`. |
 | `src/Components/Okienko.tsx`, `Pole.tsx`, `Komunikat.tsx` | wspólne części ekranów: wąski panel, pole formularza, ramka z komunikatem |
 | `src/Components/Whiteboard.tsx` | ekran tablicy: miejsce na płótno, nazwa i paski narzędzi |
+| `src/Components/Przyblizanie.tsx` | panel z procentem i przyciskami [przybliżania](#przybliżanie) |
 | `src/Components/WyborKoloru.tsx`, `kolory.ts` | wybór koloru ołówka i lista kolorów z grubością i kryciem |
 | `src/tablica/` | [płótno](#płótno): rysowanie, elementy i narzędzia, bez Reacta |
 | `src/polaczenie/` | wszystko, co rozmawia z serwerem: żądania, stan sesji i pobieranie danych ekranu |
@@ -23,9 +24,8 @@ Czego jeszcze nie ma, choć widać to na ekranie albo w kodzie:
 
 - **Rysowania z innymi.** Klient nie wysyła rysunku i nie pokazuje innych osób. Rysunek jest tylko w pamięci
   przeglądarki i znika po odświeżeniu strony.
-- **Przesuwania i przybliżania tablicy.** Widok jest stały: 100%, od punktu (0, 0).
-- **Działania części przycisków.** Zaznaczanie, łapka, obraz i tekst są wyłączone. Plus i minus nie reagują
-  na kliknięcie.
+- **Zapamiętywania widoku.** Po odświeżeniu strony widać znów punkt (0, 0) przy 100%.
+- **Działania części przycisków.** Zaznaczanie, obraz i tekst są wyłączone.
 
 ## Logowanie
 
@@ -71,6 +71,39 @@ z elementem.
 **Bardzo długa kreska**, która po usunięciu zbędnych punktów ma ich ponad 3000, dzieli się na kilka elementów, bo wiadomość
 ma limit 64 KB. Gumka usuwa wtedy tylko dotkniętą część, a półprzezroczysta kreska jest w miejscu styku ciemniejsza.
 
+### Przesuwanie
+
+Tablicę przesuwają: narzędzie Łapka, środkowy przycisk myszy, spacja z lewym przyciskiem, dwa palce oraz kółko
+i gładzik. Środkowy przycisk, spacja i palce używają tej samej ręki co Łapka (`narzedzia/lapka.ts`), a wybrane narzędzie
+się nie zmienia. Które zdarzenie należy do kogo, rozstrzyga wyłącznie `wskaznik.ts`:
+
+- drugi palec przerywa to, co robi pierwszy, a gest trwa do podniesienia ostatniego palca,
+- przesuwanie kończy się też po utracie fokusu i przy ruchu bez wciśniętego przycisku, gdy puszczenie nie dotarło,
+- samo kółko przesuwa, z Ctrl lub Cmd [przybliża](#przybliżanie), a w trakcie rysowania i przeciągania nic nie robi.
+
+Kursor wynika z atrybutu `data-przesuwanie` (`mozna` albo `trwa`), który płótno ustawia na swoim kontenerze.
+
+Narysowanie gęstego ekranu od nowa trwa dłużej niż klatka, więc przy przesuwaniu warstwa kopiuje gotowy obraz o całe
+piksele i rysuje tylko odsłonięte paski. Dlatego `widok.ts` zaokrągla przesunięcie widoku do pikseli ekranu.
+
+### Przybliżanie
+
+Zakres i progi przycisków są w `widok.ts`. Przybliżyć można tak:
+
+| Sposób | Co zostaje na miejscu |
+|---|---|
+| kółko z Ctrl lub Cmd, rozsuwanie palców na gładziku | punkt tablicy pod kursorem |
+| dwa palce na ekranie (także przy przesuwaniu) | punkt złapany między palcami, który idzie za ich środkiem |
+| przyciski „−” i „+” | środek płótna. Skaczą do najbliższego progu. |
+
+- Po zmianie przybliżenia warstwy rysują się od nowa, bo rozciągnięty obraz byłby nieostry.
+- Odległość palców liczy się po `touchmove`, czyli gdy znane są nowe miejsca wszystkich naraz.
+- React dostaje tylko zaokrąglony procent i tylko wtedy, gdy się zmieni.
+- Ctrl z kółkiem nie powiększa strony także nad panelami: zatrzymuje to słuchacz na `#Board` w `Whiteboard.tsx`.
+  Skróty Ctrl +, Ctrl − i Ctrl 0 zostają przeglądarce.
+- **Znane ograniczenie:** Safari na Macu zgłasza rozsuwanie na gładziku własnymi zdarzeniami, a nie jako kółko z Ctrl.
+  Płótno ich nie obsługuje i nie zostało to sprawdzone na takim sprzęcie.
+
 ### Nowy rodzaj elementu
 
 Dodaj plik w `src/tablica/rodzaje/` i wpisz go w `rodzaje/index.ts`: do typu `ElementTablicy` i do spisu. Rodzaj daje
@@ -89,7 +122,8 @@ Rysowanie, gumka i pamięć elementów działają wtedy z nowym rodzajem bez zmi
 
 Dodaj plik w `src/tablica/narzedzia/` i wpisz go w `narzedzia/index.ts`, a przycisk na liście w `Whiteboard.tsx`.
 Narzędzie to funkcja, która dostaje `Otoczenie`, czyli wszystko, co wolno jej zrobić z tablicą, i zwraca trzy funkcje
-opisane w `narzedzia/narzedzie.ts`:
+opisane w `narzedzia/narzedzie.ts`. Narzędzie, które przesuwa widok zamiast zmieniać tablicę, ma też znacznik
+`przesuwaWidok`.
 
 | Funkcja | Kiedy |
 |---|---|
