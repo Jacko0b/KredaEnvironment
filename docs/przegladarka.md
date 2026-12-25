@@ -19,7 +19,8 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/PrzyciskNarzedzia.tsx` | przycisk z samą ikoną, wspólny dla paska narzędzi, cofania i przybliżania |
 | `src/Components/CofnijPonow.tsx` | przyciski [cofania i ponawiania](#cofnij-i-ponów) obok nazwy tablicy |
 | `src/Components/Przyblizanie.tsx` | panel z procentem i przyciskami [przybliżania](#przybliżanie) |
-| `src/Components/WyborKoloru.tsx`, `kolory.ts` | [wybór koloru ołówka](#kolory-ołówka) i lista kolorów z grubością i kryciem |
+| `src/Components/PanelRysowania.tsx`, `WyborKoloru.tsx` | [panel rysowania](#panel-rysowania): ołówek albo zakreślacz, jego szerokość i kolor |
+| `src/Components/wygladKresek.ts` | ikony, kolory, szerokości i początkowe style narzędzi rysowania |
 | `src/tablica/` | [płótno](#płótno): rysowanie, elementy i narzędzia, bez Reacta |
 | `src/polaczenie/` | wszystko, co rozmawia z serwerem: żądania, stan sesji, pobieranie danych ekranu i [rozmowa na żywo](#rozmowa-na-żywo) |
 | `src/App.scss` | wygląd całej aplikacji |
@@ -45,11 +46,15 @@ Link ma postać `/zaproszenie#KLUCZ`. Ekran pyta serwer tylko o to, kto jest zal
 wtedy okazuje się, czy zaproszenie działa. Wejście na tablicę zastępuje wpis w historii, żeby klucz nie został pod „Wstecz”.
 Między formularzem nowego konta a logowaniem można przechodzić w obie strony, a po wygaśnięciu sesji jest samo logowanie.
 
-## Kolory ołówka
+## Panel rysowania
 
-Panel otwiera wybranie Ołówka, a ponowne naciśnięcie aktywnego Ołówka zamyka go lub otwiera. Zamyka go też Escape, wybór
-innego narzędzia i każde naciśnięcie płótna, które mimo to trafia do narzędzia. Czy panel jest otwarty, wie tylko
-`Whiteboard.tsx`. W oknie węższym niż 1024 px panel leży pod nagłówkiem, żeby obok przycisków cofania zmieściła się nazwa.
+Ołówek i zakreślacz mają w pasku jeden wspólny przycisk „Rysowanie”. Wybiera on ostatnio używane z tych dwóch narzędzi,
+pokazuje jego ikonę i otwiera panel, w którym można je zmienić. Ponowne naciśnięcie zamyka panel lub otwiera. Zamyka go też
+Escape, wybór innego narzędzia i każde naciśnięcie płótna, które mimo to trafia do narzędzia.
+
+Każde z tych narzędzi ma własny styl, czyli kolor, grubość i krycie, pamiętany do wyjścia z tablicy. Style, ostatnio używane
+narzędzie i to, czy panel jest otwarty, zna tylko `Whiteboard.tsx`. W oknie węższym niż 1024 px panel leży pod
+nagłówkiem, żeby obok przycisków cofania zmieściła się nazwa.
 
 ## Płótno
 
@@ -85,6 +90,9 @@ zatrzymuje karty, a zwykła wygląda tak samo.
 ruch dawałby schodki. Po puszczeniu dodaje ostatnie miejsce wskaźnika, a `uproszczenie.ts` usuwa punkty, bez których krzywa
 przesuwa się najwyżej o 0,2 px.
 
+**Zakreślacz** prowadzi kreskę tym samym kodem co ołówek (`narzedzia/prowadzenieKreski.ts`), ale pomija nacisk pena, więc ma
+wszędzie stałą szerokość. Dla serwera to zwykła kreska, tylko szersza i z kryciem 40%.
+
 **Nacisk pena** zwęża linię najwyżej do 0,35 grubości. Pen, który przy naciśnięciu podaje dokładnie 0,5, nie mierzy nacisku
 (tak każe Pointer Events), więc cała kreska ma stałą grubość, jak mysz i palec.
 
@@ -94,9 +102,11 @@ linia pena może powstawać z wielu małych wypełnień. Jedno duże trwałoby p
 **Kreska w trakcie rysowania** odświeża tylko fragment z nowymi punktami i trzema poprzednimi, bo nowy punkt zmienia
 też koniec narysowanej krzywej. Narzędzie podaje go w `pokazNaZywo` razem z elementem.
 
-**Bardzo długa kreska**, która po usunięciu zbędnych punktów ma ich ponad 3000, dzieli się na kilka elementów, bo wiadomość
-ma limit 64 KB. Części stykają się w środku odcinka, gdzie i tak łączą się dwa łuki, więc styku nie widać. Gumka usuwa
-wtedy tylko dotkniętą część, a półprzezroczysta kreska jest w miejscu styku ciemniejsza.
+**Bardzo długa kreska** może po usunięciu zbędnych punktów mieć ich nadal ponad 3000, a tyle najwyżej mieści jeden element,
+bo wiadomość ma limit 64 KB. Kreska ołówka dzieli się wtedy na kilka elementów. Stykają się w środku odcinka, gdzie i tak
+łączą się dwa łuki, więc styku nie widać, a gumka usuwa tylko dotkniętą część. Półprzezroczyste części byłyby w miejscu styku
+ciemniejsze, więc kreska zakreślacza zostaje jednym elementem: usuwanie punktów powtarza się z dwa razy większą
+tolerancją, aż się zmieści.
 
 **Gumka** usuwa całe elementy. Ruch od naciśnięcia do puszczenia to jedna lista zmian, a po pustym miejscu żadna. Dotknięte
 elementy znikają od razu tylko na moim ekranie: gumka podaje je w `ukryj`, a płótno pomija je przy rysowaniu, dopóki ruch trwa.
