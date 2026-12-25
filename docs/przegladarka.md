@@ -14,18 +14,20 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/Zapros.tsx`, `OknoZaproszen.tsx` | przycisk „Zaproś” właściciela i jego okno. Części okna: `TworzenieLinku.tsx`, `ListaZaproszen.tsx`, `ListaCzlonkow.tsx`. |
 | `src/Components/Okienko.tsx`, `Pole.tsx`, `Komunikat.tsx`, `NieZnaleziono.tsx` | wspólne części ekranów: wąski panel, pole formularza, ramka z komunikatem, ekran „nie ma” z przejściem do „Moje tablice” |
 | `src/Components/Whiteboard.tsx` | ekran tablicy: miejsce na płótno, nazwa i panele |
+| `src/Components/Obecnosc.tsx` | panel ze [stanem połączenia](#stan-połączenia) i listą osób |
 | `src/Components/PasekNarzedzi.tsx` | pasek narzędzi: pionowy z lewej, a w małym oknie poziomy na dole |
 | `src/Components/PrzyciskNarzedzia.tsx` | przycisk z samą ikoną, wspólny dla paska narzędzi i przybliżania |
 | `src/Components/Przyblizanie.tsx` | panel z procentem i przyciskami [przybliżania](#przybliżanie) |
 | `src/Components/WyborKoloru.tsx`, `kolory.ts` | [wybór koloru ołówka](#kolory-ołówka) i lista kolorów z grubością i kryciem |
 | `src/tablica/` | [płótno](#płótno): rysowanie, elementy i narzędzia, bez Reacta |
-| `src/polaczenie/` | wszystko, co rozmawia z serwerem: żądania, stan sesji i pobieranie danych ekranu |
+| `src/polaczenie/` | wszystko, co rozmawia z serwerem: żądania, stan sesji, pobieranie danych ekranu i [rozmowa na żywo](#rozmowa-na-żywo) |
 | `src/App.scss` | wygląd całej aplikacji |
 
 Czego jeszcze nie ma, choć widać to na ekranie albo w kodzie:
 
-- **Rysowania z innymi.** Klient nie wysyła rysunku i nie pokazuje innych osób. Rysunek jest tylko w pamięci
-  przeglądarki i znika po odświeżeniu strony.
+- **Kursorów innych osób i przechodzenia do ich widoku.** Lista osób pokazuje same nicki.
+- **Zapisu niewysłanych zmian w przeglądarce.** Zmiany bez potwierdzenia serwera żyją tylko w otwartej karcie: przepadają po jej
+  zamknięciu, po wygaśnięciu sesji i gdy [zaloguje się ktoś inny](#rozmowa-na-żywo).
 - **Zapamiętywania widoku.** Po odświeżeniu strony widać znów punkt (0, 0) przy 100%.
 - **Działania części przycisków.** Zaznaczanie, obraz i tekst są wyłączone.
 
@@ -50,13 +52,12 @@ innego narzędzia i każde naciśnięcie płótna, które mimo to trafia do narz
 
 ## Płótno
 
-React widzi tylko `utworzPlotno` z `src/tablica/plotno.ts`. Wywołuje `wybierz(narzędzie, styl)`, gdy ktoś coś kliknie
-w panelu, a ruch wskaźnika nigdy do niego nie wraca, więc nie odświeża komponentów.
+`Whiteboard.tsx` tworzy `Elementy`, płótno i [rozmowę z serwerem](#rozmowa-na-żywo) i łączy je ze sobą. Potem odzywa się do nich
+tylko wtedy, gdy ktoś coś kliknie w panelu. Ruch wskaźnika nigdy nie wraca do Reacta, więc nie odświeża komponentów.
 
-Zmiany mają jedno wejście i jedno wyjście, z których skorzysta połączenie z serwerem:
-
-- `przyjmij(zmiany)` pokazuje zmiany zrobione gdzie indziej,
-- funkcja `poZmianie`, podana przy tworzeniu płótna, dostaje zmiany zrobione na nim.
+**Stan elementów** jest w jednym miejscu, w `src/tablica/elementy.ts`. Przy każdym elemencie są tam obok siebie: to, co ma serwer,
+i moje zmiany, których jeszcze nie potwierdził. Na ekranie wygrywa moja zmiana. Płótno nie zmienia `Elementów` samo: oddaje zmiany
+funkcji `wykonaj`, a rysuje to, co `Elementy` zgłoszą jako zmienione.
 
 Kształt elementów i zmian opisuje
 [PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#elementy-i-zmiany).
@@ -143,7 +144,47 @@ opisane w `narzedzia/narzedzie.ts`. Narzędzie, które przesuwa widok zamiast zm
 | `przesunieto` | przesunięto wskaźnik. Dostaje wszystkie punkty od poprzedniego wywołania. |
 | `puszczono` | puszczono wskaźnik albo system przerwał ruch |
 
-## Plan
+## Rozmowa na żywo
 
-- Rysowanie na żywo przez zwykły WebSocket, także w `src/polaczenie/`.
-- Nieskończona tablica podzielona na kawałki: ładuje się tylko to, co widać.
+Wiadomości i zasady wersji opisuje [PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#rozmowa-na-żywo).
+Całe połączenie jest w `src/polaczenie/`, bez Reacta:
+
+| Plik | Za co odpowiada |
+|---|---|
+| `rozmowa.ts` | składa pozostałe w całość. Jedyne wejście dla ekranu. |
+| `lacze.ts` | WebSocket: kiedy łączyć się ponownie, a kiedy przestać |
+| `kolejka.ts` | moje listy zmian, które czekają na potwierdzenie |
+| `kawalki.ts` | które kawałki ma ta karta, w jakiej wersji i co z nich zapomnieć |
+| `ruch.ts` | kreski w trakcie rysowania, moje i cudze |
+| `protokol.ts`, `odstep.ts` | kształt wiadomości i ograniczenie, jak często je wysyłać |
+
+- **Moja zmiana** jest na ekranie od razu i dostaje identyfikator listy. Po powrocie połączenia każda lista bez potwierdzenia
+  idzie jeszcze raz z tym samym identyfikatorem, więc zapisuje się raz. Odrzucona znika z ekranu i zostaje stan serwera.
+- **Powtórzona lista** dostaje potwierdzenie bez kolejności elementów. Do przyjścia kawałków zostaje na ekranie, a potem
+  rozstrzyga serwer, bo w międzyczasie ktoś mógł coś z niej wymazać.
+- **Kawałki** widoczne i jeden rząd zapasu płótno podaje przy każdej zmianie widoku, a prośba idzie tylko wtedy, gdy zmieni się ich
+  zestaw. Przeglądarka trzyma najwyżej 200 kawałków i zapomina te, na które najdawniej patrzyła.
+- **Cały kawałek od nowa** zastępuje poprzednią treść dopiero po ostatniej porcji. Do tego czasu stare elementy zostają, więc
+  rysunek nie miga, a przerwane wczytywanie nie zabiera elementów wspólnych z sąsiednim kawałkiem.
+- **Niezapisane zmiany należą do osoby, która je narysowała.** Rozmowa zna jej nick z `GET /api/tablice/{id}`, a po każdym
+  połączeniu porównuje go z pierwszą wiadomością `osoby`, zanim cokolwiek wyśle. Gdy w przeglądarce zalogował się ktoś inny,
+  także w drugiej karcie, rozmowa się kończy, a zmiany przepadają.
+- **Cudza kreska na żywo** ma limit: z jednej karty widać najwyżej 10 kresek i 5000 przesunięć razem. Nadmiar jest pomijany,
+  więc bardzo długa kreska przestaje rosnąć do chwili, gdy przyjdzie gotowa.
+- **Tempo:** listy idą najwyżej co 20 ms, ruch co 50 ms, a prośby o kawałki co 100 ms. Razem mieści się to w limicie wiadomości.
+- **Wyjście z tablicy** nie urywa zapisu: połączenie zamyka się dopiero, gdy serwer odpowie na wszystkie zmiany. Zamknięcie karty
+  przed tą chwilą poprzedza pytanie przeglądarki. Wyjątkiem jest stan „Rozłączono”: połączyć może tylko przycisk na tablicy,
+  więc wyjście z niej porzuca zmiany bez potwierdzenia.
+
+### Stan połączenia
+
+| Panel | Kiedy |
+|---|---|
+| Łączę… | od wejścia do pierwszej wiadomości `osoby` |
+| Połączono | jest połączenie i lista osób |
+| Łączę ponownie… | połączenie zerwane. Próby idą po 0,5, 1, 2, 4, 8 i dalej co 15 s, z odchyleniem do 20%, a po powrocie sieci albo osoby do karty od razu. |
+| Rozłączono | serwer zamknął połączenie kodem 1008, choć dostęp nadal jest. Czeka na przycisk. |
+
+Gdy połączenie się nie otworzy albo zamknie się z kodem 1008, klient pyta `GET /api/tablice/{id}`. Odpowiedź 404 daje ekran „Nie masz
+już dostępu do tej tablicy”, a 401 logowanie. Połączenie, które należy do innej osoby niż ta, która otworzyła tablicę, daje ekran
+„W tej przeglądarce zalogowano inne konto”. We wszystkich trzech przypadkach próby się kończą.
