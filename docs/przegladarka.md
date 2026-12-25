@@ -19,8 +19,10 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/PrzyciskNarzedzia.tsx` | przycisk z samą ikoną, wspólny dla paska narzędzi, cofania i przybliżania |
 | `src/Components/CofnijPonow.tsx` | przyciski [cofania i ponawiania](#cofnij-i-ponów) obok nazwy tablicy |
 | `src/Components/Przyblizanie.tsx` | panel z procentem i przyciskami [przybliżania](#przybliżanie) |
-| `src/Components/PanelRysowania.tsx`, `WyborKoloru.tsx` | [panel rysowania](#panel-rysowania): ołówek albo zakreślacz, jego szerokość i kolor |
-| `src/Components/wygladKresek.ts` | ikony, kolory, szerokości i początkowe style narzędzi rysowania |
+| `src/Components/PanelRysowania.tsx`, `WyborKoloru.tsx` | [panel rysowania](#panel-rysowania): ołówek albo zakreślacz, jego grubość i kolor |
+| `src/Components/Suwak.tsx` | suwak liczby z zakresu, na razie dla grubości kreski |
+| `src/Components/ustawieniaRysowania.ts` | kolor i grubość narzędzi [zapamiętane w przeglądarce](#panel-rysowania) |
+| `src/Components/wygladKresek.ts` | ikony, kolory, zakresy grubości i początkowe style narzędzi rysowania |
 | `src/tablica/` | [płótno](#płótno): rysowanie, elementy i narzędzia, bez Reacta |
 | `src/polaczenie/` | wszystko, co rozmawia z serwerem: żądania, stan sesji, pobieranie danych ekranu i [rozmowa na żywo](#rozmowa-na-żywo) |
 | `src/App.scss` | wygląd całej aplikacji |
@@ -52,11 +54,16 @@ Ołówek i zakreślacz mają w pasku jeden wspólny przycisk „Rysowanie”. Wy
 pokazuje jego ikonę i otwiera panel, w którym można je zmienić. Ponowne naciśnięcie zamyka panel lub otwiera. Zamyka go też
 Escape, wybór innego narzędzia i każde naciśnięcie płótna, które mimo to trafia do narzędzia.
 
-Każde z tych narzędzi ma własny styl, czyli kolor, grubość i krycie, pamiętany do wyjścia z tablicy. Style, ostatnio używane
-narzędzie i to, czy panel jest otwarty, zna tylko `Whiteboard.tsx`.
+Każde z tych narzędzi ma własny styl, czyli kolor, grubość i krycie. Kolor i grubość są zapamiętane w tej przeglądarce
+(`localStorage`, klucz `kreda.rysowanie`), wspólnie dla wszystkich tablic i kont; krycie zawsze pochodzi z kodu. Dwie karty
+nie uzgadniają ich na żywo, zostaje ostatni zapis. Style, ostatnio używane narzędzie i to, czy panel jest otwarty, zna tylko
+`Whiteboard.tsx`.
 
 Panel otwiera się przy pasku narzędzi: nad poziomym albo z prawej strony pionowego. Przy pionowym pasku i oknie od 1024 px
 stoi w jednym rzędzie z nagłówkiem.
+
+`Suwak.tsx` i `WyborKoloru.tsx` nie wiedzą nic o kreskach, żeby mogły ich używać także inne rodzaje elementów.
+`WyborKoloru` dostaje paletę i wybrany kolor, a kolor spoza palety pokazuje przy „Własnym kolorze”.
 
 ## Płótno
 
