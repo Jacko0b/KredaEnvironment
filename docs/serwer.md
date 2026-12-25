@@ -50,7 +50,8 @@ Wiadomości i limity opisuje [PROTOKOL.md](https://github.com/Jacko0b/KredaServe
 
 - **Pokój** to jedna otwarta tablica i jedna gorutyna, która po kolei wykonuje zlecenia kart. Tylko ona rusza listę kart i to, na co
   patrzą. Powstaje przy pierwszej osobie i znika minutę po ostatniej.
-- **Karta** to jedno połączenie. Osobno czyta, wysyła i sprawdza, czy przeglądarka odpowiada. Pokój nigdy na nią nie czeka: odkłada
+- **Karta** to jedno połączenie. Osobno czyta, wysyła, sprawdza, czy przeglądarka odpowiada, i co 10 sekund wysyła `puls`, po którym
+  strona poznaje, że połączenie działa. Pokój nigdy na nią nie czeka: odkłada
   wiadomość do jej kolejki, a gdy ta jest pełna, pomija ruch na żywo albo rozłącza kartę.
 - **Poczekalnia** liczy bajty we wszystkich kolejkach: karty, osoby i całego serwera. Gdy brakuje miejsca, wybiera
   osobę, na którą czeka najwięcej, i rozłącza tę z jej kart, która najdłużej nie odbiera. Czekające wiadomości mają więc stałą
