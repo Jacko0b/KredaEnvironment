@@ -42,6 +42,7 @@ wraca ta sama tablica. Klucza sesji strona nie widzi, bo ciasteczko ma `HttpOnly
 Link ma postać `/zaproszenie#KLUCZ`. Ekran pyta serwer tylko o to, kto jest zalogowany, i według stanu sesji pokazuje przycisk
 „Dołącz do tablicy”, formularz nowego konta albo zwykłe logowanie. Klucz wysyła dopiero przycisk, w treści żądania, i dopiero
 wtedy okazuje się, czy zaproszenie działa. Wejście na tablicę zastępuje wpis w historii, żeby klucz nie został pod „Wstecz”.
+Między formularzem nowego konta a logowaniem można przechodzić w obie strony, a po wygaśnięciu sesji jest samo logowanie.
 
 ## Kolory ołówka
 
