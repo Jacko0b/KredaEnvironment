@@ -53,8 +53,10 @@ pokazuje jego ikonę i otwiera panel, w którym można je zmienić. Ponowne naci
 Escape, wybór innego narzędzia i każde naciśnięcie płótna, które mimo to trafia do narzędzia.
 
 Każde z tych narzędzi ma własny styl, czyli kolor, grubość i krycie, pamiętany do wyjścia z tablicy. Style, ostatnio używane
-narzędzie i to, czy panel jest otwarty, zna tylko `Whiteboard.tsx`. W oknie węższym niż 1024 px panel leży pod
-nagłówkiem, żeby obok przycisków cofania zmieściła się nazwa.
+narzędzie i to, czy panel jest otwarty, zna tylko `Whiteboard.tsx`.
+
+Panel otwiera się przy pasku narzędzi: nad poziomym albo z prawej strony pionowego. Przy pionowym pasku i oknie od 1024 px
+stoi w jednym rzędzie z nagłówkiem.
 
 ## Płótno
 
