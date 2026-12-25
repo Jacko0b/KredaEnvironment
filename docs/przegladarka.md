@@ -6,13 +6,13 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 
 | Miejsce | Za co odpowiada |
 |---|---|
-| `src/main.tsx` | adresy stron: `/` i `/tablica/{id}` tylko dla zalogowanych oraz `/zaproszenie` dla każdego |
+| `src/main.tsx` | adresy stron: `/` i `/tablica/{id}` tylko dla zalogowanych oraz `/zaproszenie` dla każdego; każdy inny adres to „Nie ma takiej strony” |
 | `src/Components/TylkoZalogowani.tsx`, `Logowanie.tsx` | [logowanie](#logowanie) w miejscu ekranu, który go wymaga |
 | `src/Components/MojeTablice.tsx` | lista moich tablic, nowa tablica i wylogowanie |
 | `src/Components/Tablica.tsx` | wejście na tablicę: ładowanie, brak dostępu albo `Whiteboard.tsx` |
 | `src/Components/Zaproszenie.tsx`, `NoweKonto.tsx` | [wejście z linku](#zaproszenie): dołączenie albo założenie konta |
 | `src/Components/Zapros.tsx`, `OknoZaproszen.tsx` | przycisk „Zaproś” właściciela i jego okno. Części okna: `TworzenieLinku.tsx`, `ListaZaproszen.tsx`, `ListaCzlonkow.tsx`. |
-| `src/Components/Okienko.tsx`, `Pole.tsx`, `Komunikat.tsx` | wspólne części ekranów: wąski panel, pole formularza, ramka z komunikatem |
+| `src/Components/Okienko.tsx`, `Pole.tsx`, `Komunikat.tsx`, `NieZnaleziono.tsx` | wspólne części ekranów: wąski panel, pole formularza, ramka z komunikatem, ekran „nie ma” z przejściem do „Moje tablice” |
 | `src/Components/Whiteboard.tsx` | ekran tablicy: miejsce na płótno, nazwa i paski narzędzi |
 | `src/Components/Przyblizanie.tsx` | panel z procentem i przyciskami [przybliżania](#przybliżanie) |
 | `src/Components/WyborKoloru.tsx`, `kolory.ts` | wybór koloru ołówka i lista kolorów z grubością i kryciem |
