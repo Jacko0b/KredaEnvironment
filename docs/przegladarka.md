@@ -160,6 +160,8 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
   rozstrzyga serwer, bo w międzyczasie ktoś mógł coś z niej wymazać.
 - **Kawałki** widoczne i jeden rząd zapasu płótno podaje przy każdej zmianie widoku, a prośba idzie tylko wtedy, gdy zmieni się ich
   zestaw. Przeglądarka trzyma najwyżej 200 kawałków i zapomina te, na które najdawniej patrzyła.
+- **Cały kawałek od nowa** zastępuje poprzednią treść dopiero po ostatniej porcji. Do tego czasu stare elementy zostają, więc
+  rysunek nie miga, a przerwane wczytywanie nie zabiera elementów wspólnych z sąsiednim kawałkiem.
 - **Tempo:** listy idą najwyżej co 20 ms, ruch co 50 ms, a prośby o kawałki co 100 ms. Razem mieści się to w limicie wiadomości.
 - **Wyjście z tablicy** nie urywa zapisu: połączenie zamyka się dopiero, gdy serwer odpowie na wszystkie zmiany. Zamknięcie karty
   przed tą chwilą poprzedza pytanie przeglądarki. Wyjątkiem jest stan „Rozłączono”: połączyć może tylko przycisk na tablicy,
