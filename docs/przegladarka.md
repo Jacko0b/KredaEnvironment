@@ -196,7 +196,7 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
 | Plik | Za co odpowiada |
 |---|---|
 | `rozmowa.ts` | składa pozostałe w całość. Jedyne wejście dla ekranu. |
-| `lacze.ts` | WebSocket: kiedy łączyć się ponownie, a kiedy przestać |
+| `lacze.ts` | WebSocket: kiedy uznać go za zerwany, kiedy łączyć się ponownie, a kiedy przestać |
 | `kolejka.ts` | moje listy zmian, które czekają na potwierdzenie |
 | `kawalki.ts` | które kawałki ma ta karta, w jakiej wersji i co z nich zapomnieć |
 | `ruch.ts` | kreski w trakcie rysowania, moje i cudze |
@@ -228,6 +228,10 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
 | Połączono | jest połączenie i lista osób |
 | Łączę ponownie… | połączenie zerwane. Próby idą po 0,5, 1, 2, 4, 8 i dalej co 15 s, z odchyleniem do 20%, a po powrocie sieci albo osoby do karty od razu. |
 | Rozłączono | serwer zamknął połączenie kodem 1008, choć dostęp nadal jest. Czeka na przycisk. |
+
+Zerwanie to zamknięcie połączenia, zdarzenie `offline` (od razu) albo 30 sekund bez żadnej wiadomości, także w trakcie łączenia.
+Dlaczego nie wystarcza czekać na zamknięcie i co przerywa ciszę, mówi
+[protokół](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#po-utracie-połączenia).
 
 Gdy połączenie się nie otworzy albo zamknie się z kodem 1008, klient pyta `GET /api/tablice/{id}`. Odpowiedź 404 daje ekran „Nie masz
 już dostępu do tej tablicy”, a 401 logowanie. Połączenie, które należy do innej osoby niż ta, która otworzyła tablicę, daje ekran
