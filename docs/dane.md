@@ -25,7 +25,7 @@ W bazie są tabele:
 Haseł, kluczy sesji i kluczy zaproszeń w bazie nie ma, są tylko ich skróty. Wygasłe zaproszenia kasuje porcjami tworzenie
 następnych. Tablice utworzone, zanim powstały konta, nie mają członków, więc nikt ich nie otworzy.
 
-Zapis i odczyt elementów są gotowe w `internal/magazyn`, ale serwer nie przyjmuje jeszcze rysunków od przeglądarki.
+Serwer zapisuje i czyta elementy, ale klient jeszcze ich nie wysyła.
 Przeglądarka trzyma tylko ciasteczko z kluczem sesji.
 
 ### Elementy i wersje
@@ -47,12 +47,14 @@ niż 64 kawałki ma jeden wpis `wszystkie` i dostaje go każdy odczyt, więc prz
 Odczyt kawałka podaje całość albo różnice od wersji, którą czytający już zna: elementy dodane i zmienione oraz te, które
 odeszły lub zostały usunięte. O tych drugich mówi ślad, czyli wpis z czasem odejścia. Ślady starsze niż 7 dni znikają
 porcjami przy kolejnych zapisach, od najstarszych. Kto zna tylko wersję sprzed skasowanego śladu, dostaje cały kawałek od nowa.
+Duży kawałek czyta się w kilku porcjach, w kolejności identyfikatorów elementów, bo tak leżą w kluczu głównym. Kolejność według
+wersji wymagałaby drugiego indeksu, który spowalniałby każdy zapis.
 
 ### Połączenia
 
 Serwer ma jedno połączenie do zapisu i jedno do odczytu. SQLite i tak przyjmuje jeden zapis naraz, więc zapisy czekają
-na swoją kolej w programie, a nie na zajętej bazie. W trybie WAL odczyt nie czeka na zapis. Każde połączenie ma najwyżej 8 MB
-pamięci podręcznej i sprawdza klucze obce.
+na swoją kolej w programie, a nie na zajętej bazie. W trybie WAL odczyt nie czeka na zapis. Pamięć podręczna ma
+razem 8 MB: 6 MB odczyt, z którego idą kawałki, i 2 MB zapis. Oba połączenia sprawdzają klucze obce.
 
 ### Migracje
 

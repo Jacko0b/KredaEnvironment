@@ -9,17 +9,20 @@ Program w Go z repo [KredaServer](https://github.com/Jacko0b/KredaServer/tree/ro
 | Miejsce | Za co odpowiada |
 |---|---|
 | `cmd/kreda` | [komendy](uruchamianie.md#pierwsze-konto-i-zapomniane-hasło) `konto` i `haslo`, a bez argumentów: czyta ustawienia, otwiera bazę, składa serwisy, uruchamia serwer HTTP i zamyka go po SIGTERM |
-| `internal/serwer` | [tabela adresów HTTP](#kto-może-wejść) z wymaganym prawem, ciasteczko sesji, podawanie strony, nagłówki bezpieczeństwa i odmowa zmian z obcych stron |
+| `internal/serwer` | [tabela adresów HTTP](#kto-może-wejść) z wymaganym prawem, ciasteczko sesji, podawanie strony, przyjęcie WebSocketu, nagłówki bezpieczeństwa i odmowa zmian z obcych stron |
 | `internal/konta` | hasła, spowalnianie zgadywania, sesje, tablice, zaproszenia i członkowie, przepustki |
-| `internal/protokol` | kształt elementu i listy zmian, sprawdzanie danych od przeglądarki. Nikt go jeszcze nie woła. |
+| `internal/protokol` | kształt elementu i listy zmian, sprawdzanie danych od przeglądarki, wiadomości od serwera |
+| `internal/pokoj` | [rozmowa na żywo](#pokój): kto jest na tablicy, co widzi i komu przekazać zmiany |
 | `internal/magazyn` | baza w pliku: połączenia, [migracje](dane.md#migracje), zapytania SQL, [elementy i kawałki](dane.md#elementy-i-wersje) |
 | `buduj.sh` | jedyne miejsce z poleceniem budowania serwera, używane przez bramkę i Dockerfile z KredaEnvironment |
 
-Serwer loguje osoby, tworzy tablice i pokazuje je tylko ich członkom. Właściciel zaprasza i usuwa osoby. Rysunków serwer
-nie przyjmuje.
+Serwer loguje osoby, tworzy tablice i pokazuje je tylko ich członkom. Właściciel zaprasza i usuwa osoby. Rysunki
+serwer przyjmuje przez WebSocket, zapisuje i przekazuje innym, ale klient jeszcze z tego nie korzysta.
 
-Przy starcie serwer najpierw wykonuje migracje i wczytuje stronę, a dopiero potem przyjmuje ruch. Po SIGTERM czeka do
-3 sekund na trwające żądania, niedokończone przerywa i zamyka bazę.
+Przy starcie serwer najpierw wykonuje migracje i wczytuje stronę, a dopiero potem przyjmuje ruch. Po SIGTERM
+zamyka WebSockety, dopisuje listy zmian, które już odebrał, i czeka na trwające żądania. Ma na to wszystko razem 3 sekundy.
+Potem przerywa żądania, a list, które jeszcze czekają, nie zapisuje i nie potwierdza, więc przeglądarki wyślą je ponownie.
+Na końcu dokańcza zaczętą transakcję i zamyka bazę.
 
 ## Kto może wejść
 
@@ -35,9 +38,32 @@ a nick jest wolny, i zawsze zużywa miejsce w zaproszeniu.
 Członek tablicy dostaje **przepustkę** (`konta.Przepustka`): dowód, że `konta` sprawdziły, kto, na której tablicy i co może.
 Inne pakiety przyjmują ją zamiast identyfikatora tablicy i nie umieją jej wypełnić, a pusta jest odrzucana.
 
-Przepustka mówi, co było prawdą w chwili wydania. Kto trzyma otwartą tablicę, bierze z `konta.DopokiCzlonek` kontekst, który
-kończy się w chwili usunięcia osoby. Tak o usunięciu dowie się `pokoj`: kontekst weźmie `serwer`, przyjmując WebSocket,
-i przekaże go razem z przepustką. Dziś nikt go jeszcze nie woła.
+Przepustka mówi, co było prawdą w chwili wydania. Kto trzyma otwartą tablicę, potrzebuje też kontekstu z `konta.DopokiMaPrawo`,
+który kończy się w chwili usunięcia osoby albo wylogowania. Bierze go `serwer`, przyjmując WebSocket, i przekazuje pokojowi razem
+z przepustką. Hasło zmienia osobna komenda, a sesja wygasa sama, więc `konta` co 20 sekund sprawdzają to w bazie.
+Samo sprawdzanie nie przedłuża sesji. Pokój zgłasza każdą wiadomość od osoby funkcją, którą dostał od `serwera`, a `konta` odnotowują
+użycie przy następnym sprawdzeniu. Gdy baza zawiedzie, kontekst kończy się z przyczyną, po której przeglądarka łączy się ponownie.
+
+## Pokój
+
+Wiadomości i limity opisuje [PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#rozmowa-na-żywo).
+
+- **Pokój** to jedna otwarta tablica i jedna gorutyna, która po kolei wykonuje zlecenia kart. Tylko ona rusza listę kart i to, na co
+  patrzą. Powstaje przy pierwszej osobie i znika minutę po ostatniej.
+- **Karta** to jedno połączenie. Osobno czyta, wysyła i sprawdza, czy przeglądarka odpowiada. Pokój nigdy na nią nie czeka: odkłada
+  wiadomość do jej kolejki, a gdy ta jest pełna, pomija ruch na żywo albo rozłącza kartę.
+- **Poczekalnia** liczy bajty we wszystkich kolejkach: karty, osoby i całego serwera. Gdy brakuje miejsca, wybiera
+  osobę, na którą czeka najwięcej, i rozłącza tę z jej kart, która najdłużej nie odbiera. Czekające wiadomości mają więc stałą
+  granicę, choćby takich kart było wiele i choćby od razu wracały, a osoba, która odbiera powoli, ale zajmuje mniej, zostaje.
+  Zmianę, którą kilka kart widzi tak samo, pokój koduje raz. Granica jest dobrana razem z celem pamięci dla Go w `cmd/kreda`,
+  żeby cały serwer mieścił się w 60 MB.
+- **Lista zmian** czeka na zapis w gorutynie autora, więc baza nie wstrzymuje ruchu na żywo. Jedna tablica zapisuje i ogłasza listy
+  po kolei, dzięki czemu wszyscy dostają je w kolejności wersji. Listy różnych tablic baza łączy w jedną transakcję.
+- **Kawałki** czyta gorutyna pokoju, porcjami, następną po wysłaniu poprzedniej. Ta sama gorutyna ogłasza zmiany, więc odczyt nie
+  jest starszy od tego, co karta już dostała. Na miejsce w limicie osoby i na koniec wysyłania czeka osobna
+  gorutyna karty, więc nieodbierająca karta wstrzymuje najwyżej pozostałe karty swojej osoby. Miejsce wspólne dla całego
+  serwera pokój zajmuje dopiero na sam odczyt i zwalnia, gdy porcja jest w kolejce: nie trzyma go ani nieodbierająca karta, ani zajęta tablica.
+  Liczby są w [protokole](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#limity).
 
 ## Dziennik
 
@@ -49,6 +75,7 @@ więc nie wolno ich zmieniać. Pole `msg` jest dla człowieka i może się zmien
 
 | `zdarzenie` | Kiedy |
 |---|---|
+| `osoby` | zmieniła się liczba osób na wszystkich tablicach. Jest w polu `ile`, a osoba z kilkoma kartami liczy się raz. |
 | `logowanie_nieudane` | każda odpowiedź 401 albo 429 na `POST /api/logowanie`. Wiele takich linii znaczy, że ktoś zgaduje hasła. |
 
 W dzienniku celowo nie ma nicków, haseł, kluczy sesji ani adresów z zaproszeniem. Nieudane logowanie nie mówi więc,
@@ -57,20 +84,16 @@ czyje konto ani skąd.
 ## Plan: serwisy w jednym programie
 
 Kod w `internal/` dzieli się na serwisy rozdzielone jak osobne programy, ale działające w jednym procesie.
-Na razie istnieją `serwer`, `konta`, `protokol` i `magazyn`.
+Brakuje już tylko jednego.
 
 | Serwis | Za co ma odpowiadać |
 |---|---|
-| `serwer` | dodatkowo przyjęcie WebSocketu. Bez dostępu do bazy. |
-| `pokoj` | życie jednej otwartej tablicy: osoby, kursory, widoki, zmiany na żywo |
 | `obrazy` | pliki obrazów na dysku |
-| `protokol` | kształt wiadomości i sprawdzanie danych od przeglądarki |
-| `magazyn` | jedyne miejsce z SQL |
 
 ## Granice serwisów
 
 Kto kogo może wołać, zapisuje [.golangci.yml](https://github.com/Jacko0b/KredaServer/blob/rozwoj/.golangci.yml) w regule `depguard`.
-Reguła działa już dziś, także dla serwisów, których jeszcze nie ma. Niedozwolony import zatrzymuje `szybka.sh`.
+Reguła obejmuje też serwis, którego jeszcze nie ma. Niedozwolony import zatrzymuje `szybka.sh`.
 
 - Serwisy składa w całość tylko `cmd/kreda`.
 - Nowy pakiet nie może wołać żadnego serwisu, dopóki nie dostanie własnej reguły.

@@ -9,7 +9,7 @@ jest zawsze oznaczone słowem **Plan**.
 przeglądarka: klient w React
   │ strona i /api pod jednym adresem
   ▼
-serwer w Go ──► kreda.db (konta, sesje, tablice i zaproszenia)
+serwer w Go ──► kreda.db (konta, sesje, tablice, zaproszenia i elementy)
 ```
 
 1. Serwer podaje przeglądarce zbudowaną stronę.
@@ -20,7 +20,8 @@ serwer w Go ──► kreda.db (konta, sesje, tablice i zaproszenia)
    zaproszenie albo usunąć osobę.
 5. Na tablicy rysujesz i mażesz, ale tylko u siebie. Rysunek znika po odświeżeniu strony.
 
-**Plan:** ten sam program prowadzi też rysowanie na żywo i zapisuje rysunki. Powody są w [decyzjach](decyzje.md).
+**Plan:** klient łączy się z [pokojem](serwer.md#pokój), który już zapisuje rysunki i przekazuje je innym na żywo. Powody są
+w [decyzjach](decyzje.md).
 
 ## Gdzie co jest
 
