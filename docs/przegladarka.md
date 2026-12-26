@@ -14,7 +14,8 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/Zapros.tsx`, `OknoZaproszen.tsx` | przycisk „Zaproś” właściciela i jego okno. Części okna: `TworzenieLinku.tsx`, `ListaZaproszen.tsx`, `ListaCzlonkow.tsx`. |
 | `src/Components/OknoUtraty.tsx` | okno o zmianach, które [przepadły](#zmiany-po-wyjściu-z-tablicy) już po wyjściu z tablicy |
 | `src/Components/Okienko.tsx`, `Pole.tsx`, `PoleHasla.tsx`, `Komunikat.tsx`, `NieZnaleziono.tsx` | wspólne części ekranów: wąski panel, pole formularza, pole hasła z przełącznikiem „Pokaż hasło” wspólne dla logowania i nowego konta, ramka z komunikatem, ekran „nie ma” z przejściem do „Moje tablice” |
-| `src/Components/Whiteboard.tsx` | ekran tablicy: miejsce na płótno, nazwa i panele |
+| `src/Components/Whiteboard.tsx` | układ ekranu tablicy: miejsce na płótno, nazwa i panele, wybór narzędzia i style |
+| `src/Components/useTablica.ts` | życie otwartej tablicy: tworzy, [łączy](#płótno) i sprząta płótno, elementy, historię i rozmowę, podpina skróty |
 | `src/Components/Obecnosc.tsx` | panel ze [stanem połączenia](#stan-połączenia) i listą osób |
 | `src/Components/PasekNarzedzi.tsx` | pasek narzędzi: pionowy z lewej, a w małym oknie poziomy na dole |
 | `src/Components/PrzyciskNarzedzia.tsx` | przycisk z samą ikoną, wspólny dla paska narzędzi, cofania i przybliżania |
@@ -76,8 +77,9 @@ wybiera go, a gdy jest już wybrany albo jeszcze go nie ma, otwiera okno wyboru.
 
 ## Płótno
 
-`Whiteboard.tsx` tworzy `Elementy`, płótno i [rozmowę z serwerem](#rozmowa-na-żywo) i łączy je ze sobą. Potem odzywa się do nich
-tylko wtedy, gdy ktoś coś kliknie w panelu. Ruch wskaźnika nigdy nie wraca do Reacta, więc nie odświeża komponentów.
+Hook `src/Components/useTablica.ts` tworzy `Elementy`, płótno, [historię](#cofnij-i-ponów) i [rozmowę z serwerem](#rozmowa-na-żywo)
+i łączy je ze sobą. Ekran dostaje od niego stan do pokazania i funkcje dla przycisków, a do tych modułów odzywa się tylko przez
+nie, gdy ktoś coś wybierze lub kliknie. Ruch wskaźnika nigdy nie wraca do Reacta, więc nie odświeża komponentów.
 
 **Stan elementów** jest w jednym miejscu, w `src/tablica/elementy.ts`. Przy każdym elemencie są tam obok siebie: to, co ma serwer,
 i moje zmiany, których jeszcze nie potwierdził. Na ekranie wygrywa moja zmiana. Płótno nie zmienia `Elementów` samo: oddaje zmiany
@@ -172,7 +174,7 @@ Zakres i progi przycisków są w `widok.ts`. Przybliżyć można tak:
 - Po zmianie przybliżenia warstwy rysują się od nowa, bo rozciągnięty obraz byłby nieostry.
 - Odległość palców liczy się po `touchmove`, czyli gdy znane są nowe miejsca wszystkich naraz.
 - React dostaje tylko zaokrąglony procent i tylko wtedy, gdy się zmieni.
-- Ctrl z kółkiem nie powiększa strony także nad panelami: zatrzymuje to słuchacz na `#Board` w `Whiteboard.tsx`.
+- Ctrl z kółkiem nie powiększa strony także nad panelami: zatrzymuje to słuchacz na `#Board`, który zakłada `useTablica.ts`.
   Skróty Ctrl +, Ctrl − i Ctrl 0 zostają przeglądarce.
 - **Znane ograniczenie:** Safari na Macu zgłasza rozsuwanie na gładziku własnymi zdarzeniami, a nie jako kółko z Ctrl.
   Płótno ich nie obsługuje i nie zostało to sprawdzone na takim sprzęcie.
