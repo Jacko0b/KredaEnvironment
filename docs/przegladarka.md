@@ -308,7 +308,8 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
 - **Cudza kreska na żywo** ma limit: z jednej karty widać najwyżej 10 kresek i 5000 przesunięć razem. Nadmiar jest pomijany,
   więc bardzo długa kreska przestaje rosnąć do chwili, gdy przyjdzie gotowa.
 - **Tempo:** listy idą najwyżej co 20 ms, ruch co 50 ms, a prośby o kawałki, widok i kursor co 100 ms. Limit 100 wiadomości na
-  sekundę wystarcza jednej karcie: rysowanie i przesuwanie nie trwają naraz, więc wychodzi najwyżej około 80.
+  sekundę wystarcza jednej karcie: rysowanie i przesuwanie nie trwają naraz, więc wychodzi najwyżej około 90: przy rysowaniu
+  listy 50, ruch 20, widok 10 i kursor 10.
 
 ### Kursory
 
@@ -320,8 +321,9 @@ a moich innych kart nie widać.
   nic, bo każda wiadomość przedłuża sesję.
 - **Znikanie:** po 10 sekundach bez wiadomości, po wyjściu karty i po utracie połączenia. Kto wejdzie na tablicę, zobaczy
   nieruchomy kursor dopiero po jego następnym ruchu.
-- **Rysowanie:** `src/tablica/kursory.ts` trzyma je jako elementy DOM we współrzędnych tablicy, więc ich ruch nie rysuje od nowa
-  płótna ani nie dochodzi do Reacta. Nie przyjmują myszy i leżą pod panelami.
+- **Rysowanie:** `src/tablica/kursory.ts` trzyma je jako elementy DOM, więc ich ruch nie rysuje od nowa płótna ani nie dochodzi do
+  Reacta. Nie przyjmują myszy i leżą pod panelami. Położenie kursora liczy się od miejsca, w którym się pojawił, bo wielkie
+  współrzędne CSS przycina. Po bardzo dalekim skoku kursor pojawia się od nowa, zamiast sunąć.
 
 ### Zmiany po wyjściu z tablicy
 
