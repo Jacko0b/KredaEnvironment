@@ -281,8 +281,8 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
   także w drugiej karcie, rozmowa się kończy, a zmiany przepadają.
 - **Cudza kreska na żywo** ma limit: z jednej karty widać najwyżej 10 kresek i 5000 przesunięć razem. Nadmiar jest pomijany,
   więc bardzo długa kreska przestaje rosnąć do chwili, gdy przyjdzie gotowa.
-- **Tempo:** listy idą najwyżej co 20 ms, ruch co 50 ms, a prośby o kawałki i kursor co
-  100 ms. Razem mieści się to w limicie wiadomości.
+- **Tempo:** listy idą najwyżej co 20 ms, ruch co 50 ms, a prośby o kawałki i kursor co 100 ms. Razem mieści się
+  to w limicie wiadomości.
 
 ### Kursory
 
@@ -290,7 +290,8 @@ Cudzy kursor to strzałka z nickiem w [kolorze osoby](#panel-osób), o stałym r
 a moich innych kart nie widać.
 
 - **Wysyłanie:** miejsce podaje `wskaznik.ts` po naciśnięciu i ruchu (z palców tylko pierwszego) oraz po przesunięciu tablicy
-  kółkiem. To samo miejsce nie idzie drugi raz, a nieruszana karta nie wysyła nic, bo każda wiadomość przedłuża sesję.
+  kółkiem lub palcami, zawsze już według nowego widoku. To samo miejsce nie idzie drugi raz, a nieruszana karta nie wysyła
+  nic, bo każda wiadomość przedłuża sesję.
 - **Znikanie:** po 10 sekundach bez wiadomości, po wyjściu karty i po utracie połączenia. Kto wejdzie na tablicę, zobaczy
   nieruchomy kursor dopiero po jego następnym ruchu.
 - **Rysowanie:** `src/tablica/kursory.ts` trzyma je jako elementy DOM we współrzędnych tablicy, więc ich ruch nie rysuje od nowa
