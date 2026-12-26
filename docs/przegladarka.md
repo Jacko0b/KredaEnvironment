@@ -11,14 +11,16 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/MojeTablice.tsx` | lista moich tablic, nowa tablica i wylogowanie |
 | `src/Components/Tablica.tsx` | wejście na tablicę: ładowanie, brak dostępu albo `Whiteboard.tsx` |
 | `src/Components/Zaproszenie.tsx`, `NoweKonto.tsx` | [wejście z linku](#zaproszenie): dołączenie albo założenie konta |
-| `src/Components/Zapros.tsx`, `OknoZaproszen.tsx` | przycisk „Zaproś” właściciela i jego okno. Części okna: `TworzenieLinku.tsx`, `ListaZaproszen.tsx`, `ListaCzlonkow.tsx`. |
+| `src/Components/Zapros.tsx`, `OknoZaproszen.tsx` | przycisk zapraszania i jego okno, na górze ekranu i w [panelu osób](#panel-osób). Części okna: `TworzenieLinku.tsx`, `ListaZaproszen.tsx`, `ListaCzlonkow.tsx`. |
+| `src/Components/WierszCzlonka.tsx` | wiersz osoby z pytaniem o usunięcie, wspólny dla okna „Zaproś” i panelu osób |
 | `src/Components/Okno.tsx` | wspólna podstawa okna „Zaproś” i `OknoUtraty`: otwiera się jako modalne i łączy z nagłówkiem |
 | `src/Components/OknoUtraty.tsx` | okno o zmianach, które [przepadły](#zmiany-po-wyjściu-z-tablicy) już po wyjściu z tablicy |
 | `src/Components/Okienko.tsx`, `Pole.tsx`, `PoleHasla.tsx`, `Komunikat.tsx`, `NieZnaleziono.tsx` | wspólne części ekranów: wąski panel, pole formularza, pole hasła z przełącznikiem „Pokaż hasło” wspólne dla logowania i nowego konta, ramka z komunikatem, ekran „nie ma” z przejściem do „Moje tablice” |
 | `src/Components/useWidocznyBlad.ts` | przewija do błędu, który się pojawił, żeby nie został poza oknem |
 | `src/Components/Whiteboard.tsx` | układ ekranu tablicy: miejsce na płótno, nazwa i panele, wybór narzędzia i style |
 | `src/Components/useTablica.ts` | życie otwartej tablicy: tworzy, [łączy](#płótno) i sprząta płótno, elementy, historię i rozmowę, podpina skróty |
-| `src/Components/Obecnosc.tsx` | panel ze [stanem połączenia](#stan-połączenia) i listą osób |
+| `src/Components/PanelOsob.tsx` | [panel osób](#panel-osób), a pod nim komunikaty o błędach |
+| `src/Components/StanPolaczenia.tsx` | karta ze [stanem połączenia](#stan-połączenia) |
 | `src/Components/PasekNarzedzi.tsx` | pasek narzędzi: pionowy z lewej, a w małym oknie poziomy na dole |
 | `src/Components/PrzyciskNarzedzia.tsx` | przycisk z samą ikoną, wspólny dla paska narzędzi, cofania i przybliżania. Gdy chwilowo nie ma nic do zrobienia, zostaje w kolejności klawisza Tab i zachowuje fokus (`niedostepny`). |
 | `src/Components/CofnijPonow.tsx` | przyciski [cofania i ponawiania](#cofnij-i-ponów) obok nazwy tablicy |
@@ -36,7 +38,7 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 
 Czego jeszcze nie ma, choć widać to na ekranie albo w kodzie:
 
-- **Kursorów innych osób i przechodzenia do ich widoku.** Lista osób pokazuje same nicki.
+- **Kursorów innych osób i przechodzenia do ich widoku.** [Panel osób](#panel-osób) mówi tylko, kto jest.
 - **Zapisu niewysłanych zmian w przeglądarce.** Zmiany bez potwierdzenia serwera żyją tylko w otwartej karcie: przepadają po jej
   zamknięciu lub odświeżeniu i gdy [zaloguje się ktoś inny](#zmiany-po-wyjściu-z-tablicy). Wygaśnięcie sesji przeżywają.
 - **Zapamiętywania widoku.** Po odświeżeniu strony widać znów punkt (0, 0) przy 100%.
@@ -80,6 +82,20 @@ stoi w jednym rzędzie z nagłówkiem.
 `Suwak.tsx` i `WyborKoloru.tsx` nie wiedzą nic o kreskach, żeby mogły ich używać także inne rodzaje elementów.
 `WyborKoloru` dostaje paletę, wybrany i własny kolor. Własny stale widać w środku kółka „Własny kolor”. Naciśnięcie kółka
 wybiera go, a gdy jest już wybrany albo jeszcze go nie ma, otwiera okno wyboru. Kolor spoza palety zaznacza kółko.
+
+## Panel osób
+
+Panel z prawej strony pokazuje, kto jest teraz na tablicy: kolor i nick, ja pierwszy z dopiskiem „(to Ty)”, pozostali w kolejności
+wejścia. Kilka kart jednej osoby to jeden wiersz. Numer koloru
+[przydziela serwer](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#od-serwera), a barwy są tylko w
+`src/tablica/koloryOsob.ts`, żeby te same mogło brać płótno.
+
+Właściciel usuwa stąd obecne osoby, po potwierdzeniu w tym samym wierszu, i otwiera okno „Zaproś”. Nieobecne usuwa się w tym oknie.
+
+Listę zwija nagłówek. Na starcie jest rozwinięta w oknie od 600×480, a w mniejszym zwinięta; potem decyduje osoba, a wyboru nie
+zapisujemy. [Stan połączenia](#stan-połączenia) i komunikaty o niezapisanej zmianie lub nieudanym usunięciu leżą poza zwijaną
+częścią. W niskim, szerokim oknie, na przykład na telefonie poziomo, panel stoi w jednym rzędzie z nagłówkiem tablicy. Przy
+wysokości poniżej 360 px nie ma miejsca na niego razem z [panelem rysowania](#panel-rysowania), który leży wtedy wyżej.
 
 ## Płótno
 
@@ -265,14 +281,16 @@ wyjściu z tablicy mówi `OknoUtraty`, a gdy tablica jest otwarta, mówi o niej 
 
 ### Stan połączenia
 
-| Panel | Kiedy |
+Kartę pod [panelem osób](#panel-osób) widać tylko przy kłopocie i w czasie wczytywania.
+
+| Stan | Kiedy |
 |---|---|
-| Łączę… | od wejścia do pierwszej wiadomości `osoby` |
-| Połączono | jest połączenie i lista osób |
+| Łączę… | od wejścia do pierwszej wiadomości `osoby`. Karta pojawia się po 0,4 s. |
+| Połączono | jest połączenie i lista osób. Słyszy to tylko czytnik ekranu. |
 | Łączę ponownie… | połączenie zerwane. Próby idą po 0,5, 1, 2, 4, 8 i dalej co 15 s, z odchyleniem do 20%, a po powrocie sieci albo osoby do karty od razu. |
 | Rozłączono | serwer zamknął połączenie kodem 1008, choć dostęp nadal jest. Czeka na przycisk. |
 
-Pod „Połączono” pojawia się „Wczytuję rysunek…”, gdy przez 400 ms bez przerwy brakuje treści któregoś widocznego kawałka, i znika
+Napis „Wczytuję rysunek…” pojawia się, gdy przez 400 ms bez przerwy brakuje treści któregoś widocznego kawałka, i znika
 z jego ostatnią porcją. Nie liczy się rząd zapasu ani czekanie na różnice w kawałku, który karta już ma. Dzięki opóźnieniu
 przy szybkim łączu nic nie miga. Rysować można od razu.
 
