@@ -153,7 +153,9 @@ Dlatego historia nie zna rodzajów elementów, a cofnięcie widzą wszyscy.
   pod nowsze. Gdy odrzucona była tylko część cofnięcia, „Cofnij” je kończy, a „Ponów” przywraca to, co zdążyło zniknąć.
 - Nowe działanie kończy możliwość ponowienia wcześniejszych, nawet jeśli serwer je potem odrzuci.
 - Cofnięcie w trakcie rysowania lub ruchu gumką przerywa tylko ten ruch, a ponowienie nic wtedy nie robi. U innych przerwana
-  kreska może zostać na ekranie do 10 sekund, bo protokół nie ma na to wiadomości.
+  kreska znika od razu, bo karta wysyła
+  [`porzuc`](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#od-przeglądarki). Tak samo jest po przerwaniu
+  drugim palcem.
 - Skróty są w `src/tablica/skroty.ts`. W polu do pisania i przy otwartym oknie „Zaproś” należą do przeglądarki.
 
 ### Przesuwanie
