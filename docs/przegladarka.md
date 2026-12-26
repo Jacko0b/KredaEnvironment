@@ -23,7 +23,7 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/PanelOsob.tsx` | [panel osób](#panel-osób), a pod nim komunikaty o błędach |
 | `src/Components/KartaPodazania.tsx`, `OglaszaniePodazania.tsx` | za kim [podążam](#podążanie-za-osobą): karta pod zwiniętą listą i komunikat dla czytnika ekranu |
 | `src/Components/StanPolaczenia.tsx` | karta ze [stanem połączenia](#stan-połączenia) |
-| `src/Components/PasekNarzedzi.tsx` | pasek narzędzi: pionowy z lewej, a w małym oknie poziomy na dole |
+| `src/Components/PasekNarzedzi.tsx` | pasek narzędzi: pionowy z lewej, a w małym oknie poziomy na dole. W najwęższych oknach, gdzie siedem przycisków inaczej by się nie zmieściło (`$pasek-ciasny`), nie ma między nimi odstępów. |
 | `src/Components/PrzyciskNarzedzia.tsx` | przycisk z samą ikoną, wspólny dla paska narzędzi, cofania, przybliżania i podążania. Gdy chwilowo nie ma nic do zrobienia, zostaje w kolejności klawisza Tab i zachowuje fokus (`niedostepny`). |
 | `src/Components/CofnijPonow.tsx` | przyciski [cofania i ponawiania](#cofnij-i-ponów) obok nazwy tablicy |
 | `src/Components/Nawigacja.tsx` | prawy dolny róg: [„Wróć”](#przejście-do-obszaru) po skoku oraz panel z procentem i przyciskami [przybliżania](#przybliżanie) |
@@ -81,7 +81,7 @@ Przełączenie na inne okno nie jest wyjściem z pola. Na czas edycji znikają �
 ## Panel rysowania
 
 Ołówek i zakreślacz mają w pasku jeden wspólny przycisk „Rysowanie”. Wybiera on ostatnio używane z tych dwóch narzędzi,
-pokazuje jego ikonę, a pod nią pasek w jego kolorze (także gdy wybrana jest gumka lub łapka), i otwiera panel, w którym można
+pokazuje jego ikonę, a pod nią pasek w jego kolorze (także gdy wybrane jest inne narzędzie), i otwiera panel, w którym można
 je zmienić. Ponowne naciśnięcie zamyka panel lub otwiera. Zamyka go też Escape, wybór innego narzędzia i każde naciśnięcie
 płótna, które mimo to trafia do narzędzia.
 
@@ -144,7 +144,7 @@ Kształt elementów i zmian opisuje
 [PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#elementy-i-zmiany).
 
 **Trzy warstwy** to trzy elementy `canvas`, jeden nad drugim: kropki, gotowe elementy i ruch na żywo. Każda rysuje się
-tylko po zmianie, a od nowa najwyżej raz na klatkę. Nowy element leży nad pozostałymi, więc warstwa gotowych tylko go
+tylko po zmianie, a od nowa najwyżej raz na klatkę. W warstwie na żywo leżą też [ślady lasera](#laser). Nowy element leży nad pozostałymi, więc warstwa gotowych tylko go
 dorysowuje i gęsta tablica nie przycina się przy rysowaniu. Po zmianie lub usunięciu elementu rysuje od nowa prostokąt,
 w którym coś się zmieniło. Zmiany poza ekranem, na przykład w rzędzie zapasu, niczego nie odświeżają. Nad płótnami leżą
 [cudze kursory](#kursory).
@@ -188,6 +188,22 @@ tolerancją, aż się zmieści.
 elementy znikają od razu tylko na moim ekranie: gumka podaje je w `ukryj`, a płótno pomija je przy rysowaniu, dopóki ruch trwa.
 `Elementy` zmieniają się dopiero po puszczeniu, więc ruch przerwany drugim palcem nie zostawia śladu. Jedno przeciągnięcie
 usuwa najwyżej 1000 elementów, bo tyle mieści wiadomość, a pozostałe zostają widoczne.
+
+### Laser
+
+Przycisk „Laser” ma pod ikoną pasek w kolorze osoby. Narzędzie `narzedzia/laser.ts` niczego na tablicy nie zmienia: podaje punkty, a `slady.ts` składa z nich świecące linie
+w kolorze osoby i pilnuje ich czasu. Ślady żyją tylko tam, więc nie ma ich w `Elementach`, historii ani bazie, a po
+odświeżeniu nic nie zostaje.
+
+- Punkt świeci 2 s od narysowania albo odebrania, a przez ostatnie 1,2 s zwęża się do zera, więc ślad gaśnie od ogona.
+- Linia to rdzeń w kolorze osoby i białe światło w jego środku, o szerokości w pikselach ekranu, taką samą przy każdym
+  przybliżeniu. Maluje je `malowanieSladow.ts`, pełnymi kolorami wprost na warstwie na żywo: półprzezroczysta warstwa
+  nakładana w każdej klatce gubiłaby klatki na komputerze bez karty graficznej.
+- Naciśnięcie zawsze zaczyna nową linię, więc kliknięcie w to samo miejsce świeci od nowa.
+- Klatki idą tylko, dopóki coś świeci.
+- Cofnięcie w trakcie świecenia działa na tablicy jak zwykle, bo narzędzie ma znacznik `tylkoPokazuje`.
+- Ślad innej karty znika od razu, gdy ona wychodzi albo gdy tracę połączenie. Mój działa także bez połączenia i nie czeka
+  na wysłanie. Z jednej karty widać najwyżej 5000 żywych punktów.
 
 ### Cofnij i ponów
 
@@ -297,8 +313,8 @@ Rysowanie, gumka i pamięć elementów działają wtedy z nowym rodzajem bez zmi
 
 Dodaj plik w `src/tablica/narzedzia/` i wpisz go w `narzedzia/index.ts`, a przycisk na liście w `PasekNarzedzi.tsx`.
 Narzędzie to funkcja, która dostaje `Otoczenie`, czyli wszystko, co wolno jej zrobić z tablicą, i zwraca trzy funkcje
-opisane w `narzedzia/narzedzie.ts`. Narzędzie, które przesuwa widok zamiast zmieniać tablicę, ma też znacznik
-`przesuwaWidok`.
+opisane w `narzedzia/narzedzie.ts`. Narzędzie, które nie zmienia tablicy, ma też znacznik: `przesuwaWidok`, gdy przesuwa
+widok, albo `tylkoPokazuje`.
 
 | Funkcja | Kiedy |
 |---|---|
@@ -318,6 +334,7 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
 | `kolejka.ts` | moje listy zmian, które czekają na potwierdzenie |
 | `kawalki.ts` | które kawałki ma ta karta, w jakiej wersji i co z nich zapomnieć |
 | `ruch.ts` | kreski w trakcie rysowania, moje i cudze |
+| `laser.ts` | wysyłanie mojego śladu [lasera](#laser) |
 | `widoki.ts` | na co patrzą karty: wysyłanie mojego widoku, wybór karty osoby, do której przechodzę, i celu [podążania](#podążanie-za-osobą) |
 | `kursory.ts` | wysyłanie mojego [kursora](#kursory) oraz które cudze widać i jak długo |
 | `niewyslane.ts` | czyje zmiany czekają i czy jakieś przepadły: tyle o rozmowach wiedzą ekrany poza tablicą |
@@ -337,7 +354,7 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
   także w drugiej karcie, rozmowa się kończy, a zmiany przepadają.
 - **Cudza kreska na żywo** ma limit: z jednej karty widać najwyżej 10 kresek i 5000 przesunięć razem. Nadmiar jest pomijany,
   więc bardzo długa kreska przestaje rosnąć do chwili, gdy przyjdzie gotowa.
-- **Tempo:** listy idą najwyżej co 20 ms, ruch co 50 ms, a prośby o kawałki, widok i kursor co 100 ms. Limit 100 wiadomości na
+- **Tempo:** listy idą najwyżej co 20 ms, ruch (kreska albo laser, nigdy oba naraz) co 50 ms, a prośby o kawałki, widok i kursor co 100 ms. Limit 100 wiadomości na
   sekundę wystarcza jednej karcie: rysowanie i przesuwanie nie trwają naraz, więc wychodzi najwyżej około 90: przy rysowaniu
   listy 50, ruch 20, widok 10 i kursor 10.
 
