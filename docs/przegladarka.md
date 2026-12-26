@@ -39,7 +39,6 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 
 Czego jeszcze nie ma, choć widać to na ekranie albo w kodzie:
 
-- **Kursorów innych osób.** Serwer już je przekazuje, ale karta ich nie wysyła ani nie pokazuje.
 - **Zapisu niewysłanych zmian w przeglądarce.** Zmiany bez potwierdzenia serwera żyją tylko w otwartej karcie: przepadają po jej
   zamknięciu lub odświeżeniu i gdy [zaloguje się ktoś inny](#zmiany-po-wyjściu-z-tablicy). Wygaśnięcie sesji przeżywają.
 - **Zapamiętywania widoku.** Po odświeżeniu strony widać znów punkt (0, 0) przy 100%.
@@ -102,7 +101,7 @@ wybiera go, a gdy jest już wybrany albo jeszcze go nie ma, otwiera okno wyboru.
 Panel z prawej strony pokazuje, kto jest teraz na tablicy: kolor i nick, ja pierwszy z dopiskiem „(to Ty)”, pozostali w kolejności
 wejścia. Kilka kart jednej osoby to jeden wiersz. Numer koloru
 [przydziela serwer](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#od-serwera), a barwy są tylko w
-`src/tablica/koloryOsob.ts`, żeby te same mogło brać płótno.
+`src/tablica/koloryOsob.ts`, bo te same biorą [kursory](#kursory).
 
 Kliknięcie osoby [przenosi do tego, co ona widzi](#przejście-do-obszaru). To jednorazowy skok: jej późniejszy ruch mnie nie
 przesuwa. Skąd się wyruszyło, pamięta płótno, więc można [wrócić](#przejście-do-obszaru). Dopóki nie wiadomo, na co patrzy,
@@ -139,7 +138,8 @@ Kształt elementów i zmian opisuje
 **Trzy warstwy** to trzy elementy `canvas`, jeden nad drugim: kropki, gotowe elementy i ruch na żywo. Każda rysuje się
 tylko po zmianie, a od nowa najwyżej raz na klatkę. Nowy element leży nad pozostałymi, więc warstwa gotowych tylko go
 dorysowuje i gęsta tablica nie przycina się przy rysowaniu. Po zmianie lub usunięciu elementu rysuje od nowa prostokąt,
-w którym coś się zmieniło. Zmiany poza ekranem, na przykład w rzędzie zapasu, niczego nie odświeżają.
+w którym coś się zmieniło. Zmiany poza ekranem, na przykład w rzędzie zapasu, niczego nie odświeżają. Nad płótnami leżą
+[cudze kursory](#kursory).
 
 **Kropki** leżą co 30 jednostek. `tlo.ts` rysuje je od razu w pikselach płótna, z układu podanego przez `widok.ts`, bo
 wielkie współrzędne płótno zaokrągla i daleko od początku kropki by drgały.
@@ -295,6 +295,7 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
 | `kolejka.ts` | moje listy zmian, które czekają na potwierdzenie |
 | `kawalki.ts` | które kawałki ma ta karta, w jakiej wersji i co z nich zapomnieć |
 | `ruch.ts` | kreski w trakcie rysowania, moje i cudze |
+| `kursory.ts` | wysyłanie mojego [kursora](#kursory) oraz które cudze widać i jak długo |
 | `widoki.ts` | na co patrzą karty: wysyłanie mojego widoku i wybór karty osoby, do której przechodzę |
 | `niewyslane.ts` | czyje zmiany czekają i czy jakieś przepadły: tyle o rozmowach wiedzą ekrany poza tablicą |
 | `protokol.ts`, `odstep.ts` | kształt wiadomości i ograniczenie, jak często je wysyłać |
@@ -313,7 +314,23 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
   także w drugiej karcie, rozmowa się kończy, a zmiany przepadają.
 - **Cudza kreska na żywo** ma limit: z jednej karty widać najwyżej 10 kresek i 5000 przesunięć razem. Nadmiar jest pomijany,
   więc bardzo długa kreska przestaje rosnąć do chwili, gdy przyjdzie gotowa.
-- **Tempo:** listy idą najwyżej co 20 ms, ruch co 50 ms, a prośby o kawałki i widok co 100 ms. Razem mieści się to w limicie wiadomości.
+- **Tempo:** listy idą najwyżej co 20 ms, ruch co 50 ms, a prośby o kawałki, widok i kursor co 100 ms. Limit 100 wiadomości na
+  sekundę wystarcza jednej karcie: rysowanie i przesuwanie nie trwają naraz, więc wychodzi najwyżej około 90: przy rysowaniu
+  listy 50, ruch 20, widok 10 i kursor 10.
+
+### Kursory
+
+Cudzy kursor to strzałka z nickiem w [kolorze osoby](#panel-osób), o stałym rozmiarze na ekranie. Każda karta ma swój,
+a moich innych kart nie widać.
+
+- **Wysyłanie:** miejsce podaje `wskaznik.ts` po naciśnięciu i ruchu (z palców tylko pierwszego) oraz po przesunięciu tablicy
+  kółkiem lub palcami, zawsze już według nowego widoku. To samo miejsce nie idzie drugi raz, a nieruszana karta nie wysyła
+  nic, bo każda wiadomość przedłuża sesję.
+- **Znikanie:** po 10 sekundach bez wiadomości, po wyjściu karty i po utracie połączenia. Kto wejdzie na tablicę, zobaczy
+  nieruchomy kursor dopiero po jego następnym ruchu.
+- **Rysowanie:** `src/tablica/kursory.ts` trzyma je jako elementy DOM, więc ich ruch nie rysuje od nowa płótna ani nie dochodzi do
+  Reacta. Nie przyjmują myszy i leżą pod panelami. Położenie kursora liczy się od miejsca, w którym się pojawił, bo wielkie
+  współrzędne CSS przycina. Po bardzo dalekim skoku kursor pojawia się od nowa, zamiast sunąć.
 
 ### Zmiany po wyjściu z tablicy
 
