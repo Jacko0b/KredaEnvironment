@@ -12,6 +12,7 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/Tablica.tsx` | wejście na tablicę: ładowanie, brak dostępu albo `Whiteboard.tsx` |
 | `src/Components/Zaproszenie.tsx`, `NoweKonto.tsx` | [wejście z linku](#zaproszenie): dołączenie albo założenie konta |
 | `src/Components/Zapros.tsx`, `OknoZaproszen.tsx` | przycisk „Zaproś” właściciela i jego okno. Części okna: `TworzenieLinku.tsx`, `ListaZaproszen.tsx`, `ListaCzlonkow.tsx`. |
+| `src/Components/OknoUtraty.tsx` | okno o zmianach, które [przepadły](#zmiany-po-wyjściu-z-tablicy) już po wyjściu z tablicy |
 | `src/Components/Okienko.tsx`, `Pole.tsx`, `PoleHasla.tsx`, `Komunikat.tsx`, `NieZnaleziono.tsx` | wspólne części ekranów: wąski panel, pole formularza, pole hasła z przełącznikiem „Pokaż hasło” wspólne dla logowania i nowego konta, ramka z komunikatem, ekran „nie ma” z przejściem do „Moje tablice” |
 | `src/Components/Whiteboard.tsx` | ekran tablicy: miejsce na płótno, nazwa i panele |
 | `src/Components/Obecnosc.tsx` | panel ze [stanem połączenia](#stan-połączenia) i listą osób |
@@ -31,7 +32,7 @@ Czego jeszcze nie ma, choć widać to na ekranie albo w kodzie:
 
 - **Kursorów innych osób i przechodzenia do ich widoku.** Lista osób pokazuje same nicki.
 - **Zapisu niewysłanych zmian w przeglądarce.** Zmiany bez potwierdzenia serwera żyją tylko w otwartej karcie: przepadają po jej
-  zamknięciu, po wygaśnięciu sesji i gdy [zaloguje się ktoś inny](#rozmowa-na-żywo).
+  zamknięciu lub odświeżeniu i gdy [zaloguje się ktoś inny](#zmiany-po-wyjściu-z-tablicy). Wygaśnięcie sesji przeżywają.
 - **Zapamiętywania widoku.** Po odświeżeniu strony widać znów punkt (0, 0) przy 100%.
 - **Działania części przycisków.** Zaznaczanie, obraz i tekst są wyłączone.
 
@@ -40,6 +41,9 @@ Czego jeszcze nie ma, choć widać to na ekranie albo w kodzie:
 Logowanie nie ma własnego adresu. Gdy sesji nie ma, pokazuje się zamiast ekranu, a adres strony zostaje, więc po zalogowaniu
 wraca ta sama tablica. Klucza sesji strona nie widzi, bo ciasteczko ma `HttpOnly`. O braku sesji decyduje wyłącznie odpowiedź
 401 na żądanie, które jej wymaga. Rozpoznaje ją jedno miejsce: `src/polaczenie/sesja.ts`.
+
+Gdy w karcie czekają [niewysłane zmiany](#zmiany-po-wyjściu-z-tablicy), ekran mówi, czyje są i kiedy przepadną, a nick autora jest
+już wpisany. Kreska, która w chwili wygaśnięcia sesji nie była jeszcze puszczona, nie jest zmianą i przepada.
 
 ### Zaproszenie
 
@@ -207,6 +211,7 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
 | `kolejka.ts` | moje listy zmian, które czekają na potwierdzenie |
 | `kawalki.ts` | które kawałki ma ta karta, w jakiej wersji i co z nich zapomnieć |
 | `ruch.ts` | kreski w trakcie rysowania, moje i cudze |
+| `niewyslane.ts` | czyje zmiany czekają i czy jakieś przepadły: tyle o rozmowach wiedzą ekrany poza tablicą |
 | `protokol.ts`, `odstep.ts` | kształt wiadomości i ograniczenie, jak często je wysyłać |
 
 - **Moja zmiana** jest na ekranie od razu i dostaje identyfikator listy. Po powrocie połączenia każda lista bez potwierdzenia
@@ -223,9 +228,19 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
 - **Cudza kreska na żywo** ma limit: z jednej karty widać najwyżej 10 kresek i 5000 przesunięć razem. Nadmiar jest pomijany,
   więc bardzo długa kreska przestaje rosnąć do chwili, gdy przyjdzie gotowa.
 - **Tempo:** listy idą najwyżej co 20 ms, ruch co 50 ms, a prośby o kawałki co 100 ms. Razem mieści się to w limicie wiadomości.
-- **Wyjście z tablicy** nie urywa zapisu: połączenie zamyka się dopiero, gdy serwer odpowie na wszystkie zmiany. Zamknięcie karty
-  przed tą chwilą poprzedza pytanie przeglądarki. Wyjątkiem jest stan „Rozłączono”: połączyć może tylko przycisk na tablicy,
-  więc wyjście z niej porzuca zmiany bez potwierdzenia.
+
+### Zmiany po wyjściu z tablicy
+
+Rozmowa nie potrzebuje ekranu: po wyjściu z tablicy trwa w tle, aż serwer odpowie na wszystkie zmiany. Zamknięcie karty przed tą
+chwilą poprzedza pytanie przeglądarki, także na ekranie logowania.
+
+**Wygaśnięcie sesji i wylogowanie** tylko ją wstrzymują. Próby łączenia ustają do zalogowania w tej karcie (zalogowanie w innej jej
+nie wznawia), a potem rozmowa łączy się od razu i jak zawsze najpierw sprawdza, kto jest zalogowany. Autorowi zmiany wysyłają się
+z tła, a otwarta na nowo tablica dostaje je tak jak zmiany z innej karty.
+
+**Zmiany przepadają**, gdy zalogował się ktoś inny, konto nie ma dostępu do tablicy, serwer odrzucił listę albo zabronił łączyć się
+ponownie. W stanie „Rozłączono” połączyć może tylko przycisk na tablicy, więc wyjście z niej też porzuca zmiany. O każdej utracie po
+wyjściu z tablicy mówi `OknoUtraty`, a gdy tablica jest otwarta, mówi o niej sama tablica.
 
 ### Stan połączenia
 
@@ -242,4 +257,5 @@ Dlaczego nie wystarcza czekać na zamknięcie i co przerywa ciszę, mówi
 
 Gdy połączenie się nie otworzy albo zamknie się z kodem 1008, klient pyta `GET /api/tablice/{id}`. Odpowiedź 404 daje ekran „Nie masz
 już dostępu do tej tablicy”, a 401 logowanie. Połączenie, które należy do innej osoby niż ta, która otworzyła tablicę, daje ekran
-„W tej przeglądarce zalogowano inne konto”. We wszystkich trzech przypadkach próby się kończą.
+„W tej przeglądarce zalogowano inne konto”. We wszystkich trzech przypadkach próby się kończą. Po 401 wznawia je
+[zalogowanie](#zmiany-po-wyjściu-z-tablicy), jeśli są niewysłane zmiany.
