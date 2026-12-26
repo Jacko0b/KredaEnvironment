@@ -268,6 +268,10 @@ wyjściu z tablicy mówi `OknoUtraty`, a gdy tablica jest otwarta, mówi o niej 
 | Łączę ponownie… | połączenie zerwane. Próby idą po 0,5, 1, 2, 4, 8 i dalej co 15 s, z odchyleniem do 20%, a po powrocie sieci albo osoby do karty od razu. |
 | Rozłączono | serwer zamknął połączenie kodem 1008, choć dostęp nadal jest. Czeka na przycisk. |
 
+Pod „Połączono” pojawia się „Wczytuję rysunek…”, gdy przez 400 ms bez przerwy brakuje treści któregoś widocznego kawałka, i znika
+z jego ostatnią porcją. Nie liczy się rząd zapasu ani czekanie na różnice w kawałku, który karta już ma. Dzięki opóźnieniu
+przy szybkim łączu nic nie miga. Rysować można od razu.
+
 Zerwanie to zamknięcie połączenia, zdarzenie `offline` (od razu) albo 30 sekund bez żadnej wiadomości, także w trakcie łączenia.
 Dlaczego nie wystarcza czekać na zamknięcie i co przerywa ciszę, mówi
 [protokół](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#po-utracie-połączenia).
