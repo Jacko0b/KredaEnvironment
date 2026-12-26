@@ -39,7 +39,7 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 
 Czego jeszcze nie ma, choć widać to na ekranie albo w kodzie:
 
-- **Kursorów innych osób i przechodzenia do ich widoku.** [Panel osób](#panel-osób) mówi tylko, kto jest.
+- **Kursorów innych osób.** Serwer już je przekazuje, ale karta ich nie wysyła ani nie pokazuje.
 - **Zapisu niewysłanych zmian w przeglądarce.** Zmiany bez potwierdzenia serwera żyją tylko w otwartej karcie: przepadają po jej
   zamknięciu lub odświeżeniu i gdy [zaloguje się ktoś inny](#zmiany-po-wyjściu-z-tablicy). Wygaśnięcie sesji przeżywają.
 - **Zapamiętywania widoku.** Po odświeżeniu strony widać znów punkt (0, 0) przy 100%.
@@ -103,6 +103,11 @@ Panel z prawej strony pokazuje, kto jest teraz na tablicy: kolor i nick, ja pier
 wejścia. Kilka kart jednej osoby to jeden wiersz. Numer koloru
 [przydziela serwer](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#od-serwera), a barwy są tylko w
 `src/tablica/koloryOsob.ts`, żeby te same mogło brać płótno.
+
+Kliknięcie osoby [przenosi do tego, co ona widzi](#przejście-do-obszaru). To jednorazowy skok: jej późniejszy ruch mnie nie
+przesuwa. Dopóki nie wiadomo, na co patrzy, jej wiersz jest zwykłym tekstem, tak jak zawsze mój. Gdy ma kilka kart, liczy się ta,
+w której ostatnio coś zrobiła. Panel wie tylko, czy widok jest znany, a o sam obszar pyta przy kliknięciu, więc cudze przesuwanie
+go nie odświeża.
 
 Właściciel usuwa stąd obecne osoby, po potwierdzeniu w tym samym wierszu, i otwiera okno „Zaproś”. Nieobecne usuwa się w tym oknie.
 
@@ -232,6 +237,18 @@ Zakres i progi przycisków są w `widok.ts`. Przybliżyć można tak:
 - **Znane ograniczenie:** Safari na Macu zgłasza rozsuwanie na gładziku własnymi zdarzeniami, a nie jako kółko z Ctrl.
   Płótno ich nie obsługuje i nie zostało to sprawdzone na takim sprzęcie.
 
+### Przejście do obszaru
+
+Do wskazanego miejsca tablicy prowadzi jedna funkcja płótna, `pokazObszar`. Cel liczy `widokNaObszar` w `widok.ts`: środek obszaru
+trafia na środek ekranu, a przybliżenie jest największym, przy którym widać cały obszar. Gdy wymagałoby to wyjścia poza zakres, zostaje
+jego granica i ten sam środek. Procent może więc wypaść między progami przycisków.
+
+- Drogę i animację ma `przejscie.ts`. Przejście trwa 300 ms niezależnie od odległości: z daleka zaczyna się 1,5 przekątnej ekranu
+  od celu. Przy systemowym ograniczeniu ruchu (`prefers-reduced-motion`) cel widać od razu.
+- O kawałki celu prosimy na początku, a o te po drodze wcale. Procent zmienia się na końcu.
+- Naciśnięcie na tablicy, kółko i przyciski przybliżania zatrzymują przejście tam, gdzie akurat jest.
+- W trakcie ruchu wskaźnikiem, na przykład rysowania, przejście się nie zaczyna i nie czeka na jego koniec.
+
 ### Nowy rodzaj elementu
 
 Dodaj plik w `src/tablica/rodzaje/` i wpisz go w `rodzaje/index.ts`: do typu `ElementTablicy` i do spisu. Rodzaj daje
@@ -271,6 +288,7 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
 | `kolejka.ts` | moje listy zmian, które czekają na potwierdzenie |
 | `kawalki.ts` | które kawałki ma ta karta, w jakiej wersji i co z nich zapomnieć |
 | `ruch.ts` | kreski w trakcie rysowania, moje i cudze |
+| `widoki.ts` | na co patrzą karty: wysyłanie mojego widoku i wybór karty osoby, do której przechodzę |
 | `niewyslane.ts` | czyje zmiany czekają i czy jakieś przepadły: tyle o rozmowach wiedzą ekrany poza tablicą |
 | `protokol.ts`, `odstep.ts` | kształt wiadomości i ograniczenie, jak często je wysyłać |
 
@@ -288,7 +306,7 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
   także w drugiej karcie, rozmowa się kończy, a zmiany przepadają.
 - **Cudza kreska na żywo** ma limit: z jednej karty widać najwyżej 10 kresek i 5000 przesunięć razem. Nadmiar jest pomijany,
   więc bardzo długa kreska przestaje rosnąć do chwili, gdy przyjdzie gotowa.
-- **Tempo:** listy idą najwyżej co 20 ms, ruch co 50 ms, a prośby o kawałki co 100 ms. Razem mieści się to w limicie wiadomości.
+- **Tempo:** listy idą najwyżej co 20 ms, ruch co 50 ms, a prośby o kawałki i widok co 100 ms. Razem mieści się to w limicie wiadomości.
 
 ### Zmiany po wyjściu z tablicy
 
