@@ -12,6 +12,7 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/Tablica.tsx` | wejście na tablicę: ładowanie, brak dostępu albo `Whiteboard.tsx` |
 | `src/Components/Zaproszenie.tsx`, `NoweKonto.tsx` | [wejście z linku](#zaproszenie): dołączenie albo założenie konta |
 | `src/Components/Zapros.tsx`, `OknoZaproszen.tsx` | przycisk „Zaproś” właściciela i jego okno. Części okna: `TworzenieLinku.tsx`, `ListaZaproszen.tsx`, `ListaCzlonkow.tsx`. |
+| `src/Components/Okno.tsx` | wspólna podstawa okna „Zaproś” i `OknoUtraty`: otwiera się jako modalne i łączy z nagłówkiem |
 | `src/Components/OknoUtraty.tsx` | okno o zmianach, które [przepadły](#zmiany-po-wyjściu-z-tablicy) już po wyjściu z tablicy |
 | `src/Components/Okienko.tsx`, `Pole.tsx`, `PoleHasla.tsx`, `Komunikat.tsx`, `NieZnaleziono.tsx` | wspólne części ekranów: wąski panel, pole formularza, pole hasła z przełącznikiem „Pokaż hasło” wspólne dla logowania i nowego konta, ramka z komunikatem, ekran „nie ma” z przejściem do „Moje tablice” |
 | `src/Components/useWidocznyBlad.ts` | przewija do błędu, który się pojawił, żeby nie został poza oknem |
@@ -157,7 +158,7 @@ Dlatego historia nie zna rodzajów elementów, a cofnięcie widzą wszyscy.
   kreska znika od razu, bo karta wysyła
   [`porzuc`](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#od-przeglądarki). Tak samo jest po przerwaniu
   drugim palcem.
-- Skróty są w `src/tablica/skroty.ts`. W polu do pisania i przy otwartym oknie „Zaproś” należą do przeglądarki.
+- Skróty są w `src/tablica/skroty.ts`. W polu do pisania i przy każdym otwartym oknie dialogowym należą do przeglądarki.
 
 ### Przesuwanie
 
