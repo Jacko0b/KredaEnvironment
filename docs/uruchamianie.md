@@ -54,7 +54,7 @@ Oprócz testów bramka pilnuje trzech zasad:
 - Każdy plik `.go`, `.ts`, `.tsx`, `.scss`, `.sql`, `.sh`, `.yml` i `.yaml` zaczyna się opisem, po co jest.
   Opis mówi więcej niż nazwa pliku. Wyżej może stać tylko to, co musi, na przykład `#!/usr/bin/env bash`.
 - Serwisy w serwerze wołają się tylko tak, jak pozwalają [granice serwisów](serwer.md#granice-serwisów).
-- Kod strony ma po kompresji najwyżej 150 KB. Mierzy to `testy/razem.spec.ts`.
+- Kod strony ma po kompresji najwyżej 150 KB. Mierzy to `testy/porzadek.spec.ts`.
 
 Pełne testy w Actions sprawdzają też znane luki w bibliotekach: `govulncheck` w Go oraz `npm audit` w kliencie i KredaE2E.
 W npm zatrzymują je luki poważne i krytyczne (`high` i wyżej), a w Go każda, do której kod naprawdę dochodzi.
