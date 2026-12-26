@@ -17,6 +17,7 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/Okienko.tsx`, `Pole.tsx`, `PoleHasla.tsx`, `Komunikat.tsx`, `NieZnaleziono.tsx` | wspólne części ekranów: wąski panel, pole formularza, pole hasła z przełącznikiem „Pokaż hasło” wspólne dla logowania i nowego konta, ramka z komunikatem, ekran „nie ma” z przejściem do „Moje tablice” |
 | `src/Components/useWidocznyBlad.ts` | przewija do błędu, który się pojawił, żeby nie został poza oknem |
 | `src/Components/Whiteboard.tsx` | układ ekranu tablicy: miejsce na płótno, nazwa i panele, wybór narzędzia i style |
+| `src/Components/NazwaTablicy.tsx`, `useNazwaTablicy.ts` | [nazwa tablicy](#nazwa-tablicy): przycisk w nagłówku, który zmienia się w pole, i jedno miejsce z obecną nazwą dla nagłówka i tytułu karty |
 | `src/Components/useTablica.ts` | życie otwartej tablicy: tworzy, [łączy](#płótno) i sprząta płótno, elementy, historię i rozmowę, podpina skróty |
 | `src/Components/Obecnosc.tsx` | panel ze [stanem połączenia](#stan-połączenia) i listą osób |
 | `src/Components/PasekNarzedzi.tsx` | pasek narzędzi: pionowy z lewej, a w małym oknie poziomy na dole |
@@ -60,6 +61,19 @@ Między formularzem nowego konta a logowaniem można przechodzić w obie strony,
 
 Gdy serwer odrzuci nick lub hasło, powód stoi w miejscu podpowiedzi pod tym polem (`Pole.tsx`), a fokus trafia do pola.
 Awarię, która nie dotyczy żadnego pola, pokazuje ramka nad formularzem. Ekran przewija się do błędu, gdy ten byłby poza oknem.
+
+## Nazwa tablicy
+
+Kliknięcie nazwy w nagłówku otwiera pole z zaznaczonym tekstem. Enter i wyjście z pola zapisują, Escape porzuca wpisany tekst.
+Przełączenie na inne okno nie jest wyjściem z pola. Na czas edycji znikają „Cofnij” i „Ponów”, a panel rysowania się zamyka.
+
+- Nazwa nietknięta od otwarcia pola nie jest wysyłana, więc wyjście z niego nie cofa zmiany, którą ktoś zrobił w tym czasie.
+- Reguły nazwy i zdania o błędzie są tylko na serwerze
+  ([PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#nazwa-tablicy)). Po odmowie pole zostaje
+  otwarte, a pod nagłówkiem stoi powód i przycisk „Przywróć poprzednią”.
+- Obecną nazwę zna `useNazwaTablicy.ts`. Zmienia ją wiadomość `nazwa` z pokoju, a odpowiedź na zapis tylko wtedy, gdy od
+  wysłania taka wiadomość nie przyszła.
+- Lista „Moje tablice” nie słucha na żywo: nową nazwę pokazuje po otwarciu lub odświeżeniu.
 
 ## Panel rysowania
 
