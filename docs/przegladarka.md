@@ -39,7 +39,6 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 
 Czego jeszcze nie ma, choć widać to na ekranie albo w kodzie:
 
-- **Przechodzenia do widoku innej osoby.** [Panel osób](#panel-osób) mówi tylko, kto jest.
 - **Zapisu niewysłanych zmian w przeglądarce.** Zmiany bez potwierdzenia serwera żyją tylko w otwartej karcie: przepadają po jej
   zamknięciu lub odświeżeniu i gdy [zaloguje się ktoś inny](#zmiany-po-wyjściu-z-tablicy). Wygaśnięcie sesji przeżywają.
 - **Zapamiętywania widoku.** Po odświeżeniu strony widać znów punkt (0, 0) przy 100%.
@@ -104,6 +103,11 @@ wejścia. Kilka kart jednej osoby to jeden wiersz. Numer koloru
 [przydziela serwer](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#od-serwera), a barwy są tylko w
 `src/tablica/koloryOsob.ts`, bo te same biorą [kursory](#kursory).
 
+Kliknięcie osoby [przenosi do tego, co ona widzi](#przejście-do-obszaru). To jednorazowy skok: jej późniejszy ruch mnie nie
+przesuwa. Dopóki nie wiadomo, na co patrzy, jej wiersz jest zwykłym tekstem, tak jak zawsze mój. Gdy ma kilka kart, liczy się ta,
+w której ostatnio coś zrobiła. Panel wie tylko, czy widok jest znany, a o sam obszar pyta przy kliknięciu, więc cudze przesuwanie
+go nie odświeża.
+
 Właściciel usuwa stąd obecne osoby, po potwierdzeniu w tym samym wierszu, i otwiera okno „Zaproś”. Nieobecne usuwa się w tym oknie.
 
 Listę zwija nagłówek. Na starcie jest rozwinięta w oknie od 600×480, a w mniejszym zwinięta; potem decyduje osoba, a wyboru nie
@@ -123,13 +127,18 @@ nie, gdy ktoś coś wybierze lub kliknie. Ruch wskaźnika nigdy nie wraca do Rea
 i moje zmiany, których jeszcze nie potwierdził. Na ekranie wygrywa moja zmiana. Płótno nie zmienia `Elementów` samo: oddaje zmiany
 funkcji `wykonaj`, skąd przez [historię](#cofnij-i-ponów) trafiają do rozmowy, a rysuje to, co `Elementy` zgłoszą jako zmienione.
 
+**Szukanie w obszarze** nie przegląda całej pamięci, w której bywa kilkadziesiąt tysięcy elementów. `Elementy` prowadzą spis
+według kawałków (`spisKawalkow.ts`) i zmieniają go razem z elementem, w jednej funkcji `popraw`. Ze spisu korzystają rysowanie,
+gumka, przyjmowanie kawałków i ich zapominanie. Element w ponad 64 kawałkach ma w nim jeden wspólny wpis.
+
 Kształt elementów i zmian opisuje
 [PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#elementy-i-zmiany).
 
 **Trzy warstwy** to trzy elementy `canvas`, jeden nad drugim: kropki, gotowe elementy i ruch na żywo. Każda rysuje się
 tylko po zmianie, a od nowa najwyżej raz na klatkę. Nowy element leży nad pozostałymi, więc warstwa gotowych tylko go
 dorysowuje i gęsta tablica nie przycina się przy rysowaniu. Po zmianie lub usunięciu elementu rysuje od nowa prostokąt,
-w którym coś się zmieniło. Nad płótnami leżą [cudze kursory](#kursory).
+w którym coś się zmieniło. Zmiany poza ekranem, na przykład w rzędzie zapasu, niczego nie odświeżają. Nad płótnami leżą
+[cudze kursory](#kursory).
 
 **Kropki** leżą co 30 jednostek. `tlo.ts` rysuje je od razu w pikselach płótna, z układu podanego przez `widok.ts`, bo
 wielkie współrzędne płótno zaokrągla i daleko od początku kropki by drgały.
@@ -207,6 +216,9 @@ Kursor wynika z atrybutu `data-przesuwanie` (`mozna` albo `trwa`), który płót
 Narysowanie gęstego ekranu od nowa trwa dłużej niż klatka, więc przy przesuwaniu warstwa kopiuje gotowy obraz o całe
 piksele i rysuje tylko odsłonięte paski. Dlatego `widok.ts` zaokrągla przesunięcie widoku do pikseli ekranu.
 
+Kopia powstaje na zapasowym płótnie, które zastępuje poprzednie, bo rysowanie płótna na nim samym trwa dwa razy dłużej.
+Płótno może więc zniknąć ze strony w trakcie gestu i dlatego nie łapie wskaźnika: zdarzenia dostaje jego kontener.
+
 ### Przybliżanie
 
 Zakres i progi przycisków są w `widok.ts`. Przybliżyć można tak:
@@ -224,6 +236,18 @@ Zakres i progi przycisków są w `widok.ts`. Przybliżyć można tak:
   Skróty Ctrl +, Ctrl − i Ctrl 0 zostają przeglądarce.
 - **Znane ograniczenie:** Safari na Macu zgłasza rozsuwanie na gładziku własnymi zdarzeniami, a nie jako kółko z Ctrl.
   Płótno ich nie obsługuje i nie zostało to sprawdzone na takim sprzęcie.
+
+### Przejście do obszaru
+
+Do wskazanego miejsca tablicy prowadzi jedna funkcja płótna, `pokazObszar`. Cel liczy `widokNaObszar` w `widok.ts`: środek obszaru
+trafia na środek ekranu, a przybliżenie jest największym, przy którym widać cały obszar. Gdy wymagałoby to wyjścia poza zakres, zostaje
+jego granica i ten sam środek. Procent może więc wypaść między progami przycisków.
+
+- Drogę i animację ma `przejscie.ts`. Przejście trwa 300 ms niezależnie od odległości: z daleka zaczyna się 1,5 przekątnej ekranu
+  od celu. Przy systemowym ograniczeniu ruchu (`prefers-reduced-motion`) cel widać od razu.
+- O kawałki celu prosimy na początku, a o te po drodze wcale. Procent zmienia się na końcu.
+- Naciśnięcie na tablicy, kółko i przyciski przybliżania zatrzymują przejście tam, gdzie akurat jest.
+- W trakcie ruchu wskaźnikiem, na przykład rysowania, przejście się nie zaczyna i nie czeka na jego koniec.
 
 ### Nowy rodzaj elementu
 
@@ -265,6 +289,7 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
 | `kawalki.ts` | które kawałki ma ta karta, w jakiej wersji i co z nich zapomnieć |
 | `ruch.ts` | kreski w trakcie rysowania, moje i cudze |
 | `kursory.ts` | wysyłanie mojego [kursora](#kursory) oraz które cudze widać i jak długo |
+| `widoki.ts` | na co patrzą karty: wysyłanie mojego widoku i wybór karty osoby, do której przechodzę |
 | `niewyslane.ts` | czyje zmiany czekają i czy jakieś przepadły: tyle o rozmowach wiedzą ekrany poza tablicą |
 | `protokol.ts`, `odstep.ts` | kształt wiadomości i ograniczenie, jak często je wysyłać |
 
@@ -273,7 +298,8 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
 - **Powtórzona lista** dostaje potwierdzenie bez kolejności elementów. Do przyjścia kawałków zostaje na ekranie, a potem
   rozstrzyga serwer, bo w międzyczasie ktoś mógł coś z niej wymazać.
 - **Kawałki** widoczne i jeden rząd zapasu płótno podaje przy każdej zmianie widoku, a prośba idzie tylko wtedy, gdy zmieni się ich
-  zestaw. Przeglądarka trzyma najwyżej 200 kawałków i zapomina te, na które najdawniej patrzyła.
+  zestaw. Przeglądarka trzyma najwyżej 200 kawałków i zapomina te, na które najdawniej patrzyła, razem z elementami, które leżą
+  tylko w nich. Moje niepotwierdzone zmiany zostają.
 - **Cały kawałek od nowa** zastępuje poprzednią treść dopiero po ostatniej porcji. Do tego czasu stare elementy zostają, więc
   rysunek nie miga, a przerwane wczytywanie nie zabiera elementów wspólnych z sąsiednim kawałkiem.
 - **Niezapisane zmiany należą do osoby, która je narysowała.** Rozmowa zna jej nick z `GET /api/tablice/{id}`, a po każdym
@@ -281,8 +307,8 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
   także w drugiej karcie, rozmowa się kończy, a zmiany przepadają.
 - **Cudza kreska na żywo** ma limit: z jednej karty widać najwyżej 10 kresek i 5000 przesunięć razem. Nadmiar jest pomijany,
   więc bardzo długa kreska przestaje rosnąć do chwili, gdy przyjdzie gotowa.
-- **Tempo:** listy idą najwyżej co 20 ms, ruch co 50 ms, a prośby o kawałki i kursor co 100 ms. Razem mieści się
-  to w limicie wiadomości.
+- **Tempo:** listy idą najwyżej co 20 ms, ruch co 50 ms, a prośby o kawałki, widok i kursor co 100 ms. Limit 100 wiadomości na
+  sekundę wystarcza jednej karcie: rysowanie i przesuwanie nie trwają naraz, więc wychodzi najwyżej około 80.
 
 ### Kursory
 
