@@ -21,9 +21,10 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/NazwaTablicy.tsx`, `useNazwaTablicy.ts` | [nazwa tablicy](#nazwa-tablicy): przycisk w nagłówku, który zmienia się w pole, i jedno miejsce z obecną nazwą dla nagłówka i tytułu karty |
 | `src/Components/useTablica.ts` | życie otwartej tablicy: tworzy, [łączy](#płótno) i sprząta płótno, elementy, historię i rozmowę, podpina skróty |
 | `src/Components/PanelOsob.tsx` | [panel osób](#panel-osób), a pod nim komunikaty o błędach |
+| `src/Components/KartaPodazania.tsx`, `OglaszaniePodazania.tsx` | za kim [podążam](#podążanie-za-osobą): karta pod zwiniętą listą i komunikat dla czytnika ekranu |
 | `src/Components/StanPolaczenia.tsx` | karta ze [stanem połączenia](#stan-połączenia) |
 | `src/Components/PasekNarzedzi.tsx` | pasek narzędzi: pionowy z lewej, a w małym oknie poziomy na dole. W najwęższych oknach, gdzie siedem przycisków inaczej by się nie zmieściło (`$pasek-ciasny`), nie ma między nimi odstępów. |
-| `src/Components/PrzyciskNarzedzia.tsx` | przycisk z samą ikoną, wspólny dla paska narzędzi, cofania i przybliżania. Gdy chwilowo nie ma nic do zrobienia, zostaje w kolejności klawisza Tab i zachowuje fokus (`niedostepny`). |
+| `src/Components/PrzyciskNarzedzia.tsx` | przycisk z samą ikoną, wspólny dla paska narzędzi, cofania, przybliżania i podążania. Gdy chwilowo nie ma nic do zrobienia, zostaje w kolejności klawisza Tab i zachowuje fokus (`niedostepny`). |
 | `src/Components/CofnijPonow.tsx` | przyciski [cofania i ponawiania](#cofnij-i-ponów) obok nazwy tablicy |
 | `src/Components/Nawigacja.tsx` | prawy dolny róg: [„Wróć”](#przejście-do-obszaru) po skoku oraz panel z procentem i przyciskami [przybliżania](#przybliżanie) |
 | `src/Components/PanelRysowania.tsx`, `WyborKoloru.tsx` | [panel rysowania](#panel-rysowania): ołówek albo zakreślacz, jego grubość i kolor |
@@ -103,19 +104,26 @@ wejścia. Kilka kart jednej osoby to jeden wiersz. Numer koloru
 [przydziela serwer](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#od-serwera), a barwy są tylko w
 `src/tablica/koloryOsob.ts`, bo te same biorą [kursory](#kursory).
 
-Kliknięcie osoby [przenosi do tego, co ona widzi](#przejście-do-obszaru). To jednorazowy skok: jej późniejszy ruch mnie nie
+Kliknięcie osoby [przenosi do tego, co ona widzi](#przejście-do-obszaru). To jednorazowy skok: po nim jej późniejszy ruch mnie nie
 przesuwa. Skąd się wyruszyło, pamięta płótno, więc można [wrócić](#przejście-do-obszaru). Dopóki nie wiadomo, na co patrzy,
 jej wiersz jest zwykłym tekstem, tak jak zawsze mój. Gdy ma kilka kart, liczy się ta, w której ostatnio coś zrobiła. Panel wie tylko, czy widok jest znany, a o sam obszar pyta przy kliknięciu, więc cudze przesuwanie
 go nie odświeża.
 
+Oko przy osobie włącza [podążanie](#podążanie-za-osobą): mój widok idzie za jej widokiem. Naciśnięte drugi raz je kończy, a przy innej
+osobie przełącza na nią. Gdy lista jest zwinięta, mówi o tym karta pod nią, z przyciskiem „Zakończ”. W wąskiej liście (okna szerokie
+na około 560–670 px) oko i „×” stoją w drugim rzędzie wiersza. O początku i końcu podążania mówi czytnikowi ekranu
+`OglaszaniePodazania.tsx`, bo koniec często nie wynika z naciśnięcia przycisku.
+
 Właściciel usuwa stąd obecne osoby, po potwierdzeniu w tym samym wierszu, i otwiera okno „Zaproś”. Nieobecne usuwa się w tym oknie.
 
-Listę zwija nagłówek. Na starcie jest rozwinięta w oknie od 600×480, a w mniejszym zwinięta; potem decyduje osoba, a wyboru nie
-zapisujemy. [Stan połączenia](#stan-połączenia) i komunikaty o niezapisanej zmianie lub nieudanym usunięciu leżą poza zwijaną
-częścią. W niskim, szerokim oknie, na przykład na telefonie poziomo, panel stoi w jednym rzędzie z nagłówkiem tablicy. Gdy
-okno jest za niskie na niego razem z kartą połączenia, komunikatem i [panelem rysowania](#panel-rysowania), ten ostatni leży wyżej
-i je zasłania. W takim rzędzie dzieje się to poniżej 360 px wysokości, a w oknie węższym niż 640 px, gdzie przybliżanie podnosi
-panel rysowania, poniżej 432 px. Gdy pasek narzędzi leży poziomo, a panel osób stoi pod nagłówkiem, poniżej 568 px.
+Listę zwija nagłówek. Na starcie jest rozwinięta w oknie od 600×480, a w mniejszym zwinięta. W mniejszym zwija ją też przejście
+do widoku osoby, bo zasłaniałaby to, na co ta osoba patrzy, a fokus przechodzi wtedy na nagłówek; liczy się rozmiar okna w
+chwili kliknięcia. Poza tym decyduje osoba, a wyboru nie zapisujemy. [Stan połączenia](#stan-połączenia) i komunikaty o
+niezapisanej zmianie lub nieudanym usunięciu leżą poza zwijaną częścią. W niskim, szerokim oknie, na przykład na telefonie
+poziomo, panel stoi w jednym rzędzie z nagłówkiem tablicy. Gdy okno jest za niskie na niego razem z kartą połączenia,
+komunikatem i [panelem rysowania](#panel-rysowania), ten ostatni leży wyżej i je zasłania. W takim rzędzie dzieje się to poniżej
+360 px wysokości, a w oknie węższym niż 640 px, gdzie przybliżanie podnosi panel rysowania, poniżej 432 px. Gdy pasek narzędzi
+leży poziomo, a panel osób stoi pod nagłówkiem, poniżej 568 px.
 
 ## Płótno
 
@@ -271,6 +279,21 @@ a fokus przechodzi na panel przybliżania. Przesuwanie, przybliżanie i rysowani
 przepada po odświeżeniu i wyjściu z tablicy. W niskim oknie od 640 px szerokości „Wróć” stoi nad przybliżaniem, bo z lewej jest
 tam pasek narzędzi.
 
+### Podążanie za osobą
+
+Za kim podążam, wie tylko `rozmowa.ts`. Po każdej zmianie cudzych widoków szuka celu według
+[protokołu](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#podążanie) i podaje go płótnu, a ono prowadzi do niego
+widok funkcją `prowadz`. Cel liczy się tak samo jak przy skoku.
+
+- Pierwsze przejście jest takie jak skok. Następne trwają 150 ms i nie hamują: widoki przychodzą co 100 ms, więc hamowanie przed
+  każdym dawałoby szarpanie.
+- Procent zmienia się na początku przejścia, bo zanim się ono skończy, zwykle zaczyna się następne.
+- Każde przesunięcie, przybliżenie, skok i „Wróć” kończą podążanie. Płótno zgłasza je jednym sygnałem, `poRuszeniuWidoku`, zanim
+  poda nowy obszar. Naciśnięcie łapką bez ruchu się nie liczy.
+- Rysowanie i gumka nie kończą podążania. Widok wtedy stoi, a po puszczeniu wskaźnika dogania osobę jednym przejściem.
+- Podążanie kończy się też, gdy osoba wyjdzie, a po zerwaniu połączenia samo nie wraca.
+- „Wróć” oddaje miejsce sprzed podążania, na tych samych zasadach co po skoku.
+
 ### Nowy rodzaj elementu
 
 Dodaj plik w `src/tablica/rodzaje/` i wpisz go w `rodzaje/index.ts`: do typu `ElementTablicy` i do spisu. Rodzaj daje
@@ -311,8 +334,8 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
 | `kawalki.ts` | które kawałki ma ta karta, w jakiej wersji i co z nich zapomnieć |
 | `ruch.ts` | kreski w trakcie rysowania, moje i cudze |
 | `laser.ts` | wysyłanie mojego śladu [lasera](#laser) |
+| `widoki.ts` | na co patrzą karty: wysyłanie mojego widoku, wybór karty osoby, do której przechodzę, i celu [podążania](#podążanie-za-osobą) |
 | `kursory.ts` | wysyłanie mojego [kursora](#kursory) oraz które cudze widać i jak długo |
-| `widoki.ts` | na co patrzą karty: wysyłanie mojego widoku i wybór karty osoby, do której przechodzę |
 | `niewyslane.ts` | czyje zmiany czekają i czy jakieś przepadły: tyle o rozmowach wiedzą ekrany poza tablicą |
 | `protokol.ts`, `odstep.ts` | kształt wiadomości i ograniczenie, jak często je wysyłać |
 
@@ -340,8 +363,9 @@ Cudzy kursor to strzałka z nickiem w [kolorze osoby](#panel-osób), o stałym r
 a moich innych kart nie widać.
 
 - **Wysyłanie:** miejsce podaje `wskaznik.ts` po naciśnięciu i ruchu (z palców tylko pierwszego) oraz po przesunięciu tablicy
-  kółkiem lub palcami, zawsze już według nowego widoku. To samo miejsce nie idzie drugi raz, a nieruszana karta nie wysyła
-  nic, bo każda wiadomość przedłuża sesję.
+  kółkiem lub palcami, zawsze już według nowego widoku. To samo miejsce nie idzie drugi raz. Gdy widok zmienia się przez
+  [podążanie](#podążanie-za-osobą), kursor nie idzie wcale, bo jest
+  [działaniem osoby](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#działanie-osoby-a-sesja) i przedłuża sesję.
 - **Znikanie:** po 10 sekundach bez wiadomości, po wyjściu karty i po utracie połączenia. Kto wejdzie na tablicę, zobaczy
   nieruchomy kursor dopiero po jego następnym ruchu.
 - **Rysowanie:** `src/tablica/kursory.ts` trzyma je jako elementy DOM, więc ich ruch nie rysuje od nowa płótna ani nie dochodzi do
