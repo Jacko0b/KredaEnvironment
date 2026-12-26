@@ -42,7 +42,6 @@ Czego jeszcze nie ma, choć widać to na ekranie albo w kodzie:
 
 - **Zapisu niewysłanych zmian w przeglądarce.** Zmiany bez potwierdzenia serwera żyją tylko w otwartej karcie: przepadają po jej
   zamknięciu lub odświeżeniu i gdy [zaloguje się ktoś inny](#zmiany-po-wyjściu-z-tablicy). Wygaśnięcie sesji przeżywają.
-- **Zapamiętywania widoku.** Po odświeżeniu strony widać znów punkt (0, 0) przy 100%.
 - **Działania części przycisków.** Zaznaczanie, obraz i tekst są wyłączone, więc klawisz Tab je pomija.
 
 ## Logowanie
@@ -260,9 +259,16 @@ jego granica i ten sam środek. Procent może więc wypaść między progami prz
 
 `pokazObszar` zapamiętuje też widok, z którego wyrusza, o ile płótno żadnego jeszcze nie pamięta. Po skoku obok przybliżania stoi
 więc przycisk „Wróć”. Oddaje tym samym przejściem dokładnie to miejsce i przybliżenie sprzed pierwszego skoku, po czym znika,
-a fokus przechodzi na panel przybliżania. Przesuwanie, przybliżanie i rysowanie po skoku go nie chowają. Widoku nie zapisujemy:
-przepada po odświeżeniu i wyjściu z tablicy. W niskim oknie od 640 px szerokości „Wróć” stoi nad przybliżaniem, bo z lewej jest
-tam pasek narzędzi.
+a fokus przechodzi na panel przybliżania. Przesuwanie, przybliżanie i rysowanie po skoku go nie chowają. Miejsca powrotu nie
+zapisujemy: przepada po odświeżeniu i wyjściu z tablicy. W niskim oknie od 640 px szerokości „Wróć” stoi nad przybliżaniem, bo
+z lewej jest tam pasek narzędzi.
+
+### Powrót na tablicę
+
+Tablica otwiera się tam, gdzie ta osoba ją zostawiła. [`GET /api/tablice/{id}`](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#ostatni-widok)
+podaje środek tamtego widoku i przybliżenie, a płótno zaczyna od nich, więc o kawałki w innych miejscach wcale nie prosi. Przy
+innej wielkości okna środek i przybliżenie zostają te same. Przeglądarka sama niczego nie pamięta, więc działa to na każdym
+urządzeniu tej osoby.
 
 ### Podążanie za osobą
 
