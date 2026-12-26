@@ -75,7 +75,8 @@ Przełączenie na inne okno nie jest wyjściem z pola. Na czas edycji znikają �
   otwarte, a pod nagłówkiem stoi powód i przycisk „Przywróć poprzednią”.
 - Obecną nazwę zna `useNazwaTablicy.ts`. Zmienia ją wiadomość `nazwa` z pokoju, a odpowiedź na zapis tylko wtedy, gdy od
   wysłania taka wiadomość nie przyszła.
-- Lista „Moje tablice” nie słucha na żywo: nową nazwę pokazuje po otwarciu lub odświeżeniu.
+- Lista „Moje tablice” nie słucha na żywo: nową nazwę i kolejność, którą ustala serwer, pokazuje po otwarciu lub
+  odświeżeniu.
 
 ## Panel rysowania
 
