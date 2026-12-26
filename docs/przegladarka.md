@@ -197,6 +197,9 @@ Kursor wynika z atrybutu `data-przesuwanie` (`mozna` albo `trwa`), który płót
 Narysowanie gęstego ekranu od nowa trwa dłużej niż klatka, więc przy przesuwaniu warstwa kopiuje gotowy obraz o całe
 piksele i rysuje tylko odsłonięte paski. Dlatego `widok.ts` zaokrągla przesunięcie widoku do pikseli ekranu.
 
+Kopia powstaje na zapasowym płótnie, które zastępuje poprzednie, bo rysowanie płótna na nim samym trwa dwa razy dłużej.
+Płótno może więc zniknąć ze strony w trakcie gestu i dlatego nie łapie wskaźnika: zdarzenia dostaje jego kontener.
+
 ### Przybliżanie
 
 Zakres i progi przycisków są w `widok.ts`. Przybliżyć można tak:
