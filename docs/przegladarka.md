@@ -25,7 +25,7 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/PasekNarzedzi.tsx` | pasek narzędzi: pionowy z lewej, a w małym oknie poziomy na dole |
 | `src/Components/PrzyciskNarzedzia.tsx` | przycisk z samą ikoną, wspólny dla paska narzędzi, cofania i przybliżania. Gdy chwilowo nie ma nic do zrobienia, zostaje w kolejności klawisza Tab i zachowuje fokus (`niedostepny`). |
 | `src/Components/CofnijPonow.tsx` | przyciski [cofania i ponawiania](#cofnij-i-ponów) obok nazwy tablicy |
-| `src/Components/Przyblizanie.tsx` | panel z procentem i przyciskami [przybliżania](#przybliżanie) |
+| `src/Components/Nawigacja.tsx` | prawy dolny róg: [„Wróć”](#przejście-do-obszaru) po skoku oraz panel z procentem i przyciskami [przybliżania](#przybliżanie) |
 | `src/Components/PanelRysowania.tsx`, `WyborKoloru.tsx` | [panel rysowania](#panel-rysowania): ołówek albo zakreślacz, jego grubość i kolor |
 | `src/Components/Suwak.tsx` | suwak liczby z zakresu, na razie dla grubości kreski |
 | `src/Components/ustawieniaRysowania.ts` | kolor i grubość narzędzi [zapamiętane w przeglądarce](#panel-rysowania) |
@@ -105,8 +105,8 @@ wejścia. Kilka kart jednej osoby to jeden wiersz. Numer koloru
 `src/tablica/koloryOsob.ts`, żeby te same mogło brać płótno.
 
 Kliknięcie osoby [przenosi do tego, co ona widzi](#przejście-do-obszaru). To jednorazowy skok: jej późniejszy ruch mnie nie
-przesuwa. Dopóki nie wiadomo, na co patrzy, jej wiersz jest zwykłym tekstem, tak jak zawsze mój. Gdy ma kilka kart, liczy się ta,
-w której ostatnio coś zrobiła. Panel wie tylko, czy widok jest znany, a o sam obszar pyta przy kliknięciu, więc cudze przesuwanie
+przesuwa. Skąd się wyruszyło, pamięta płótno, więc można [wrócić](#przejście-do-obszaru). Dopóki nie wiadomo, na co patrzy,
+jej wiersz jest zwykłym tekstem, tak jak zawsze mój. Gdy ma kilka kart, liczy się ta, w której ostatnio coś zrobiła. Panel wie tylko, czy widok jest znany, a o sam obszar pyta przy kliknięciu, więc cudze przesuwanie
 go nie odświeża.
 
 Właściciel usuwa stąd obecne osoby, po potwierdzeniu w tym samym wierszu, i otwiera okno „Zaproś”. Nieobecne usuwa się w tym oknie.
@@ -239,7 +239,7 @@ Zakres i progi przycisków są w `widok.ts`. Przybliżyć można tak:
 
 ### Przejście do obszaru
 
-Do wskazanego miejsca tablicy prowadzi jedna funkcja płótna, `pokazObszar`. Cel liczy `widokNaObszar` w `widok.ts`: środek obszaru
+Do wskazanego obszaru tablicy prowadzi funkcja płótna `pokazObszar`. Cel liczy `widokNaObszar` w `widok.ts`: środek obszaru
 trafia na środek ekranu, a przybliżenie jest największym, przy którym widać cały obszar. Gdy wymagałoby to wyjścia poza zakres, zostaje
 jego granica i ten sam środek. Procent może więc wypaść między progami przycisków.
 
@@ -248,6 +248,12 @@ jego granica i ten sam środek. Procent może więc wypaść między progami prz
 - O kawałki celu prosimy na początku, a o te po drodze wcale. Procent zmienia się na końcu.
 - Naciśnięcie na tablicy, kółko i przyciski przybliżania zatrzymują przejście tam, gdzie akurat jest.
 - W trakcie ruchu wskaźnikiem, na przykład rysowania, przejście się nie zaczyna i nie czeka na jego koniec.
+
+`pokazObszar` zapamiętuje też widok, z którego wyrusza, o ile płótno żadnego jeszcze nie pamięta. Po skoku obok przybliżania stoi
+więc przycisk „Wróć”. Oddaje tym samym przejściem dokładnie to miejsce i przybliżenie sprzed pierwszego skoku, po czym znika,
+a fokus przechodzi na panel przybliżania. Przesuwanie, przybliżanie i rysowanie po skoku go nie chowają. Widoku nie zapisujemy:
+przepada po odświeżeniu i wyjściu z tablicy. W niskim oknie od 640 px szerokości „Wróć” stoi nad przybliżaniem, bo z lewej jest
+tam pasek narzędzi.
 
 ### Nowy rodzaj elementu
 
