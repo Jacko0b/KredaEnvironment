@@ -94,9 +94,10 @@ Właściciel usuwa stąd obecne osoby, po potwierdzeniu w tym samym wierszu, i o
 
 Listę zwija nagłówek. Na starcie jest rozwinięta w oknie od 600×480, a w mniejszym zwinięta; potem decyduje osoba, a wyboru nie
 zapisujemy. [Stan połączenia](#stan-połączenia) i komunikaty o niezapisanej zmianie lub nieudanym usunięciu leżą poza zwijaną
-częścią. W niskim, szerokim oknie, na przykład na telefonie poziomo, panel stoi w jednym rzędzie z nagłówkiem tablicy. Przy
-wysokości poniżej 360 px nie ma miejsca na niego razem z [panelem rysowania](#panel-rysowania), który leży wtedy wyżej. Gdy pasek
-narzędzi leży poziomo, a panel osób stoi pod nagłówkiem, tak samo jest poniżej 568 px.
+częścią. W niskim, szerokim oknie, na przykład na telefonie poziomo, panel stoi w jednym rzędzie z nagłówkiem tablicy. Gdy
+okno jest za niskie na niego razem z kartą połączenia, komunikatem i [panelem rysowania](#panel-rysowania), ten ostatni leży wyżej
+i je zasłania. W takim rzędzie dzieje się to poniżej 360 px wysokości, a w oknie węższym niż 640 px, gdzie przybliżanie podnosi
+panel rysowania, poniżej 432 px. Gdy pasek narzędzi leży poziomo, a panel osób stoi pod nagłówkiem, poniżej 568 px.
 
 ## Płótno
 
