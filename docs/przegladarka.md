@@ -91,13 +91,17 @@ nie, gdy ktoś coś wybierze lub kliknie. Ruch wskaźnika nigdy nie wraca do Rea
 i moje zmiany, których jeszcze nie potwierdził. Na ekranie wygrywa moja zmiana. Płótno nie zmienia `Elementów` samo: oddaje zmiany
 funkcji `wykonaj`, skąd przez [historię](#cofnij-i-ponów) trafiają do rozmowy, a rysuje to, co `Elementy` zgłoszą jako zmienione.
 
+**Szukanie w obszarze** nie przegląda całej pamięci, w której bywa kilkadziesiąt tysięcy elementów. `Elementy` prowadzą spis
+według kawałków (`spisKawalkow.ts`) i zmieniają go razem z elementem, w jednej funkcji `popraw`. Ze spisu korzystają rysowanie,
+gumka, przyjmowanie kawałków i ich zapominanie. Element w ponad 64 kawałkach ma w nim jeden wspólny wpis.
+
 Kształt elementów i zmian opisuje
 [PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#elementy-i-zmiany).
 
 **Trzy warstwy** to trzy elementy `canvas`, jeden nad drugim: kropki, gotowe elementy i ruch na żywo. Każda rysuje się
 tylko po zmianie, a od nowa najwyżej raz na klatkę. Nowy element leży nad pozostałymi, więc warstwa gotowych tylko go
 dorysowuje i gęsta tablica nie przycina się przy rysowaniu. Po zmianie lub usunięciu elementu rysuje od nowa prostokąt,
-w którym coś się zmieniło.
+w którym coś się zmieniło. Zmiany poza ekranem, na przykład w rzędzie zapasu, niczego nie odświeżają.
 
 **Kropki** leżą co 30 jednostek. `tlo.ts` rysuje je od razu w pikselach płótna, z układu podanego przez `widok.ts`, bo
 wielkie współrzędne płótno zaokrągla i daleko od początku kropki by drgały.
@@ -240,7 +244,8 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
 - **Powtórzona lista** dostaje potwierdzenie bez kolejności elementów. Do przyjścia kawałków zostaje na ekranie, a potem
   rozstrzyga serwer, bo w międzyczasie ktoś mógł coś z niej wymazać.
 - **Kawałki** widoczne i jeden rząd zapasu płótno podaje przy każdej zmianie widoku, a prośba idzie tylko wtedy, gdy zmieni się ich
-  zestaw. Przeglądarka trzyma najwyżej 200 kawałków i zapomina te, na które najdawniej patrzyła.
+  zestaw. Przeglądarka trzyma najwyżej 200 kawałków i zapomina te, na które najdawniej patrzyła, razem z elementami, które leżą
+  tylko w nich. Moje niepotwierdzone zmiany zostają.
 - **Cały kawałek od nowa** zastępuje poprzednią treść dopiero po ostatniej porcji. Do tego czasu stare elementy zostają, więc
   rysunek nie miga, a przerwane wczytywanie nie zabiera elementów wspólnych z sąsiednim kawałkiem.
 - **Niezapisane zmiany należą do osoby, która je narysowała.** Rozmowa zna jej nick z `GET /api/tablice/{id}`, a po każdym

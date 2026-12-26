@@ -49,7 +49,7 @@ Bez Dockera, z klientem, który od razu pokazuje zmiany: uruchom serwer według
 ## Bramka
 
 Każda zmiana przechodzi przez skrypty z [KredaE2E](https://github.com/Jacko0b/KredaE2E#readme). Cztery repo leżą wtedy obok siebie.
-Oprócz testów bramka pilnuje czterech zasad:
+Oprócz testów bramka pilnuje pięciu zasad:
 
 - Każdy plik `.go`, `.ts`, `.tsx`, `.scss`, `.sql`, `.sh`, `.yml` i `.yaml` zaczyna się opisem, po co jest.
   Opis mówi więcej niż nazwa pliku. Wyżej może stać tylko to, co musi, na przykład `#!/usr/bin/env bash`.
@@ -57,6 +57,8 @@ Oprócz testów bramka pilnuje czterech zasad:
 - Kod strony ma po kompresji najwyżej 150 KB. Mierzy to `testy/porzadek.spec.ts`.
 - Tablica z 50 000 kresek na ekranie 1920×1080 pokazuje rysunek w ciągu sekundy od otwarcia linku, a widoczny fragment ma
   najwyżej 500 KB. Mierzy to `testy/duza-tablica.spec.ts`.
+- Po przejściu przez ponad 200 kawałków takiej tablicy przesuwanie, rysowanie i gumka są płynne, a strona pamięta najwyżej
+  200 kawałków. Mierzy to `testy/wedrowka.spec.ts`.
 
 Pełne testy w Actions sprawdzają też znane luki w bibliotekach: `govulncheck` w Go oraz `npm audit` w kliencie i KredaE2E.
 W npm zatrzymują je luki poważne i krytyczne (`high` i wyżej), a w Go każda, do której kod naprawdę dochodzi.
