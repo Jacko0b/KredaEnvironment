@@ -80,7 +80,7 @@ Przełączenie na inne okno nie jest wyjściem z pola. Na czas edycji znikają �
 ## Panel rysowania
 
 Ołówek i zakreślacz mają w pasku jeden wspólny przycisk „Rysowanie”. Wybiera on ostatnio używane z tych dwóch narzędzi,
-pokazuje jego ikonę, a pod nią pasek w jego kolorze (także gdy wybrana jest gumka lub łapka), i otwiera panel, w którym można
+pokazuje jego ikonę, a pod nią pasek w jego kolorze (także gdy wybrane jest inne narzędzie), i otwiera panel, w którym można
 je zmienić. Ponowne naciśnięcie zamyka panel lub otwiera. Zamyka go też Escape, wybór innego narzędzia i każde naciśnięcie
 płótna, które mimo to trafia do narzędzia.
 
@@ -190,14 +190,14 @@ usuwa najwyżej 1000 elementów, bo tyle mieści wiadomość, a pozostałe zosta
 
 ### Laser
 
-Narzędzie `narzedzia/laser.ts` niczego na tablicy nie zmienia: podaje punkty, a `slady.ts` składa z nich świecące linie
+Przycisk „Laser” ma pod ikoną pasek w kolorze osoby. Narzędzie `narzedzia/laser.ts` niczego na tablicy nie zmienia: podaje punkty, a `slady.ts` składa z nich świecące linie
 w kolorze osoby i pilnuje ich czasu. Ślady żyją tylko tam, więc nie ma ich w `Elementach`, historii ani bazie, a po
 odświeżeniu nic nie zostaje.
 
 - Punkt świeci 2 s od narysowania albo odebrania, a przez ostatnie 1,2 s zwęża się do zera, więc ślad gaśnie od ogona.
-- Linia ma trzy warstwy (poświata, rdzeń i białe światło) o szerokości w pikselach ekranu, taką samą przy każdym przybliżeniu.
-  Maluje je `malowanieSladow.ts`. Poświata wszystkich śladów powstaje na jednym stałym płótnie i nakłada się raz, więc nie
-  ciemnieje na stykach, a klatka nie traci czasu na tworzenie płótna dla każdego śladu.
+- Linia to rdzeń w kolorze osoby i białe światło w jego środku, o szerokości w pikselach ekranu, taką samą przy każdym
+  przybliżeniu. Maluje je `malowanieSladow.ts`, pełnymi kolorami wprost na warstwie na żywo: półprzezroczysta warstwa
+  nakładana w każdej klatce gubiłaby klatki na komputerze bez karty graficznej.
 - Naciśnięcie zawsze zaczyna nową linię, więc kliknięcie w to samo miejsce świeci od nowa.
 - Klatki idą tylko, dopóki coś świeci.
 - Cofnięcie w trakcie świecenia działa na tablicy jak zwykle, bo narzędzie ma znacznik `tylkoPokazuje`.
