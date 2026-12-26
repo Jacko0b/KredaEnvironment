@@ -26,7 +26,10 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/wygladKresek.ts` | ikony, kolory, zakresy grubości i początkowe style narzędzi rysowania |
 | `src/tablica/` | [płótno](#płótno): rysowanie, elementy i narzędzia, bez Reacta |
 | `src/polaczenie/` | wszystko, co rozmawia z serwerem: żądania, stan sesji, pobieranie danych ekranu i [rozmowa na żywo](#rozmowa-na-żywo) |
-| `src/App.scss` | wygląd całej aplikacji |
+| `src/App.scss` | wygląd całej aplikacji: składa arkusze z `src/style/`, w kolejności reguł w CSS |
+| `src/style/_zmienne.scss` | kolory, progi rozmiaru okna i wszystkie mixiny |
+| `src/style/_wspolne.scss` | ustawienia całej strony i elementy wspólne dla ekranów, także logowania i zaproszenia |
+| `src/style/_moje-tablice.scss`, `_okno-zaproszen.scss`, `_tablica.scss` | „Moje tablice”, okno „Zaproś” i ekran tablicy z panelami |
 
 Czego jeszcze nie ma, choć widać to na ekranie albo w kodzie:
 
