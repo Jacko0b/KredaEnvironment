@@ -63,8 +63,9 @@ Awarię, która nie dotyczy żadnego pola, pokazuje ramka nad formularzem. Ekran
 ## Panel rysowania
 
 Ołówek i zakreślacz mają w pasku jeden wspólny przycisk „Rysowanie”. Wybiera on ostatnio używane z tych dwóch narzędzi,
-pokazuje jego ikonę i otwiera panel, w którym można je zmienić. Ponowne naciśnięcie zamyka panel lub otwiera. Zamyka go też
-Escape, wybór innego narzędzia i każde naciśnięcie płótna, które mimo to trafia do narzędzia.
+pokazuje jego ikonę, a pod nią pasek w jego kolorze (także gdy wybrana jest gumka lub łapka), i otwiera panel, w którym można
+je zmienić. Ponowne naciśnięcie zamyka panel lub otwiera. Zamyka go też Escape, wybór innego narzędzia i każde naciśnięcie
+płótna, które mimo to trafia do narzędzia.
 
 Każde z tych narzędzi ma własny styl, czyli kolor, grubość i krycie, oraz pamięta ostatni własny kolor, ustawiony
 w oknie wyboru. Kolor, własny kolor i grubość są zapamiętane w tej przeglądarce
