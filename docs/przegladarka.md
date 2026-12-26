@@ -19,7 +19,7 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/useTablica.ts` | życie otwartej tablicy: tworzy, [łączy](#płótno) i sprząta płótno, elementy, historię i rozmowę, podpina skróty |
 | `src/Components/Obecnosc.tsx` | panel ze [stanem połączenia](#stan-połączenia) i listą osób |
 | `src/Components/PasekNarzedzi.tsx` | pasek narzędzi: pionowy z lewej, a w małym oknie poziomy na dole |
-| `src/Components/PrzyciskNarzedzia.tsx` | przycisk z samą ikoną, wspólny dla paska narzędzi, cofania i przybliżania |
+| `src/Components/PrzyciskNarzedzia.tsx` | przycisk z samą ikoną, wspólny dla paska narzędzi, cofania i przybliżania. Gdy chwilowo nie ma nic do zrobienia, zostaje w kolejności klawisza Tab i zachowuje fokus (`niedostepny`). |
 | `src/Components/CofnijPonow.tsx` | przyciski [cofania i ponawiania](#cofnij-i-ponów) obok nazwy tablicy |
 | `src/Components/Przyblizanie.tsx` | panel z procentem i przyciskami [przybliżania](#przybliżanie) |
 | `src/Components/PanelRysowania.tsx`, `WyborKoloru.tsx` | [panel rysowania](#panel-rysowania): ołówek albo zakreślacz, jego grubość i kolor |
@@ -39,7 +39,7 @@ Czego jeszcze nie ma, choć widać to na ekranie albo w kodzie:
 - **Zapisu niewysłanych zmian w przeglądarce.** Zmiany bez potwierdzenia serwera żyją tylko w otwartej karcie: przepadają po jej
   zamknięciu lub odświeżeniu i gdy [zaloguje się ktoś inny](#zmiany-po-wyjściu-z-tablicy). Wygaśnięcie sesji przeżywają.
 - **Zapamiętywania widoku.** Po odświeżeniu strony widać znów punkt (0, 0) przy 100%.
-- **Działania części przycisków.** Zaznaczanie, obraz i tekst są wyłączone.
+- **Działania części przycisków.** Zaznaczanie, obraz i tekst są wyłączone, więc klawisz Tab je pomija.
 
 ## Logowanie
 
