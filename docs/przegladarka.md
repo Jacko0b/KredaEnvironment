@@ -61,7 +61,8 @@ Ołówek i zakreślacz mają w pasku jeden wspólny przycisk „Rysowanie”. Wy
 pokazuje jego ikonę i otwiera panel, w którym można je zmienić. Ponowne naciśnięcie zamyka panel lub otwiera. Zamyka go też
 Escape, wybór innego narzędzia i każde naciśnięcie płótna, które mimo to trafia do narzędzia.
 
-Każde z tych narzędzi ma własny styl, czyli kolor, grubość i krycie. Kolor i grubość są zapamiętane w tej przeglądarce
+Każde z tych narzędzi ma własny styl, czyli kolor, grubość i krycie, oraz pamięta ostatni własny kolor, ustawiony
+w oknie wyboru. Kolor, własny kolor i grubość są zapamiętane w tej przeglądarce
 (`localStorage`, klucz `kreda.rysowanie`), wspólnie dla wszystkich tablic i kont; krycie zawsze pochodzi z kodu. Dwie karty
 nie uzgadniają ich na żywo, zostaje ostatni zapis. Style, ostatnio używane narzędzie i to, czy panel jest otwarty, zna tylko
 `Whiteboard.tsx`.
@@ -70,7 +71,8 @@ Panel otwiera się przy pasku narzędzi: nad poziomym albo z prawej strony piono
 stoi w jednym rzędzie z nagłówkiem.
 
 `Suwak.tsx` i `WyborKoloru.tsx` nie wiedzą nic o kreskach, żeby mogły ich używać także inne rodzaje elementów.
-`WyborKoloru` dostaje paletę i wybrany kolor, a kolor spoza palety pokazuje przy „Własnym kolorze”.
+`WyborKoloru` dostaje paletę, wybrany i własny kolor. Własny stale widać w środku kółka „Własny kolor”. Naciśnięcie kółka
+wybiera go, a gdy jest już wybrany albo jeszcze go nie ma, otwiera okno wyboru. Kolor spoza palety zaznacza kółko.
 
 ## Płótno
 
