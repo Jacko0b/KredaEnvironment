@@ -16,7 +16,7 @@ W bazie są tabele:
 | `sesje` | kto jest zalogowany i kiedy ostatnio się odezwał. Zamiast klucza sesji jest jego skrót SHA-256. |
 | `tablice` | identyfikator tablicy, nazwa, czas utworzenia, numer wersji i wersja, od której są ślady |
 | `czlonkowie` | kto jest na której tablicy i czy jest jej właścicielem |
-| `odwiedziny` | kiedy która osoba ostatnio używała której tablicy. Znika razem z członkostwem. |
+| `odwiedziny` | kiedy która osoba ostatnio używała której tablicy i [na czym ją zostawiła](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#ostatni-widok). Znika razem z członkostwem. |
 | `zaproszenia` | na którą tablicę, ile miejsc jest wolnych i do kiedy. Zamiast klucza z linku jest jego skrót SHA-256. |
 | `elementy` | elementy tablic: położenie, kolejność, autor, wersja i wygląd jako JSON |
 | `usuniete` | które z elementów są usunięte, przez kogo i kiedy |
