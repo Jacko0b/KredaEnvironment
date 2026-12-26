@@ -43,8 +43,8 @@ który kończy się w chwili usunięcia osoby albo wylogowania. Bierze go `serwe
 z przepustką. Hasło zmienia osobna komenda, a sesja wygasa sama, więc `konta` co 20 sekund sprawdzają to w bazie.
 Samo sprawdzanie nie przedłuża sesji. Pokój zgłasza każde
 [działanie osoby](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#działanie-osoby-a-sesja) funkcją, którą dostał od
-`serwera`, a `konta` odnotowują użycie przy następnym sprawdzeniu. Gdy baza zawiedzie, kontekst kończy się
-z przyczyną, po której przeglądarka łączy się ponownie.
+`serwera`, a `konta` odnotowują użycie sesji i tablicy: po pierwszym działaniu od razu, a potem przy następnym sprawdzeniu.
+Gdy baza zawiedzie, kontekst kończy się z przyczyną, po której przeglądarka łączy się ponownie.
 
 ## Pokój
 
