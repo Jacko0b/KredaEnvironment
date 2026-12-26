@@ -57,7 +57,5 @@ bo biblioteka standardowa Go tego nie umie.
 **Jedna tablica zapisuje listy zmian po kolei.** Gdyby zapisywała kilka naraz, wyniki mogłyby dotrzeć do kart w złej kolejności
 i po zerwaniu połączenia karta prosiłaby o różnice od zbyt nowej wersji. Ceną jest osobna transakcja na każdą listę tej tablicy.
 
-## Plan
-
 **Wszystko zamknięte, dopóki nie zostanie jawnie otwarte.** Kreda może stać w internecie, więc zapomniane ustawienie ma
 blokować dostęp, a nie go dawać.
