@@ -182,11 +182,15 @@ usuwa najwyżej 1000 elementów, bo tyle mieści wiadomość, a pozostałe zosta
 
 ### Laser
 
-Narzędzie `narzedzia/laser.ts` niczego na tablicy nie zmienia: podaje punkty, a `slady.ts` rysuje z nich świecące linie
-w kolorze osoby. Ślady żyją tylko tam, więc nie ma ich w `Elementach`, historii ani bazie, a po odświeżeniu nic nie zostaje.
+Narzędzie `narzedzia/laser.ts` niczego na tablicy nie zmienia: podaje punkty, a `slady.ts` składa z nich świecące linie
+w kolorze osoby i pilnuje ich czasu. Ślady żyją tylko tam, więc nie ma ich w `Elementach`, historii ani bazie, a po
+odświeżeniu nic nie zostaje.
 
 - Punkt świeci 2 s od narysowania albo odebrania, a przez ostatnie 1,2 s zwęża się do zera, więc ślad gaśnie od ogona.
 - Linia ma trzy warstwy (poświata, rdzeń i białe światło) o szerokości w pikselach ekranu, taką samą przy każdym przybliżeniu.
+  Maluje je `malowanieSladow.ts`. Poświata wszystkich śladów powstaje na jednym stałym płótnie i nakłada się raz, więc nie
+  ciemnieje na stykach, a klatka nie traci czasu na tworzenie płótna dla każdego śladu.
+- Naciśnięcie zawsze zaczyna nową linię, więc kliknięcie w to samo miejsce świeci od nowa.
 - Klatki idą tylko, dopóki coś świeci.
 - Cofnięcie w trakcie świecenia działa na tablicy jak zwykle, bo narzędzie ma znacznik `tylkoPokazuje`.
 - Ślad innej karty znika od razu, gdy ona wychodzi albo gdy tracę połączenie. Mój działa także bez połączenia i nie czeka
