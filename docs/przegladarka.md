@@ -14,6 +14,7 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/Zapros.tsx`, `OknoZaproszen.tsx` | przycisk „Zaproś” właściciela i jego okno. Części okna: `TworzenieLinku.tsx`, `ListaZaproszen.tsx`, `ListaCzlonkow.tsx`. |
 | `src/Components/OknoUtraty.tsx` | okno o zmianach, które [przepadły](#zmiany-po-wyjściu-z-tablicy) już po wyjściu z tablicy |
 | `src/Components/Okienko.tsx`, `Pole.tsx`, `PoleHasla.tsx`, `Komunikat.tsx`, `NieZnaleziono.tsx` | wspólne części ekranów: wąski panel, pole formularza, pole hasła z przełącznikiem „Pokaż hasło” wspólne dla logowania i nowego konta, ramka z komunikatem, ekran „nie ma” z przejściem do „Moje tablice” |
+| `src/Components/useWidocznyBlad.ts` | przewija do błędu, który się pojawił, żeby nie został poza oknem |
 | `src/Components/Whiteboard.tsx` | układ ekranu tablicy: miejsce na płótno, nazwa i panele, wybór narzędzia i style |
 | `src/Components/useTablica.ts` | życie otwartej tablicy: tworzy, [łączy](#płótno) i sprząta płótno, elementy, historię i rozmowę, podpina skróty |
 | `src/Components/Obecnosc.tsx` | panel ze [stanem połączenia](#stan-połączenia) i listą osób |
@@ -55,6 +56,9 @@ Link ma postać `/zaproszenie#KLUCZ`. Ekran pyta serwer tylko o to, kto jest zal
 „Dołącz do tablicy”, formularz nowego konta albo zwykłe logowanie. Klucz wysyła dopiero przycisk, w treści żądania, i dopiero
 wtedy okazuje się, czy zaproszenie działa. Wejście na tablicę zastępuje wpis w historii, żeby klucz nie został pod „Wstecz”.
 Między formularzem nowego konta a logowaniem można przechodzić w obie strony, a po wygaśnięciu sesji jest samo logowanie.
+
+Gdy serwer odrzuci nick lub hasło, powód stoi w miejscu podpowiedzi pod tym polem (`Pole.tsx`), a fokus trafia do pola.
+Awarię, która nie dotyczy żadnego pola, pokazuje ramka nad formularzem. Ekran przewija się do błędu, gdy ten byłby poza oknem.
 
 ## Panel rysowania
 
