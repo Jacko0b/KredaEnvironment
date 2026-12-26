@@ -146,6 +146,12 @@ Dlatego historia nie zna rodzajów elementów, a cofnięcie widzą wszyscy.
 - Odwrotnością usunięcia jest [przywrócenie](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#przywracanie) po samym
   identyfikatorze: wygląd, autora i kolejność pamięta serwer. `Elementy` też pamiętają ostatni wygląd i miejsce tego, co
   sam zmieniałem, więc przywrócony element widać od razu.
+- Historia pomija to, czego [serwer nie przyjął](#rozmowa-na-żywo). Każdą listę z działania śledzi osobno, bo serwer może
+  przyjąć tylko część z nich. Po odrzuceniu samego wykonania lista znika z historii, więc „Cofnij” dotyczy reszty działania,
+  a gdy nic z niego nie zostało, wcześniejszego.
+- Odrzucone cofnięcie lub ponowienie nie zmienia stanu listy, więc można je powtórzyć. Działanie wraca na dawne miejsce,
+  pod nowsze. Gdy odrzucona była tylko część cofnięcia, „Cofnij” je kończy, a „Ponów” przywraca to, co zdążyło zniknąć.
+- Nowe działanie kończy możliwość ponowienia wcześniejszych, nawet jeśli serwer je potem odrzuci.
 - Cofnięcie w trakcie rysowania lub ruchu gumką przerywa tylko ten ruch, a ponowienie nic wtedy nie robi. U innych przerwana
   kreska może zostać na ekranie do 10 sekund, bo protokół nie ma na to wiadomości.
 - Skróty są w `src/tablica/skroty.ts`. W polu do pisania i przy otwartym oknie „Zaproś” należą do przeglądarki.
