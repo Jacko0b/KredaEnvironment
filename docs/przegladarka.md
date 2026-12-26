@@ -116,12 +116,14 @@ na około 560–670 px) oko i „×” stoją w drugim rzędzie wiersza. O pocz�
 
 Właściciel usuwa stąd obecne osoby, po potwierdzeniu w tym samym wierszu, i otwiera okno „Zaproś”. Nieobecne usuwa się w tym oknie.
 
-Listę zwija nagłówek. Na starcie jest rozwinięta w oknie od 600×480, a w mniejszym zwinięta; potem decyduje osoba, a wyboru nie
-zapisujemy. [Stan połączenia](#stan-połączenia) i komunikaty o niezapisanej zmianie lub nieudanym usunięciu leżą poza zwijaną
-częścią. W niskim, szerokim oknie, na przykład na telefonie poziomo, panel stoi w jednym rzędzie z nagłówkiem tablicy. Gdy
-okno jest za niskie na niego razem z kartą połączenia, komunikatem i [panelem rysowania](#panel-rysowania), ten ostatni leży wyżej
-i je zasłania. W takim rzędzie dzieje się to poniżej 360 px wysokości, a w oknie węższym niż 640 px, gdzie przybliżanie podnosi
-panel rysowania, poniżej 432 px. Gdy pasek narzędzi leży poziomo, a panel osób stoi pod nagłówkiem, poniżej 568 px.
+Listę zwija nagłówek. Na starcie jest rozwinięta w oknie od 600×480, a w mniejszym zwinięta. W mniejszym zwija ją też przejście
+do widoku osoby, bo zasłaniałaby to, na co ta osoba patrzy, a fokus przechodzi wtedy na nagłówek; liczy się rozmiar okna w
+chwili kliknięcia. Poza tym decyduje osoba, a wyboru nie zapisujemy. [Stan połączenia](#stan-połączenia) i komunikaty o
+niezapisanej zmianie lub nieudanym usunięciu leżą poza zwijaną częścią. W niskim, szerokim oknie, na przykład na telefonie
+poziomo, panel stoi w jednym rzędzie z nagłówkiem tablicy. Gdy okno jest za niskie na niego razem z kartą połączenia,
+komunikatem i [panelem rysowania](#panel-rysowania), ten ostatni leży wyżej i je zasłania. W takim rzędzie dzieje się to poniżej
+360 px wysokości, a w oknie węższym niż 640 px, gdzie przybliżanie podnosi panel rysowania, poniżej 432 px. Gdy pasek narzędzi
+leży poziomo, a panel osób stoi pod nagłówkiem, poniżej 568 px.
 
 ## Płótno
 
