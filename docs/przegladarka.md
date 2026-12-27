@@ -30,7 +30,7 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/CofnijPonow.tsx` | przyciski [cofania i ponawiania](#cofnij-i-ponów) obok nazwy tablicy |
 | `src/Components/Nawigacja.tsx` | prawy dolny róg: [„Wróć”](#przejście-do-obszaru) po skoku oraz panel z procentem i przyciskami [przybliżania](#przybliżanie) |
 | `src/Components/PanelRysowania.tsx`, `WyborKoloru.tsx` | [panel rysowania](#panel-rysowania): ołówek albo zakreślacz, jego grubość i kolor |
-| `src/Components/PanelZaznaczenia.tsx` | [panel zaznaczenia](#panel-zaznaczenia): przyciski „Powiel” i „Usuń” |
+| `src/Components/PanelZaznaczenia.tsx` | [panel zaznaczenia](#panel-zaznaczenia): przyciski „Powiel”, „Na wierzch”, „Pod spód” i „Usuń” |
 | `src/Components/Suwak.tsx` | suwak liczby z zakresu, na razie dla grubości kreski |
 | `src/Components/ustawieniaRysowania.ts` | kolor i grubość narzędzi [zapamiętane w przeglądarce](#panel-rysowania) |
 | `src/Components/wygladKresek.ts` | ikony, kolory, zakresy grubości i początkowe style narzędzi rysowania |
@@ -141,7 +141,8 @@ i łączy je ze sobą. Ekran dostaje od niego stan do pokazania i funkcje dla pr
 nie, gdy ktoś coś wybierze lub kliknie. Ruch wskaźnika nigdy nie wraca do Reacta, więc nie odświeża komponentów.
 
 **Stan elementów** jest w jednym miejscu, w `src/tablica/elementy.ts`. Przy każdym elemencie są tam obok siebie: to, co ma serwer,
-i moje zmiany, których jeszcze nie potwierdził. Na ekranie wygrywa moja zmiana. Płótno nie zmienia `Elementów` samo: oddaje zmiany
+i moje zmiany, których jeszcze nie potwierdził. Na ekranie wygrywa moja zmiana. Gdy zmieni się stan serwera, moje zmiany
+nakładają się na niego od nowa (`przelicz`), bo serwer też zapisze je po cudzych. Płótno nie zmienia `Elementów` samo: oddaje zmiany
 funkcji `wykonaj`, skąd przez [historię](#cofnij-i-ponów) trafiają do rozmowy, a rysuje to, co `Elementy` zgłoszą jako zmienione.
 
 **Szukanie w obszarze** nie przegląda całej pamięci, w której bywa kilkadziesiąt tysięcy elementów. `Elementy` prowadzą spis
@@ -156,7 +157,7 @@ Każda rysuje się tylko po zmianie, a od nowa najwyżej raz na klatkę. Ruszane
 przesuwania i zmiany rozmiaru.
 W warstwie na żywo leżą też [ślady lasera](#laser) i [ramki zaznaczania](#zaznaczanie). Nowy element leży nad pozostałymi,
 więc warstwa gotowych tylko go dorysowuje i gęsta tablica nie przycina się przy rysowaniu. Po zmianie lub usunięciu elementu rysuje od nowa prostokąt,
-w którym coś się zmieniło. Zmiany poza ekranem, na przykład w rzędzie zapasu, niczego nie odświeżają. Nad płótnami leżą
+w którym coś się zmieniło, a po zmianie kolejności tylko wtedy, gdy element minął inny, z którym się styka. Zmiany poza ekranem, na przykład w rzędzie zapasu, niczego nie odświeżają. Nad płótnami leżą
 [cudze kursory](#kursory).
 
 **Kropki** leżą co 30 jednostek. `tlo.ts` rysuje je od razu w pikselach płótna, z układu podanego przez `widok.ts`, bo
@@ -288,6 +289,8 @@ Ctrl znaczy też Cmd. Skutki są w `dzialaniaNaZaznaczeniu.ts`, wspólnym dla sk
 | Ctrl+C | zapamiętuje zaznaczone |
 | Ctrl+V | wkleja kopie i je zaznacza |
 | Ctrl+D | wstawia kopie obok zaznaczonych i je zaznacza; schowka nie rusza |
+| Ctrl+] | przenosi zaznaczone nad wszystkie inne |
+| Ctrl+[ | przenosi zaznaczone pod wszystkie inne |
 | Ctrl+A | zaznacza elementy widoczne na ekranie |
 
 - **Ctrl+A bierze tylko to, co widać**, choćby częściowo, także pod panelami. Przeglądarka zna tylko wczytane kawałki, więc nie
@@ -298,13 +301,18 @@ Ctrl znaczy też Cmd. Skutki są w `dzialaniaNaZaznaczeniu.ts`, wspólnym dla sk
   zaznaczonych (Ctrl+D) albo od ostatniego wklejenia (Ctrl+V, za pierwszym razem od miejsca skopiowania). Gdy środek
   wklejanych wypadłby tam poza ekranem, trafiają na środek ekranu. Widok się nie rusza.
 - Ctrl+A i Ctrl+V działają przy każdym narzędziu i przełączają na zaznaczanie, żeby ramkę dało się złapać.
-- Usunięcie i kopie to po jednej liście zmian, więc jedno „Cofnij”. Gdy się nie mieści w wiadomości, nic się nie zmienia,
-  zaznaczenie zostaje, a pod panelem osób pojawia się to samo zdanie co przy przesuwaniu.
+- **Na wierzch i pod spód:** zaznaczone zachowują wzajemną kolejność i zostają zaznaczone. Wysyłane są
+  [same identyfikatory](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#kolejność), a miejsce wybiera serwer. Do
+  potwierdzenia `Elementy` nadają tymczasowe, dalej od zera niż wszystkie z serwera. Każde naciśnięcie trafia do historii, także gdy
+  nic nie zmienia, bo przeglądarka zna tylko wczytane kawałki i nie wie, czy coś leży wyżej. Naraz da się przenieść około 500
+  elementów, bo w jednej wiadomości musi się zmieścić także [dłuższe od przeniesienia cofnięcie](#rozmowa-na-żywo).
+- Usunięcie, zmiana kolejności i kopie to po jednej liście zmian, więc jedno „Cofnij”. Gdy się nie mieści w wiadomości, nic
+  się nie zmienia, zaznaczenie zostaje, a pod panelem osób pojawia się to samo zdanie co przy przesuwaniu.
 - W trakcie ruchu wskaźnikiem te skróty nic nie zmieniają.
 
 #### Panel zaznaczenia
 
-Powielanie i usuwanie mają też przyciski, bo na telefonie i tablecie nie ma skrótów. Kopiowanie i wklejanie zostają przy
+Powielanie, zmiana kolejności i usuwanie mają też przyciski, bo na telefonie i tablecie nie ma skrótów. Kopiowanie i wklejanie zostają przy
 skrótach.
 
 - **Kiedy widać:** gdy wybrane jest zaznaczanie i coś jest zaznaczone. Płótno zgłasza ekranowi (`poCzyZaznaczono`) tylko
@@ -314,6 +322,7 @@ skrótach.
   razem. Stoi w nim na stałe, więc nie zasłania ramki i nie ucieka przy przesuwaniu tablicy.
 - **Klawiatura:** Tab idzie do niego z przycisku „Zaznaczanie”. Gdy panel znika z fokusem w środku, fokus wraca na ten
   przycisk. Przytrzymany Enter naciska tylko raz.
+- **Kreska przed „Usuń”** oddziela go od „Pod spód”, żeby palec nie usuwał przez pomyłkę.
 
 ### Laser
 
@@ -334,21 +343,25 @@ odświeżeniu nic nie zostaje.
 ### Cofnij i ponów
 
 `src/tablica/historia.ts` pamięta działania z otwartej karty, bez limitu i tylko do odświeżenia strony. Działanie to jedna
-kreska, jeden ruch gumką, jedno przesunięcie, zmiana rozmiaru, usunięcie, wklejenie albo powielenie. Zanim je wykona, pyta `Elementy` o listę odwrotną, a cofnięcie wysyła ją
-jak każdą inną zmianę.
+kreska, jeden ruch gumką, jedno przesunięcie, zmiana rozmiaru, usunięcie, przeniesienie na wierzch lub pod spód, wklejenie
+albo powielenie. Zanim je wykona, pyta `Elementy` o listę odwrotną, a cofnięcie wysyła ją jak każdą inną zmianę.
 Dlatego historia nie zna rodzajów elementów, a cofnięcie widzą wszyscy.
 
 - Odwrotnością usunięcia jest [przywrócenie](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#przywracanie) po samym
-  identyfikatorze: wygląd, autora i kolejność pamięta serwer. `Elementy` też pamiętają ostatni wygląd i miejsce tego, co
-  sam zmieniałem, więc przywrócony element widać od razu.
+  identyfikatorze: wygląd, autora i kolejność pamięta serwer. `Elementy` też pamiętają ostatni stan z serwera tego, co
+  sam zmieniałem, więc przywrócony element widać od razu. Moje niepotwierdzone zmiany zawsze nakładają na niego od nowa, więc
+  po odrzuceniu jednej z nich nic z niej nie zostaje.
+- Odwrotność zmiany kolejności podaje cofaną listę, a nie numer miejsca. Dzięki temu da się ją cofnąć i ponowić także bez połączenia,
+  gdy numeru jeszcze nie ma. Jak długo serwer pamięta dawne miejsca, mówi
+  [protokół](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#kolejność).
 - Historia pomija to, czego [serwer nie przyjął](#rozmowa-na-żywo). Każdą listę z działania śledzi osobno, bo serwer może
   przyjąć tylko część z nich. Po odrzuceniu samego wykonania lista znika z historii, więc „Cofnij” dotyczy reszty działania,
   a gdy nic z niego nie zostało, wcześniejszego.
 - Odrzucone cofnięcie lub ponowienie rysowania i gumki nie zmienia stanu listy, więc można je powtórzyć. Działanie wraca na
   dawne miejsce, pod nowsze. Gdy odrzucona była tylko część cofnięcia, „Cofnij” je kończy, a „Ponów” przywraca to, co zdążyło
   zniknąć.
-- Gdy ktoś usunął element, cofnięcie i ponowienie jego przesunięcia nic nie zmienia i nic nie wysyła, a następne „Cofnij” dotyczy
-  wcześniejszego działania. Przy kilku elementach dotyczy to tylko usuniętych. O takich usunięciach pamiętają `Elementy`,
+- Gdy ktoś usunął element albo serwer odrzucił jego dodanie, cofnięcie i ponowienie jego przesunięcia lub zmiany kolejności
+  nic nie zmienia i nic nie wysyła, a następne „Cofnij” dotyczy wcześniejszego działania. Przy kilku elementach dotyczy to tylko usuniętych. O takich usunięciach pamiętają `Elementy`,
   osobno od zapominania po odejściu daleko: przesunięcie zapomnianego elementu nadal można cofnąć.
 - Karta może o usunięciu nie wiedzieć, bo nie miała połączenia albo nie patrzyła na to miejsce. Wtedy taki element pomija
   serwer, a pozostałe wracają.
@@ -507,9 +520,9 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
 - **Moja zmiana** jest na ekranie od razu i dostaje identyfikator listy. Po powrocie połączenia każda lista bez potwierdzenia
   idzie jeszcze raz z tym samym identyfikatorem, więc zapisuje się raz. Odrzucona znika z ekranu i zostaje stan serwera. Listę
   większą niż wiadomość karta odrzuca sama i od razu, także bez połączenia. Tak samo taką, której cofnięcie by się nie zmieściło:
-  dawne współrzędne mogą być dłuższe od nowych.
-- **Cudza zmiana przed moim przesunięciem**, które czeka na potwierdzenie, zmienia od razu wygląd elementu, a miejsce zostaje moje.
-  Tak samo zapisze to serwer.
+  dawne współrzędne mogą być dłuższe od nowych, a cofnięcie zmiany kolejności podaje jeszcze identyfikator listy.
+- **Cudza zmiana przed moim przesunięciem lub zmianą kolejności**, która czeka na potwierdzenie, zmienia od razu wygląd elementu,
+  a miejsce zostaje moje. Element usunięty przez kogoś znika od razu. Tak samo zapisze to serwer.
 - **Powtórzona lista** dostaje potwierdzenie bez kolejności elementów. Do przyjścia kawałków zostaje na ekranie, a potem
   rozstrzyga serwer, bo w międzyczasie ktoś mógł coś z niej wymazać.
 - **Kawałki** widoczne i jeden rząd zapasu płótno podaje przy każdej zmianie widoku, a prośba idzie tylko wtedy, gdy zmieni się ich
