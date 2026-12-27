@@ -163,6 +163,7 @@ granica przesuwa się o tyle samo, do 616 px.
 Hook `src/Components/useTablica.ts` tworzy `Elementy`, płótno, [historię](#cofnij-i-ponów) i [rozmowę z serwerem](#rozmowa-na-żywo)
 i łączy je ze sobą. Ekran dostaje od niego stan do pokazania i funkcje dla przycisków, a do tych modułów odzywa się tylko przez
 nie, gdy ktoś coś wybierze lub kliknie. Ruch wskaźnika nigdy nie wraca do Reacta, więc nie odświeża komponentów.
+Przy wyjściu z tablicy hook sprząta, zanim płótno zniknie ze strony, więc jako ostatni widok zostaje ten, który osoba widziała.
 
 **Stan elementów** jest w jednym miejscu, w `src/tablica/elementy.ts`. Przy każdym elemencie są tam obok siebie: to, co ma serwer,
 i moje zmiany, których jeszcze nie potwierdził. Na ekranie wygrywa moja zmiana. Gdy zmieni się stan serwera, moje zmiany
