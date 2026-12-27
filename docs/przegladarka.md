@@ -239,6 +239,10 @@ Narzędzie `narzedzia/zaznaczanie.ts` nie sprawdza rodzaju elementu: korzysta ty
   ma też cienką obwódkę, bo wspólna ramka nie mówi, czy element w jej środku jest zaznaczony. Na czas wybierania znika
   wspólna ramka, a na czas przesuwania obwódki.
 
+Kursor `move` pokazuje, że naciśnięcie złapie element: nad nim i we wnętrzu ramki, ale nie z Shiftem i nie palcem.
+Decyduje ta sama funkcja co przy naciśnięciu (`zlapie`). Wynik z naciśnięcia obowiązuje do puszczenia, a przerwane
+przesuwanie go kasuje. Nad nieruchomą myszą element może zniknąć lub się pojawić: kursor nadąża przy następnym ruchu.
+
 #### Skróty na zaznaczeniu
 
 Ctrl znaczy też Cmd. Skutki są w `dzialaniaNaZaznaczeniu.ts`.
@@ -329,7 +333,8 @@ się nie zmienia. Które zdarzenie należy do kogo, rozstrzyga wyłącznie `wska
 - przesuwanie kończy się też po utracie fokusu i przy ruchu bez wciśniętego przycisku, gdy puszczenie nie dotarło,
 - samo kółko przesuwa, z Ctrl lub Cmd [przybliża](#przybliżanie), a w trakcie rysowania i przeciągania nic nie robi.
 
-Kursor wynika z atrybutu `data-przesuwanie` (`mozna` albo `trwa`), który płótno ustawia na swoim kontenerze.
+Kursor wynika z dwóch atrybutów, które płótno ustawia na swoim kontenerze: `data-przesuwanie` (`mozna` albo `trwa`)
+i `data-mozna-zlapac` przy [zaznaczaniu](#zaznaczanie). Pierwszy ma pierwszeństwo.
 
 Narysowanie gęstego ekranu od nowa trwa dłużej niż klatka, więc przy przesuwaniu warstwa kopiuje gotowy obraz o całe
 piksele i rysuje tylko odsłonięte paski. Dlatego `widok.ts` zaokrągla przesunięcie widoku do pikseli ekranu.
@@ -417,7 +422,8 @@ Rysowanie, gumka, zaznaczanie i pamięć elementów działają wtedy z nowym rod
 Dodaj plik w `src/tablica/narzedzia/` i wpisz go w `narzedzia/index.ts`, a przycisk na liście w `PasekNarzedzi.tsx`.
 Narzędzie to funkcja, która dostaje `Otoczenie`, czyli wszystko, co wolno jej zrobić z tablicą, i zwraca trzy funkcje
 opisane w `narzedzia/narzedzie.ts`. Narzędzie, które nie zmienia tablicy, ma też znacznik: `przesuwaWidok`, gdy przesuwa
-widok, albo `tylkoPokazuje`.
+widok, albo `tylkoPokazuje`. Narzędzie, które łapie elementy, ma też `zlapie`: mówi, czy naciśnięcie w danym miejscu
+któryś złapie, i niczego przy tym nie zmienia. Z niej bierze się kursor `move`.
 
 | Funkcja | Kiedy |
 |---|---|
