@@ -160,6 +160,9 @@ w którym coś się zmieniło. Zmiany poza ekranem, na przykład w rzędzie zapa
 **Kropki** leżą co 30 jednostek. `tlo.ts` rysuje je od razu w pikselach płótna, z układu podanego przez `widok.ts`, bo
 wielkie współrzędne płótno zaokrągla i daleko od początku kropki by drgały.
 
+**Napisów na ekranie tablicy nie da się zaznaczyć** poza polami i oknami dialogowymi, bo przeglądarka zaczęłaby je
+przeciągać i przerwała rysowanie albo przesuwanie.
+
 **Współrzędne** elementów i narzędzi dotyczą tablicy, a nie ekranu. Przelicza je wyłącznie `widok.ts`.
 
 **Kreska jest krzywą** poprowadzoną przez środki odcinków między punktami. Regułę opisuje
