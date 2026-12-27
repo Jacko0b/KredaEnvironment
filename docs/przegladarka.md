@@ -25,15 +25,15 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/PanelOsob.tsx` | [panel osób](#panel-osób), a pod nim komunikaty o błędach |
 | `src/Components/KartaPodazania.tsx`, `OglaszaniePodazania.tsx` | za kim [podążam](#podążanie-za-osobą): karta pod zwiniętą listą i komunikat dla czytnika ekranu |
 | `src/Components/StanPolaczenia.tsx` | karta ze [stanem połączenia](#stan-połączenia) |
-| `src/Components/PasekNarzedzi.tsx` | pasek narzędzi: pionowy z lewej, a w małym oknie poziomy na dole. W najwęższych oknach, gdzie siedem przycisków inaczej by się nie zmieściło (`$pasek-ciasny`), nie ma między nimi odstępów. Przy nim otwierają się [panel rysowania](#panel-rysowania) i [panel zaznaczenia](#panel-zaznaczenia). |
+| `src/Components/PasekNarzedzi.tsx` | pasek narzędzi: pionowy z lewej, a w małym oknie poziomy na dole. Jak mieści się w [małych oknach](#pasek-w-małych-oknach). Przy nim otwierają się [panele rysowania i kształtów](#panel-rysowania) oraz [panel zaznaczenia](#panel-zaznaczenia). |
 | `src/Components/PrzyciskNarzedzia.tsx` | przycisk z samą ikoną, wspólny dla paska narzędzi, cofania, przybliżania i podążania. Gdy chwilowo nie ma nic do zrobienia, zostaje w kolejności klawisza Tab i zachowuje fokus (`niedostepny`). |
 | `src/Components/CofnijPonow.tsx` | przyciski [cofania i ponawiania](#cofnij-i-ponów) obok nazwy tablicy |
 | `src/Components/Nawigacja.tsx` | prawy dolny róg: [„Wróć”](#przejście-do-obszaru) po skoku oraz panel z procentem i przyciskami [przybliżania](#przybliżanie) |
-| `src/Components/PanelRysowania.tsx`, `WyborKoloru.tsx` | [panel rysowania](#panel-rysowania): ołówek albo zakreślacz, jego grubość i kolor |
+| `src/Components/PanelRysowania.tsx`, `WyborKoloru.tsx` | [panel rysowania i panel kształtów](#panel-rysowania): narzędzie, grubość i kolor jego linii |
 | `src/Components/PanelZaznaczenia.tsx` | [panel zaznaczenia](#panel-zaznaczenia): przyciski „Powiel”, „Na wierzch”, „Pod spód” i „Usuń” |
-| `src/Components/Suwak.tsx` | suwak liczby z zakresu, na razie dla grubości kreski |
-| `src/Components/ustawieniaRysowania.ts` | kolor i grubość narzędzi [zapamiętane w przeglądarce](#panel-rysowania) |
-| `src/Components/wygladKresek.ts` | ikony, kolory, zakresy grubości i początkowe style narzędzi rysowania |
+| `src/Components/Suwak.tsx` | suwak liczby z zakresu, na razie dla grubości linii |
+| `src/Components/ustawieniaRysowania.ts` | kolor i grubość linii [zapamiętane w przeglądarce](#panel-rysowania) |
+| `src/Components/wygladKresek.ts` | co jest w panelach rysowania i kształtów: narzędzia, ikony, kolory, zakresy grubości i początkowe style |
 | `src/tablica/` | [płótno](#płótno): rysowanie, elementy i narzędzia, bez Reacta |
 | `src/polaczenie/` | wszystko, co rozmawia z serwerem: żądania, stan sesji, pobieranie danych ekranu i [rozmowa na żywo](#rozmowa-na-żywo) |
 | `src/App.scss` | wygląd całej aplikacji: składa arkusze z `src/style/`, w kolejności reguł w CSS |
@@ -92,11 +92,15 @@ pokazuje jego ikonę, a pod nią pasek w jego kolorze (także gdy wybrane jest i
 je zmienić. Ponowne naciśnięcie zamyka panel lub otwiera. Zamyka go też Escape, wybór innego narzędzia i każde naciśnięcie
 płótna, przy czym [samo kliknięcie nic nie rysuje](#kliknięcie-które-coś-zamyka).
 
-Każde z tych narzędzi ma własny styl, czyli kolor, grubość i krycie, oraz pamięta ostatni własny kolor, ustawiony
-w oknie wyboru. Kolor, własny kolor i grubość są zapamiętane w tej przeglądarce
+Tak samo działa przycisk „Kształty” z prostokątem i kołem. Otwiera ten sam komponent `PanelRysowania.tsx`, a o tym, które
+narzędzia są w którym panelu, decyduje `wygladKresek.ts`. Przejście między „Rysowanie” i „Kształty” od razu zamienia panel.
+Escape oddaje fokus przyciskowi, który panel otworzył.
+
+Ołówek i zakreślacz mają własne style, a prostokąt i koło jeden wspólny. Styl to kolor, grubość i krycie.
+Każdy pamięta ostatni własny kolor, ustawiony w oknie wyboru. Kolor, własny kolor i grubość są zapamiętane w tej przeglądarce
 (`localStorage`, klucz `kreda.rysowanie`), wspólnie dla wszystkich tablic i kont; krycie zawsze pochodzi z kodu. Dwie karty
-nie uzgadniają ich na żywo, zostaje ostatni zapis. Style, ostatnio używane narzędzie i to, czy panel jest otwarty, zna tylko
-`Whiteboard.tsx`.
+nie uzgadniają ich na żywo, zostaje ostatni zapis. Style, narzędzia wybrane ostatnio
+w panelach i to, czy panel jest otwarty, zna tylko `Whiteboard.tsx`.
 
 Panel otwiera się przy pasku narzędzi: nad poziomym albo z prawej strony pionowego. Przy pionowym pasku i oknie od 1024 px
 stoi w jednym rzędzie z nagłówkiem.
@@ -104,6 +108,17 @@ stoi w jednym rzędzie z nagłówkiem.
 `Suwak.tsx` i `WyborKoloru.tsx` nie wiedzą nic o kreskach, żeby mogły ich używać także inne rodzaje elementów.
 `WyborKoloru` dostaje paletę, wybrany i własny kolor. Własny stale widać w środku kółka „Własny kolor”. Naciśnięcie kółka
 wybiera go, a gdy jest już wybrany albo jeszcze go nie ma, otwiera okno wyboru. Kolor spoza palety zaznacza kółko.
+
+### Pasek w małych oknach
+
+Osiem przycisków po 44 px z odstępami zajmuje 382 px, a bez odstępów 356 px. Progi są w `_zmienne.scss`:
+
+| Okno | Pasek |
+|---|---|
+| do 397 px szerokości (`$pasek-ciasny`) | poziomy, bez odstępów |
+| do 359 px szerokości (`$pasek-w-dwoch-rzedach`) | dwa rzędy po cztery. Przybliżanie i panele stoją odpowiednio wyżej. |
+| 640–719 px szerokości i do 479 px wysokości (`$pasek-z-lewej`) | poziomy, razem z panelem od lewej, bo na środku wszedłby na przybliżanie |
+| z pionowym paskiem, do 527 px wysokości (`$pasek-pod-naglowkiem`) | pionowy, pod nagłówkiem, bo na środku wysokości wszedłby na niego |
 
 ## Panel osób
 
@@ -186,6 +201,11 @@ przesuwa się najwyżej o 0,2 px.
 
 **Zakreślacz** prowadzi kreskę tym samym kodem co ołówek (`narzedzia/prowadzenieKreski.ts`), ale pomija nacisk pena, więc ma
 wszędzie stałą szerokość. Dla serwera to zwykła kreska, tylko szersza i z kryciem 40%.
+
+**Prostokąt i koło** (`narzedzia/ksztalty.ts`) rozciągają się między miejscem naciśnięcia a wskaźnikiem, a z Shiftem mają równe
+boki. Shift działa od razu, bez ruchu myszy. Dopóki wskaźnik jest najwyżej 5 px od początku, nic nie widać i puszczenie nic nie
+dodaje, więc powrót do początku to rezygnacja. Inni widzą kształt dopiero po puszczeniu. Kształt jest pusty w środku
+i trafia się tylko w jego linię, żeby dało się sięgnąć do tego, co leży pod nim. Nacisk pena go nie zmienia.
 
 **Nacisk pena** zwęża linię najwyżej do 0,35 grubości. Pen, który przy naciśnięciu podaje dokładnie 0,5, nie mierzy nacisku
 (tak każe Pointer Events), więc cała kreska ma stałą grubość, jak mysz i palec.
@@ -322,8 +342,8 @@ skrótach.
 - **Kiedy widać:** gdy wybrane jest zaznaczanie i coś jest zaznaczone. Płótno zgłasza ekranowi (`poCzyZaznaczono`) tylko
   zmianę między „nic” a „coś”, więc przesuwanie nie odświeża paneli. W trakcie ramki wybierania nie zgłasza nic, żeby
   panel nie migał i nie zasłaniał miejsca, które właśnie obejmuję.
-- **Miejsce** jest to samo co [panelu rysowania](#panel-rysowania) (klasa `panel-przy-pasku`); oba nigdy nie są widoczne
-  razem. Stoi w nim na stałe, więc nie zasłania ramki i nie ucieka przy przesuwaniu tablicy.
+- **Miejsce** jest to samo co [paneli rysowania i kształtów](#panel-rysowania) (klasa `panel-przy-pasku`); nigdy nie widać dwóch
+  naraz. Stoi w nim na stałe, więc nie zasłania ramki i nie ucieka przy przesuwaniu tablicy.
 - **Klawiatura:** Tab idzie do niego z przycisku „Zaznaczanie”. Gdy panel znika z fokusem w środku, fokus wraca na ten
   przycisk. Przytrzymany Enter naciska tylko raz.
 - **Kreska przed „Usuń”** oddziela go od „Pod spód”, żeby palec nie usuwał przez pomyłkę.
@@ -347,8 +367,8 @@ odświeżeniu nic nie zostaje.
 ### Cofnij i ponów
 
 `src/tablica/historia.ts` pamięta działania z otwartej karty, bez limitu i tylko do odświeżenia strony. Działanie to jedna
-kreska, jeden ruch gumką, jedno przesunięcie, zmiana rozmiaru, usunięcie, przeniesienie na wierzch lub pod spód, wklejenie
-albo powielenie. Zanim je wykona, pyta `Elementy` o listę odwrotną, a cofnięcie wysyła ją jak każdą inną zmianę.
+kreska lub kształt, jeden ruch gumką, jedno przesunięcie, zmiana rozmiaru, usunięcie, przeniesienie na wierzch lub pod spód,
+wklejenie albo powielenie. Zanim je wykona, pyta `Elementy` o listę odwrotną, a cofnięcie wysyła ją jak każdą inną zmianę.
 Dlatego historia nie zna rodzajów elementów, a cofnięcie widzą wszyscy.
 
 - Odwrotnością usunięcia jest [przywrócenie](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#przywracanie) po samym
@@ -381,7 +401,7 @@ Dlatego historia nie zna rodzajów elementów, a cofnięcie widzą wszyscy.
 
 ### Kliknięcie, które coś zamyka
 
-Gdy w chwili naciśnięcia płótna otwarty jest [panel rysowania](#panel-rysowania) albo fokus ma pole do pisania (dziś
+Gdy w chwili naciśnięcia płótna otwarty jest [panel rysowania lub kształtów](#panel-rysowania) albo fokus ma pole do pisania (dziś
 [nazwa tablicy](#nazwa-tablicy)), samo kliknięcie tylko je zamyka. Narzędzie rusza dopiero, gdy wskaźnik odejdzie dalej niż
 5 px ekranu, i dostaje wtedy cały ruch od miejsca naciśnięcia. Narzędzia i gesty, które przesuwają widok, działają od razu.
 
