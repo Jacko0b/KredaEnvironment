@@ -148,9 +148,9 @@ gumka, przyjmowanie kawałków i ich zapominanie. Element w ponad 64 kawałkach 
 Kształt elementów i zmian opisuje
 [PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#elementy-i-zmiany).
 
-**Trzy warstwy** to trzy elementy `canvas`, jeden nad drugim: kropki, gotowe elementy i ruch na żywo. Każda rysuje się
-tylko po zmianie, a od nowa najwyżej raz na klatkę. W warstwie na żywo leżą też [ślady lasera](#laser) i
-[ramka zaznaczenia](#zaznaczanie). Nowy element leży nad pozostałymi, więc warstwa gotowych tylko go
+**Cztery warstwy** to elementy `canvas`, jeden nad drugim: kropki, gotowe elementy, [przenoszone](#zaznaczanie) i ruch na żywo.
+Każda rysuje się tylko po zmianie, a od nowa najwyżej raz na klatkę. Przenoszone widać tylko w trakcie przesuwania. W warstwie na żywo leżą też [ślady lasera](#laser) i
+[ramki zaznaczania](#zaznaczanie). Nowy element leży nad pozostałymi, więc warstwa gotowych tylko go
 dorysowuje i gęsta tablica nie przycina się przy rysowaniu. Po zmianie lub usunięciu elementu rysuje od nowa prostokąt,
 w którym coś się zmieniło. Zmiany poza ekranem, na przykład w rzędzie zapasu, niczego nie odświeżają. Nad płótnami leżą
 [cudze kursory](#kursory).
@@ -198,22 +198,39 @@ usuwa najwyżej 1000 elementów, bo tyle mieści wiadomość, a pozostałe zosta
 
 ### Zaznaczanie
 
-Narzędzie `narzedzia/zaznaczanie.ts` zaznacza kliknięciem najwyższy element pod wskaźnikiem, a przeciągnięciem go przesuwa.
-Rodzaju elementu nie sprawdza: korzysta tylko z jego [wspólnych funkcji](#nowy-rodzaj-elementu).
+Narzędzie `narzedzia/zaznaczanie.ts` nie sprawdza rodzaju elementu: korzysta tylko z jego
+[wspólnych funkcji](#nowy-rodzaj-elementu). Shift liczy się z chwili naciśnięcia, a ruch do 5 px to jeszcze kliknięcie, żeby
+drżenie ręki nie ruszało elementu.
+
+| Działanie | Skutek |
+|---|---|
+| klik w element albo w puste | zaznacza tylko najwyższy pod wskaźnikiem albo odznacza wszystko |
+| Shift i klik w element albo w puste | dodaje go lub odejmuje albo nic nie robi |
+| ciągnięcie od niezaznaczonego elementu | zaznacza tylko jego i przesuwa |
+| ciągnięcie od zaznaczonego albo z wnętrza wspólnej ramki | przesuwa wszystkie zaznaczone. W cienką kreskę trudno trafić, więc wystarczy ramka. |
+| ciągnięcie od pustego poza ramką | ramka wybierania: zaznacza to, co leży w niej w całości |
+| Shift i ciągnięcie skądkolwiek | ramka wybierania, która niezaznaczone dodaje, a zaznaczone odejmuje |
 
 - **Zaznaczenie** to zbiór identyfikatorów w `zaznaczenie.ts`. Miejsca zna tylko `Elementy`, więc ramka idzie za cofaniem i za
   zmianami innych osób, a znika, gdy ktoś usunie element albo gdy wypadnie on z pamięci daleko od ekranu. Zaznaczenia nikt
   inny nie widzi i nie przeżywa ono odświeżenia strony.
 - **Trafianie:** 6 px od wskaźnika, a gdy nic tam nie ma i jest nim palec, 22 px. Że to palec, podaje przy punkcie `wskaznik.ts`.
-- **Przesuwanie** zaczyna się po 5 px, żeby drżenie ręki nie ruszało elementu. Zaznaczony można złapać także za puste miejsce
-  wewnątrz ramki, bo w cienką kreskę trudno trafić.
-- W trakcie przesuwania element leży w warstwie na żywo, a w gotowych jest ukryty. Inni widzą go w nowym miejscu dopiero po
-  puszczeniu, gdy powstaje jedno działanie „zmień”. Gdy ktoś w tym czasie przesunął ten sam element, wygrywa moje puszczenie, a „Cofnij”
-  oddaje miejsce nadane przez tę osobę. Usuniętego w tym czasie nic nie przywraca.
-- **Odznaczają:** klik w puste miejsce, wybór innego narzędzia i Escape. W trakcie przesuwania Escape, drugi palec
-  i cofnięcie oddają tylko dawne miejsce, a zaznaczenie zostaje.
-- **Ramkę** rysuje `ramkaZaznaczenia.ts` w pikselach płótna, jak kropki, i ucina ją tuż za ekranem. Dzięki temu ma stałą grubość
-  przy każdym przybliżeniu i nie drga daleko od początku tablicy. Jej pełny zasięg odświeża się razem z elementem.
+- **Ramka wybierania** pokazuje wynik już w trakcie ciągnięcia i zawsze liczy go od zaznaczenia sprzed niej. „W całości” znaczy, że
+  mieści się w niej `obrys` elementu, razem z grubością linii.
+- **Przesuwanie** nie rysuje elementów co klatkę, bo przy kilkuset trwałoby to kilka klatek. Warstwa przenoszonych rysuje je raz,
+  w dawnych miejscach, ale z widokiem cofniętym o przebytą drogę. Każdy następny ruch jest więc dla niej zwykłym
+  [przesunięciem widoku](#przesuwanie): przesuwa gotowy obraz i dorysowuje to, co wychodzi zza ekranu. W gotowych są wtedy ukryte.
+- Inni widzą nowe miejsce dopiero po puszczeniu, wszystkie elementy naraz: to jedna lista operacji
+  [`przesun`](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#przesuwanie). Gdy ktoś w tym czasie przesunął ten sam element,
+  wygrywa moje puszczenie, a „Cofnij” oddaje miejsce nadane przez tę osobę. Usuniętego w tym czasie nic nie przywraca.
+- **Za duże zaznaczenie** wraca na miejsce i zostaje zaznaczone, a pod [panelem osób](#panel-osób) pojawia się zdanie, że elementów było
+  za dużo. Lista nigdy nie dzieli się na części.
+- **Odznaczają** też wybór innego narzędzia i Escape. W trakcie ruchu Escape, drugi palec i cofnięcie tylko go przerywają:
+  przesuwanie oddaje dawne miejsca, a ramka wybierania zaznaczenie sprzed niej.
+- **Wygląd** jest w `ramkaZaznaczenia.ts`, w pikselach płótna, jak kropki. Dzięki temu linie mają stałą grubość przy każdym
+  przybliżeniu i nie drgają daleko od początku tablicy. Przy co najmniej dwóch zaznaczonych, a w trakcie wybierania zawsze, każdy
+  ma też cienką obwódkę, bo wspólna ramka nie mówi, czy element w jej środku jest zaznaczony. Na czas wybierania znika
+  wspólna ramka, a na czas przesuwania obwódki.
 
 ### Laser
 
@@ -248,10 +265,11 @@ Dlatego historia nie zna rodzajów elementów, a cofnięcie widzą wszyscy.
   dawne miejsce, pod nowsze. Gdy odrzucona była tylko część cofnięcia, „Cofnij” je kończy, a „Ponów” przywraca to, co zdążyło
   zniknąć.
 - Gdy ktoś usunął element, cofnięcie i ponowienie jego przesunięcia nic nie zmienia i nic nie wysyła, a następne „Cofnij” dotyczy
-  wcześniejszego działania. O takich usunięciach pamiętają `Elementy`, osobno od zapominania po odejściu daleko: przesunięcie
+  wcześniejszego działania. Przy kilku elementach dotyczy to tylko usuniętych. O takich usunięciach pamiętają `Elementy`, osobno od zapominania po odejściu daleko: przesunięcie
   zapomnianego elementu nadal można cofnąć.
-- Karta może o usunięciu nie wiedzieć, bo nie miała połączenia albo nie patrzyła na to miejsce. Wtedy cofnięcie przesunięcia
-  odrzuca serwer. Powtórka też by się nie udała, więc to działanie znika z historii.
+- Karta może o usunięciu nie wiedzieć, bo nie miała połączenia albo nie patrzyła na to miejsce. Wtedy taki element pomija
+  serwer, a pozostałe wracają.
+- Gdy serwer odrzuci cofnięcie przesunięcia, powtórka też by się nie udała, więc to działanie znika z historii.
 - Nowe działanie kończy możliwość ponowienia wcześniejszych, nawet jeśli serwer je potem odrzuci.
 - Cofnięcie w trakcie rysowania, ruchu gumką lub przesuwania elementu przerywa tylko ten ruch, a ponowienie nic wtedy nie robi.
   U innych przerwana kreska znika od razu, bo karta wysyła
@@ -382,7 +400,8 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
 | `protokol.ts`, `odstep.ts` | kształt wiadomości i ograniczenie, jak często je wysyłać |
 
 - **Moja zmiana** jest na ekranie od razu i dostaje identyfikator listy. Po powrocie połączenia każda lista bez potwierdzenia
-  idzie jeszcze raz z tym samym identyfikatorem, więc zapisuje się raz. Odrzucona znika z ekranu i zostaje stan serwera.
+  idzie jeszcze raz z tym samym identyfikatorem, więc zapisuje się raz. Odrzucona znika z ekranu i zostaje stan serwera. Listę
+  większą niż wiadomość karta odrzuca sama i od razu, także bez połączenia.
 - **Powtórzona lista** dostaje potwierdzenie bez kolejności elementów. Do przyjścia kawałków zostaje na ekranie, a potem
   rozstrzyga serwer, bo w międzyczasie ktoś mógł coś z niej wymazać.
 - **Kawałki** widoczne i jeden rząd zapasu płótno podaje przy każdej zmianie widoku, a prośba idzie tylko wtedy, gdy zmieni się ich

@@ -57,5 +57,9 @@ bo biblioteka standardowa Go tego nie umie.
 **Jedna tablica zapisuje listy zmian po kolei.** Gdyby zapisywała kilka naraz, wyniki mogłyby dotrzeć do kart w złej kolejności
 i po zerwaniu połączenia karta prosiłaby o różnice od zbyt nowej wersji. Ceną jest osobna transakcja na każdą listę tej tablicy.
 
+**Przesunięcie podaje nowe miejsce, a nie odcinek.** Dwie osoby mogą przesuwać to samo naraz, a wygrywać ma późniejsza zmiana.
+Odcinki by się sumowały i element trafiłby tam, gdzie nikt go nie położył. Osobna, krótka operacja istnieje dlatego, że całych
+kresek mieści się w wiadomości 80–190, a przesunięć około 700.
+
 **Wszystko zamknięte, dopóki nie zostanie jawnie otwarte.** Kreda może stać w internecie, więc zapomniane ustawienie ma
 blokować dostęp, a nie go dawać.
