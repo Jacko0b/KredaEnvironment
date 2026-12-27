@@ -32,7 +32,8 @@ Przeglądarka trzyma tylko ciasteczko z kluczem sesji.
 ### Elementy i wersje
 
 Kształt elementu i listy zmian opisuje [PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#elementy-i-zmiany).
-Baza nie zagląda do wyglądu, więc nowy rodzaj elementu nie wymaga zmiany tabel.
+Baza zna z wyglądu tylko `x` i `y`, czyli punkt początkowy, który ma każdy rodzaj: przesunięcie zmienia go razem z kolumnami
+położenia, jednym poleceniem. Do reszty nie zagląda, więc nowy rodzaj elementu nie wymaga zmiany tabel.
 
 Listy zmian zapisuje jedna gorutyna, wspólna dla wszystkich tablic. Łączy te, które akurat czekają, w jedną transakcję,
 a błędną wycofuje bez ruszania pozostałych. Gdy transakcja skasowała lub zmieniła już tyle wpisów w kawałkach, ile wynosi
