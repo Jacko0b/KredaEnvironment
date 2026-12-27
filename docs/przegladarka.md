@@ -68,7 +68,8 @@ Awarię, która nie dotyczy żadnego pola, pokazuje ramka nad formularzem. Ekran
 ## Nazwa tablicy
 
 Kliknięcie nazwy w nagłówku otwiera pole z zaznaczonym tekstem. Enter i wyjście z pola zapisują, Escape porzuca wpisany tekst.
-Przełączenie na inne okno nie jest wyjściem z pola. Na czas edycji znikają „Cofnij” i „Ponów”, a panel rysowania się zamyka.
+Kliknięcie w płótno, które zamyka pole,
+[nic nie rysuje](#kliknięcie-które-coś-zamyka). Przełączenie na inne okno nie jest wyjściem z pola. Na czas edycji znikają „Cofnij” i „Ponów”, a panel rysowania się zamyka.
 
 - Nazwa nietknięta od otwarcia pola nie jest wysyłana, więc wyjście z niego nie cofa zmiany, którą ktoś zrobił w tym czasie.
 - Reguły nazwy i zdania o błędzie są tylko na serwerze
@@ -84,7 +85,7 @@ Przełączenie na inne okno nie jest wyjściem z pola. Na czas edycji znikają �
 Ołówek i zakreślacz mają w pasku jeden wspólny przycisk „Rysowanie”. Wybiera on ostatnio używane z tych dwóch narzędzi,
 pokazuje jego ikonę, a pod nią pasek w jego kolorze (także gdy wybrane jest inne narzędzie), i otwiera panel, w którym można
 je zmienić. Ponowne naciśnięcie zamyka panel lub otwiera. Zamyka go też Escape, wybór innego narzędzia i każde naciśnięcie
-płótna, które mimo to trafia do narzędzia.
+płótna, przy czym [samo kliknięcie nic nie rysuje](#kliknięcie-które-coś-zamyka).
 
 Każde z tych narzędzi ma własny styl, czyli kolor, grubość i krycie, oraz pamięta ostatni własny kolor, ustawiony
 w oknie wyboru. Kolor, własny kolor i grubość są zapamiętane w tej przeglądarce
@@ -201,8 +202,8 @@ usuwa najwyżej 1000 elementów, bo tyle mieści wiadomość, a pozostałe zosta
 ### Zaznaczanie
 
 Narzędzie `narzedzia/zaznaczanie.ts` nie sprawdza rodzaju elementu: korzysta tylko z jego
-[wspólnych funkcji](#nowy-rodzaj-elementu). Shift liczy się z chwili naciśnięcia, a ruch do 5 px to jeszcze kliknięcie, żeby
-drżenie ręki nie ruszało elementu.
+[wspólnych funkcji](#nowy-rodzaj-elementu). Shift liczy się z chwili naciśnięcia, a ruch do 5 px to jeszcze kliknięcie,
+żeby drżenie ręki nie ruszało elementu. To ten sam próg, co przy [kliknięciu, które coś zamyka](#kliknięcie-które-coś-zamyka).
 
 | Działanie | Skutek |
 |---|---|
@@ -304,6 +305,15 @@ Dlatego historia nie zna rodzajów elementów, a cofnięcie widzą wszyscy.
 - Skróty, razem z Escape do [odznaczania](#zaznaczanie) i [skrótami na zaznaczeniu](#skróty-na-zaznaczeniu), są w
   `src/tablica/skroty.ts`. W polu do pisania i przy każdym otwartym
   oknie dialogowym należą do przeglądarki.
+
+### Kliknięcie, które coś zamyka
+
+Gdy w chwili naciśnięcia płótna otwarty jest [panel rysowania](#panel-rysowania) albo fokus ma pole do pisania (dziś
+[nazwa tablicy](#nazwa-tablicy)), samo kliknięcie tylko je zamyka. Narzędzie rusza dopiero, gdy wskaźnik odejdzie dalej niż
+5 px ekranu, i dostaje wtedy cały ruch od miejsca naciśnięcia. Narzędzia i gesty, które przesuwają widok, działają od razu.
+
+O tym, co jest otwarte nad płótnem, wie ekran: `wskaznik.ts` pyta go przez `zamknijOtwarte`, a ekran w tej samej funkcji
+zamyka panel. Czekanie i próg są w `narzedzia/przeciaganie.ts`, więc narzędzia nic o tym nie wiedzą.
 
 ### Przesuwanie
 
