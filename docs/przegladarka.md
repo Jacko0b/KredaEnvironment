@@ -125,9 +125,9 @@ Na końcu listy każdy członek ma „Kopiuj link”: kopiuje adres `/tablica/{i
 Gdy przeglądarka nie pozwoli kopiować, pod przyciskiem pojawia się pole z zaznaczonym adresem.
 
 Listę zwija nagłówek. Na starcie jest rozwinięta w oknie od 600×480, a w mniejszym zwinięta. W mniejszym zwija ją też przejście
-do widoku osoby, bo zasłaniałaby to, na co ta osoba patrzy, a fokus przechodzi wtedy na nagłówek; liczy się rozmiar okna w
-chwili kliknięcia. Poza tym decyduje osoba, a wyboru nie zapisujemy. [Stan połączenia](#stan-połączenia) i komunikaty o
-niezapisanej zmianie lub nieudanym usunięciu leżą poza zwijaną częścią. W niskim, szerokim oknie, na przykład na telefonie
+do widoku osoby albo włączenie podążania, bo zasłaniałaby to, na co ta osoba patrzy, a fokus przechodzi wtedy na nagłówek;
+liczy się rozmiar okna w chwili kliknięcia. Wyłączenie podążania jej nie zwija.
+Poza tym decyduje osoba, a wyboru nie zapisujemy. [Stan połączenia](#stan-połączenia) i komunikaty o niezapisanej zmianie lub nieudanym usunięciu leżą poza zwijaną częścią. W niskim, szerokim oknie, na przykład na telefonie
 poziomo, panel stoi w jednym rzędzie z nagłówkiem tablicy. Gdy okno jest za niskie na niego razem z kartą połączenia,
 komunikatem i [panelem rysowania](#panel-rysowania), ten ostatni leży wyżej i je zasłania. W takim rzędzie dzieje się to poniżej
 360 px wysokości, a w oknie węższym niż 640 px, gdzie przybliżanie podnosi panel rysowania, poniżej 432 px. Gdy pasek narzędzi
