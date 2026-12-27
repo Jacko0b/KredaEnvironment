@@ -2,8 +2,9 @@
 
 ## Dzisiaj
 
-Serwer trzyma dane w bazie SQLite: w pliku `kreda.db` w folderze wskazanym przez `KREDA_DANE`. Folder tworzy sam,
-z prawami tylko dla siebie. Gdy istniejący folder jest dostępny dla innych użytkowników, serwer nie startuje.
+Serwer trzyma dane w folderze wskazanym przez `KREDA_DANE`: w bazie SQLite, czyli w pliku `kreda.db`, i w folderze
+[`obrazy/`](#obrazy). Folder danych tworzy sam, z prawami tylko dla siebie. Gdy istniejący folder jest dostępny dla innych
+użytkowników, serwer nie startuje.
 
 Gdy serwer działa, obok leżą `kreda.db-wal` i `kreda.db-shm`. To część bazy, więc nie wolno ich usuwać, a kopię folderu
 robi się po zatrzymaniu serwera.
@@ -21,6 +22,8 @@ W bazie są tabele:
 | `elementy` | elementy tablic: położenie, kolejność, autor, wersja i wygląd jako JSON |
 | `usuniete` | które z elementów są usunięte, przez kogo i kiedy |
 | `kawalki` | który element jest w którym kawałku i ślady tych, które odeszły |
+| `pliki` | na której tablicy jest który obraz, jego typ i rozmiar |
+| `miejsce_plikow` | jedna liczba: ile bajtów zajmują razem wszystkie obrazy |
 | `listy` | identyfikatory zapisanych list zmian i wersje, które dostały |
 | `migracje` | nazwy plików SQL, które ta baza już wykonała |
 
@@ -33,7 +36,8 @@ Przeglądarka trzyma tylko ciasteczko z kluczem sesji.
 
 Kształt elementu i listy zmian opisuje [PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#elementy-i-zmiany).
 Baza zna z wyglądu tylko `x` i `y`, czyli punkt początkowy, który ma każdy rodzaj: przesunięcie zmienia go razem z kolumnami
-położenia, jednym poleceniem. Do reszty nie zagląda, więc nowy rodzaj elementu nie wymaga zmiany tabel.
+położenia, jednym poleceniem. Do reszty nie zagląda, więc nowy rodzaj elementu nie wymaga zmiany tabel elementów. Skrót
+obrazu dostaje osobno i przed zapisem sprawdza w tabeli `pliki`, czy ten obraz jest na tej tablicy.
 
 Listy zmian zapisuje jedna gorutyna, wspólna dla wszystkich tablic. Łączy te, które akurat czekają, w jedną transakcję,
 a błędną wycofuje bez ruszania pozostałych. Gdy transakcja skasowała lub zmieniła już tyle wpisów w kawałkach, ile wynosi
@@ -56,6 +60,20 @@ porcjami przy kolejnych zapisach, od najstarszych. Kto zna tylko wersję sprzed 
 Duży kawałek czyta się w kilku porcjach, w kolejności identyfikatorów elementów, bo tak leżą w kluczu głównym. Kolejność według
 wersji wymagałaby drugiego indeksu, który spowalniałby każdy zapis.
 
+### Obrazy
+
+Plik obrazu leży w `obrazy/` pod nazwą równą skrótowi SHA-256 swojej treści, więc ten sam obraz na wielu tablicach zajmuje
+miejsce raz. Tabela `pliki` ma wtedy po jednym wierszu na tablicę. Limity i powody odmowy są
+w [PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#obrazy).
+
+Zajęte miejsce to jedna liczba w tabeli `miejsce_plikow`. Rośnie w tej samej transakcji, w której powstaje pierwszy wpis
+o danym pliku, więc sprawdzenie limitu trwa tyle samo przy każdej liczbie obrazów.
+
+Obraz, który dopiero przychodzi, ma nazwę zaczynającą się od `wysylany-`. Ostateczną dostaje po sprawdzeniu, a wpis w bazie
+powstaje dopiero potem, więc każdy wpis ma swój plik. Przerwane wysyłanie kasuje plik od razu, a to, co zostało po nagłym
+zatrzymaniu serwera, znika przy następnym starcie. Gdy serwer padnie dokładnie między nadaniem nazwy a wpisem, zostaje plik
+bez wpisu. Nikt go nie pobierze, a ponowne wysłanie tego obrazu go wykorzysta.
+
 ### Połączenia
 
 Serwer ma jedno połączenie do zapisu i jedno do odczytu. SQLite i tak przyjmuje jeden zapis naraz, więc zapisy czekają
@@ -70,4 +88,5 @@ nowych opisuje [README serwera](https://github.com/Jacko0b/KredaServer/blob/rozw
 
 ## Plan
 
-- Obok, w folderze `obrazy/`, pliki obrazów nazwane skrótem swojej zawartości, więc ten sam obraz zajmuje miejsce tylko raz.
+- Kasowanie obrazów, których nie pokazuje już żaden element. Dziś zostają na dysku i liczą się do limitu 5 GB.
+  Kasowanie ostatniego wpisu o pliku musi w tej samej transakcji zmniejszyć `miejsce_plikow`.

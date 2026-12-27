@@ -10,6 +10,7 @@ przeglądarka: klient w React
   │ strona, /api i WebSocket pod jednym adresem
   ▼
 serwer w Go ──► kreda.db (konta, sesje, tablice, zaproszenia i elementy)
+            └─► obrazy/  (pliki obrazów)
 ```
 
 1. Serwer podaje przeglądarce zbudowaną stronę.

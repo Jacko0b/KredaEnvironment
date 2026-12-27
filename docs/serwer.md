@@ -13,11 +13,12 @@ Program w Go z repo [KredaServer](https://github.com/Jacko0b/KredaServer/tree/ro
 | `internal/konta` | hasła, spowalnianie zgadywania, sesje, tablice, zaproszenia i członkowie, przepustki |
 | `internal/protokol` | kształt elementu i listy zmian, sprawdzanie danych od przeglądarki, wiadomości od serwera |
 | `internal/pokoj` | [rozmowa na żywo](#pokój): kto jest na tablicy, co widzi i komu przekazać zmiany |
+| `internal/obrazy` | [pliki obrazów](#obrazy) na dysku: przyjmowanie, sprawdzanie, limity i oddawanie |
 | `internal/magazyn` | baza w pliku: połączenia, [migracje](dane.md#migracje), zapytania SQL, [elementy i kawałki](dane.md#elementy-i-wersje) |
 | `buduj.sh` | jedyne miejsce z poleceniem budowania serwera, używane przez bramkę i Dockerfile z KredaEnvironment |
 
 Serwer loguje osoby, tworzy tablice i pokazuje je tylko ich członkom. Właściciel zaprasza i usuwa osoby. Rysunki
-serwer przyjmuje przez WebSocket, zapisuje i przekazuje innym.
+serwer przyjmuje przez WebSocket, zapisuje i przekazuje innym, a pliki obrazów przyjmuje i oddaje przez HTTP.
 
 Przy starcie serwer najpierw wykonuje migracje i wczytuje stronę, a dopiero potem przyjmuje ruch. Po SIGTERM
 zamyka WebSockety, dopisuje listy zmian, które już odebrał, i czeka na trwające żądania. Ma na to wszystko razem 3 sekundy.
@@ -74,6 +75,18 @@ Wiadomości i limity opisuje [PROTOKOL.md](https://github.com/Jacko0b/KredaServe
   serwera pokój zajmuje dopiero na sam odczyt i zwalnia, gdy porcja jest w kolejce: nie trzyma go ani nieodbierająca karta, ani zajęta tablica.
   Liczby są w [protokole](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#limity).
 
+## Obrazy
+
+Odpowiedzi i limity opisuje [PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#obrazy), a układ plików
+[dane.md](dane.md#obrazy).
+
+- Treść idzie strumieniem do pliku, a skrót liczy się po drodze. Potem serwer czyta z pliku nagłówki i szuka danych o miejscu
+  zdjęcia, też strumieniem. W pamięci nie ma więc nigdy całego obrazu, choćby wysyłających było wielu.
+- Miejsce na dysku jest zarezerwowane od początku wysyłania. Żeby jedna osoba nie zajęła całego wysyłaniami, które stoją
+  w połowie, ma limit wysyłań naraz, a po minucie serwer przerywa każde żądanie.
+- Wysyłanie korzysta z tego samego kontekstu co rozmowa na żywo (`konta.DopokiMaPrawo`), więc osoba usunięta w trakcie nie doda
+  już obrazu.
+
 ## Dziennik
 
 Serwer pisze dziennik na standardowe wyjście: jedna linia JSON na zdarzenie, z polami `time`, `level` i `msg`.
@@ -90,19 +103,11 @@ więc nie wolno ich zmieniać. Pole `msg` jest dla człowieka i może się zmien
 W dzienniku celowo nie ma nicków, haseł, kluczy sesji ani adresów z zaproszeniem. Nieudane logowanie nie mówi więc,
 czyje konto ani skąd.
 
-## Plan: serwisy w jednym programie
-
-Kod w `internal/` dzieli się na serwisy rozdzielone jak osobne programy, ale działające w jednym procesie.
-Brakuje już tylko jednego.
-
-| Serwis | Za co ma odpowiadać |
-|---|---|
-| `obrazy` | pliki obrazów na dysku |
-
 ## Granice serwisów
 
+Kod w `internal/` dzieli się na serwisy rozdzielone jak osobne programy, ale działające w jednym procesie.
 Kto kogo może wołać, zapisuje [.golangci.yml](https://github.com/Jacko0b/KredaServer/blob/rozwoj/.golangci.yml) w regule `depguard`.
-Reguła obejmuje też serwis, którego jeszcze nie ma. Niedozwolony import zatrzymuje `szybka.sh`.
+Niedozwolony import zatrzymuje `szybka.sh`.
 
 - Serwisy składa w całość tylko `cmd/kreda`.
 - Nowy pakiet nie może wołać żadnego serwisu, dopóki nie dostanie własnej reguły.
