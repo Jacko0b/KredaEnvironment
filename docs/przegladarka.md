@@ -44,7 +44,7 @@ Czego jeszcze nie ma, choć widać to na ekranie albo w kodzie:
 
 - **Zapisu niewysłanych zmian w przeglądarce.** Zmiany bez potwierdzenia serwera żyją tylko w otwartej karcie: przepadają po jej
   zamknięciu lub odświeżeniu i gdy [zaloguje się ktoś inny](#zmiany-po-wyjściu-z-tablicy). Wygaśnięcie sesji przeżywają.
-- **Działania części przycisków.** Zaznaczanie, obraz i tekst są wyłączone, więc klawisz Tab je pomija.
+- **Działania części przycisków.** Obraz i tekst są wyłączone, więc klawisz Tab je pomija.
 
 ## Logowanie
 
@@ -149,7 +149,8 @@ Kształt elementów i zmian opisuje
 [PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#elementy-i-zmiany).
 
 **Trzy warstwy** to trzy elementy `canvas`, jeden nad drugim: kropki, gotowe elementy i ruch na żywo. Każda rysuje się
-tylko po zmianie, a od nowa najwyżej raz na klatkę. W warstwie na żywo leżą też [ślady lasera](#laser). Nowy element leży nad pozostałymi, więc warstwa gotowych tylko go
+tylko po zmianie, a od nowa najwyżej raz na klatkę. W warstwie na żywo leżą też [ślady lasera](#laser) i
+[ramka zaznaczenia](#zaznaczanie). Nowy element leży nad pozostałymi, więc warstwa gotowych tylko go
 dorysowuje i gęsta tablica nie przycina się przy rysowaniu. Po zmianie lub usunięciu elementu rysuje od nowa prostokąt,
 w którym coś się zmieniło. Zmiany poza ekranem, na przykład w rzędzie zapasu, niczego nie odświeżają. Nad płótnami leżą
 [cudze kursory](#kursory).
@@ -192,9 +193,29 @@ ciemniejsze, więc kreska zakreślacza zostaje jednym elementem: usuwanie punkt�
 tolerancją, aż się zmieści.
 
 **Gumka** usuwa całe elementy. Ruch od naciśnięcia do puszczenia to jedna lista zmian, a po pustym miejscu żadna. Dotknięte
-elementy znikają od razu tylko na moim ekranie: gumka podaje je w `ukryj`, a płótno pomija je przy rysowaniu, dopóki ruch trwa.
+elementy znikają od razu tylko na moim ekranie: gumka podaje ich identyfikatory w `ukryj`, a płótno pomija je
+przy rysowaniu, dopóki ruch trwa.
 `Elementy` zmieniają się dopiero po puszczeniu, więc ruch przerwany drugim palcem nie zostawia śladu. Jedno przeciągnięcie
 usuwa najwyżej 1000 elementów, bo tyle mieści wiadomość, a pozostałe zostają widoczne.
+
+### Zaznaczanie
+
+Narzędzie `narzedzia/zaznaczanie.ts` zaznacza kliknięciem najwyższy element pod wskaźnikiem, a przeciągnięciem go przesuwa.
+Rodzaju elementu nie sprawdza: korzysta tylko z jego [wspólnych funkcji](#nowy-rodzaj-elementu).
+
+- **Zaznaczenie** to zbiór identyfikatorów w `zaznaczenie.ts`. Miejsca zna tylko `Elementy`, więc ramka idzie za cofaniem i za
+  zmianami innych osób, a znika, gdy ktoś usunie element albo gdy wypadnie on z pamięci daleko od ekranu. Zaznaczenia nikt
+  inny nie widzi i nie przeżywa ono odświeżenia strony.
+- **Trafianie:** 6 px od wskaźnika, a gdy nic tam nie ma i jest nim palec, 22 px. Że to palec, podaje przy punkcie `wskaznik.ts`.
+- **Przesuwanie** zaczyna się po 5 px, żeby drżenie ręki nie ruszało elementu. Zaznaczony można złapać także za puste miejsce
+  wewnątrz ramki, bo w cienką kreskę trudno trafić.
+- W trakcie przesuwania element leży w warstwie na żywo, a w gotowych jest ukryty. Inni widzą go w nowym miejscu dopiero po
+  puszczeniu, gdy powstaje jedno działanie „zmień”. Gdy ktoś w tym czasie przesunął ten sam element, wygrywa moje puszczenie, a „Cofnij”
+  oddaje miejsce nadane przez tę osobę. Usuniętego w tym czasie nic nie przywraca.
+- **Odznaczają:** klik w puste miejsce, wybór innego narzędzia i Escape. W trakcie przesuwania Escape, drugi palec
+  i cofnięcie oddają tylko dawne miejsce, a zaznaczenie zostaje.
+- **Ramkę** rysuje `ramkaZaznaczenia.ts` w pikselach płótna, jak kropki, i ucina ją tuż za ekranem. Dzięki temu ma stałą grubość
+  przy każdym przybliżeniu i nie drga daleko od początku tablicy. Jej pełny zasięg odświeża się razem z elementem.
 
 ### Laser
 
@@ -215,7 +236,8 @@ odświeżeniu nic nie zostaje.
 ### Cofnij i ponów
 
 `src/tablica/historia.ts` pamięta działania z otwartej karty, bez limitu i tylko do odświeżenia strony. Działanie to jedna
-kreska albo jeden ruch gumką. Zanim je wykona, pyta `Elementy` o listę odwrotną, a cofnięcie wysyła ją jak każdą inną zmianę.
+kreska, jeden ruch gumką albo jedno przesunięcie. Zanim je wykona, pyta `Elementy` o listę odwrotną, a cofnięcie wysyła ją
+jak każdą inną zmianę.
 Dlatego historia nie zna rodzajów elementów, a cofnięcie widzą wszyscy.
 
 - Odwrotnością usunięcia jest [przywrócenie](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#przywracanie) po samym
@@ -224,14 +246,21 @@ Dlatego historia nie zna rodzajów elementów, a cofnięcie widzą wszyscy.
 - Historia pomija to, czego [serwer nie przyjął](#rozmowa-na-żywo). Każdą listę z działania śledzi osobno, bo serwer może
   przyjąć tylko część z nich. Po odrzuceniu samego wykonania lista znika z historii, więc „Cofnij” dotyczy reszty działania,
   a gdy nic z niego nie zostało, wcześniejszego.
-- Odrzucone cofnięcie lub ponowienie nie zmienia stanu listy, więc można je powtórzyć. Działanie wraca na dawne miejsce,
-  pod nowsze. Gdy odrzucona była tylko część cofnięcia, „Cofnij” je kończy, a „Ponów” przywraca to, co zdążyło zniknąć.
+- Odrzucone cofnięcie lub ponowienie rysowania i gumki nie zmienia stanu listy, więc można je powtórzyć. Działanie wraca na
+  dawne miejsce, pod nowsze. Gdy odrzucona była tylko część cofnięcia, „Cofnij” je kończy, a „Ponów” przywraca to, co zdążyło
+  zniknąć.
+- Gdy ktoś usunął element, cofnięcie i ponowienie jego przesunięcia nic nie zmienia i nic nie wysyła, a następne „Cofnij” dotyczy
+  wcześniejszego działania. O takich usunięciach pamiętają `Elementy`, osobno od zapominania po odejściu daleko: przesunięcie
+  zapomnianego elementu nadal można cofnąć.
+- Karta może o usunięciu nie wiedzieć, bo nie miała połączenia albo nie patrzyła na to miejsce. Wtedy cofnięcie przesunięcia
+  odrzuca serwer. Powtórka też by się nie udała, więc to działanie znika z historii.
 - Nowe działanie kończy możliwość ponowienia wcześniejszych, nawet jeśli serwer je potem odrzuci.
-- Cofnięcie w trakcie rysowania lub ruchu gumką przerywa tylko ten ruch, a ponowienie nic wtedy nie robi. U innych przerwana
-  kreska znika od razu, bo karta wysyła
+- Cofnięcie w trakcie rysowania, ruchu gumką lub przesuwania elementu przerywa tylko ten ruch, a ponowienie nic wtedy nie robi.
+  U innych przerwana kreska znika od razu, bo karta wysyła
   [`porzuc`](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#od-przeglądarki). Tak samo jest po przerwaniu
   drugim palcem.
-- Skróty są w `src/tablica/skroty.ts`. W polu do pisania i przy każdym otwartym oknie dialogowym należą do przeglądarki.
+- Skróty, razem z Escape do [odznaczania](#zaznaczanie), są w `src/tablica/skroty.ts`. W polu do pisania i przy każdym otwartym
+  oknie dialogowym należą do przeglądarki.
 
 ### Przesuwanie
 
@@ -321,7 +350,7 @@ cztery funkcje opisane w `rodzaje/rodzaj.ts`:
 | `trafiony` | mówi, czy element leży nie dalej od punktu niż podany promień |
 | `przesun` | zwraca element w nowym miejscu, bez zmieniania starego |
 
-Rysowanie, gumka i pamięć elementów działają wtedy z nowym rodzajem bez zmian.
+Rysowanie, gumka, zaznaczanie i pamięć elementów działają wtedy z nowym rodzajem bez zmian.
 
 ### Nowe narzędzie
 
