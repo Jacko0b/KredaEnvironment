@@ -58,8 +58,14 @@ bo biblioteka standardowa Go tego nie umie.
 i po zerwaniu połączenia karta prosiłaby o różnice od zbyt nowej wersji. Ceną jest osobna transakcja na każdą listę tej tablicy.
 
 **Przesunięcie podaje nowe miejsce, a nie odcinek.** Dwie osoby mogą przesuwać to samo naraz, a wygrywać ma późniejsza zmiana.
-Odcinki by się sumowały i element trafiłby tam, gdzie nikt go nie położył. Osobna, krótka operacja istnieje dlatego, że całych
-kresek mieści się w wiadomości 80–190, a przesunięć około 700.
+Odcinki by się sumowały i element trafiłby tam, gdzie nikt go nie położył. Osobna, krótka operacja istnieje dlatego, że
+całych elementów [mieści się w wiadomości](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#przesuwanie) kilka razy
+mniej.
+
+**Przenoszone elementy mają czwartą warstwę płótna.** Architektura mówi o trzech: tło, gotowe elementy i ruch na żywo. Rysowanie
+500 kresek od nowa zajmuje kilka klatek, więc przy przesuwaniu trzeba ruszać gotowym obrazem, a w warstwie na żywo leżą też ramki
+i cudzy ruch, które mają zostać na miejscu. Ceną jest pamięć na jedno płótno więcej. Poza przesuwaniem warstwa jest ukryta.
+Zobacz [zaznaczanie](przegladarka.md#zaznaczanie).
 
 **Wszystko zamknięte, dopóki nie zostanie jawnie otwarte.** Kreda może stać w internecie, więc zapomniane ustawienie ma
 blokować dostęp, a nie go dawać.

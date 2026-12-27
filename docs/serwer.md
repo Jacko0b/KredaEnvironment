@@ -62,8 +62,9 @@ Wiadomości i limity opisuje [PROTOKOL.md](https://github.com/Jacko0b/KredaServe
   dobrana razem z celem pamięci dla Go w `cmd/kreda`, żeby cały serwer mieścił się w 60 MB.
 - **Lista zmian** czeka na zapis w gorutynie autora, więc baza nie wstrzymuje ruchu na żywo. Jedna tablica zapisuje i ogłasza listy
   po kolei, dzięki czemu wszyscy dostają je w kolejności wersji. Listy różnych tablic baza łączy w jedną transakcję.
-  Wyjątkiem są listy, które przywracają usunięte elementy: są krótkie, ale serwer wczytuje dla nich dużo danych, więc naraz
-  zapisuje i rozsyła ich tylko kilka.
+  Wyjątkiem są listy, które przywracają usunięte elementy lub przesuwają elementy, choćby jeden. Są krótkie, bo nie mają wyglądu
+  elementów, więc serwer czyta go z bazy, a to może być dużo danych. Dlatego naraz zapisuje i rozsyła tylko kilka takich list,
+  a następne czekają, także na innych tablicach.
 - **Kawałki** czyta gorutyna pokoju, porcjami, następną po wysłaniu poprzedniej. Ta sama gorutyna ogłasza zmiany, więc odczyt nie
   jest starszy od tego, co karta już dostała. Na miejsce w limicie osoby i na koniec wysyłania czeka osobna
   gorutyna karty, więc nieodbierająca karta wstrzymuje najwyżej pozostałe karty swojej osoby. Miejsce wspólne dla całego

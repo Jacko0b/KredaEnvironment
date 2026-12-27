@@ -149,9 +149,9 @@ Kształt elementów i zmian opisuje
 [PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#elementy-i-zmiany).
 
 **Cztery warstwy** to elementy `canvas`, jeden nad drugim: kropki, gotowe elementy, [przenoszone](#zaznaczanie) i ruch na żywo.
-Każda rysuje się tylko po zmianie, a od nowa najwyżej raz na klatkę. Przenoszone widać tylko w trakcie przesuwania. W warstwie na żywo leżą też [ślady lasera](#laser) i
-[ramki zaznaczania](#zaznaczanie). Nowy element leży nad pozostałymi, więc warstwa gotowych tylko go
-dorysowuje i gęsta tablica nie przycina się przy rysowaniu. Po zmianie lub usunięciu elementu rysuje od nowa prostokąt,
+Każda rysuje się tylko po zmianie, a od nowa najwyżej raz na klatkę. Przenoszone widać tylko w trakcie przesuwania.
+W warstwie na żywo leżą też [ślady lasera](#laser) i [ramki zaznaczania](#zaznaczanie). Nowy element leży nad pozostałymi,
+więc warstwa gotowych tylko go dorysowuje i gęsta tablica nie przycina się przy rysowaniu. Po zmianie lub usunięciu elementu rysuje od nowa prostokąt,
 w którym coś się zmieniło. Zmiany poza ekranem, na przykład w rzędzie zapasu, niczego nie odświeżają. Nad płótnami leżą
 [cudze kursory](#kursory).
 
@@ -267,8 +267,8 @@ Dlatego historia nie zna rodzajów elementów, a cofnięcie widzą wszyscy.
   dawne miejsce, pod nowsze. Gdy odrzucona była tylko część cofnięcia, „Cofnij” je kończy, a „Ponów” przywraca to, co zdążyło
   zniknąć.
 - Gdy ktoś usunął element, cofnięcie i ponowienie jego przesunięcia nic nie zmienia i nic nie wysyła, a następne „Cofnij” dotyczy
-  wcześniejszego działania. Przy kilku elementach dotyczy to tylko usuniętych. O takich usunięciach pamiętają `Elementy`, osobno od zapominania po odejściu daleko: przesunięcie
-  zapomnianego elementu nadal można cofnąć.
+  wcześniejszego działania. Przy kilku elementach dotyczy to tylko usuniętych. O takich usunięciach pamiętają `Elementy`,
+  osobno od zapominania po odejściu daleko: przesunięcie zapomnianego elementu nadal można cofnąć.
 - Karta może o usunięciu nie wiedzieć, bo nie miała połączenia albo nie patrzyła na to miejsce. Wtedy taki element pomija
   serwer, a pozostałe wracają.
 - Gdy serwer odrzuci cofnięcie przesunięcia, powtórka też by się nie udała, więc to działanie znika z historii.
@@ -403,7 +403,10 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
 
 - **Moja zmiana** jest na ekranie od razu i dostaje identyfikator listy. Po powrocie połączenia każda lista bez potwierdzenia
   idzie jeszcze raz z tym samym identyfikatorem, więc zapisuje się raz. Odrzucona znika z ekranu i zostaje stan serwera. Listę
-  większą niż wiadomość karta odrzuca sama i od razu, także bez połączenia.
+  większą niż wiadomość karta odrzuca sama i od razu, także bez połączenia. Tak samo taką, której cofnięcie by się nie zmieściło:
+  dawne współrzędne mogą być dłuższe od nowych.
+- **Cudza zmiana przed moim przesunięciem**, które czeka na potwierdzenie, zmienia od razu wygląd elementu, a miejsce zostaje moje.
+  Tak samo zapisze to serwer.
 - **Powtórzona lista** dostaje potwierdzenie bez kolejności elementów. Do przyjścia kawałków zostaje na ekranie, a potem
   rozstrzyga serwer, bo w międzyczasie ktoś mógł coś z niej wymazać.
 - **Kawałki** widoczne i jeden rząd zapasu płótno podaje przy każdej zmianie widoku, a prośba idzie tylko wtedy, gdy zmieni się ich
