@@ -23,6 +23,7 @@ W bazie są tabele:
 | `usuniete` | które z elementów są usunięte, przez kogo i kiedy |
 | `kawalki` | który element jest w którym kawałku i ślady tych, które odeszły |
 | `pliki` | na której tablicy jest który obraz, jego typ i rozmiar |
+| `miejsce_plikow` | jedna liczba: ile bajtów zajmują razem wszystkie obrazy |
 | `listy` | identyfikatory zapisanych list zmian i wersje, które dostały |
 | `migracje` | nazwy plików SQL, które ta baza już wykonała |
 
@@ -65,6 +66,9 @@ Plik obrazu leży w `obrazy/` pod nazwą równą skrótowi SHA-256 swojej treśc
 miejsce raz. Tabela `pliki` ma wtedy po jednym wierszu na tablicę. Limity i powody odmowy są
 w [PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#obrazy).
 
+Zajęte miejsce to jedna liczba w tabeli `miejsce_plikow`. Rośnie w tej samej transakcji, w której powstaje pierwszy wpis
+o danym pliku, więc sprawdzenie limitu trwa tyle samo przy każdej liczbie obrazów.
+
 Obraz, który dopiero przychodzi, ma nazwę zaczynającą się od `wysylany-`. Ostateczną dostaje po sprawdzeniu, a wpis w bazie
 powstaje dopiero potem, więc każdy wpis ma swój plik. Przerwane wysyłanie kasuje plik od razu, a to, co zostało po nagłym
 zatrzymaniu serwera, znika przy następnym starcie. Gdy serwer padnie dokładnie między nadaniem nazwy a wpisem, zostaje plik
@@ -85,4 +89,4 @@ nowych opisuje [README serwera](https://github.com/Jacko0b/KredaServer/blob/rozw
 ## Plan
 
 - Kasowanie obrazów, których nie pokazuje już żaden element. Dziś zostają na dysku i liczą się do limitu 5 GB.
-  Zajęte miejsce serwer liczy przy każdym wysłaniu z całej tabeli `pliki`, więc przy tej okazji trzeba też zadbać o jej rozmiar.
+  Kasowanie ostatniego wpisu o pliku musi w tej samej transakcji zmniejszyć `miejsce_plikow`.
