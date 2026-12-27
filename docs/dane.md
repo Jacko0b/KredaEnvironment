@@ -3,8 +3,8 @@
 ## Dzisiaj
 
 Serwer trzyma dane w folderze wskazanym przez `KREDA_DANE`: w bazie SQLite, czyli w pliku `kreda.db`, i w folderze
-[`obrazy/`](#obrazy). Folder danych tworzy sam,
-z prawami tylko dla siebie. Gdy istniejący folder jest dostępny dla innych użytkowników, serwer nie startuje.
+[`obrazy/`](#obrazy). Folder danych tworzy sam, z prawami tylko dla siebie. Gdy istniejący folder jest dostępny dla innych
+użytkowników, serwer nie startuje.
 
 Gdy serwer działa, obok leżą `kreda.db-wal` i `kreda.db-shm`. To część bazy, więc nie wolno ich usuwać, a kopię folderu
 robi się po zatrzymaniu serwera.
@@ -35,8 +35,8 @@ Przeglądarka trzyma tylko ciasteczko z kluczem sesji.
 
 Kształt elementu i listy zmian opisuje [PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#elementy-i-zmiany).
 Baza zna z wyglądu tylko `x` i `y`, czyli punkt początkowy, który ma każdy rodzaj: przesunięcie zmienia go razem z kolumnami
-położenia, jednym poleceniem. Do reszty nie zagląda, więc nowy rodzaj elementu nie wymaga zmiany tabel elementów. Skrót obrazu dostaje osobno i przed zapisem
-sprawdza w tabeli `pliki`, czy ten obraz jest na tej tablicy.
+położenia, jednym poleceniem. Do reszty nie zagląda, więc nowy rodzaj elementu nie wymaga zmiany tabel elementów. Skrót
+obrazu dostaje osobno i przed zapisem sprawdza w tabeli `pliki`, czy ten obraz jest na tej tablicy.
 
 Listy zmian zapisuje jedna gorutyna, wspólna dla wszystkich tablic. Łączy te, które akurat czekają, w jedną transakcję,
 a błędną wycofuje bez ruszania pozostałych. Gdy transakcja skasowała lub zmieniła już tyle wpisów w kawałkach, ile wynosi
@@ -85,3 +85,4 @@ nowych opisuje [README serwera](https://github.com/Jacko0b/KredaServer/blob/rozw
 ## Plan
 
 - Kasowanie obrazów, których nie pokazuje już żaden element. Dziś zostają na dysku i liczą się do limitu 5 GB.
+  Zajęte miejsce serwer liczy przy każdym wysłaniu z całej tabeli `pliki`, więc przy tej okazji trzeba też zadbać o jej rozmiar.
