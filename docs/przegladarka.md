@@ -113,8 +113,9 @@ jej wiersz jest zwykłym tekstem, tak jak zawsze mój. Gdy ma kilka kart, liczy 
 go nie odświeża.
 
 Oko przy osobie włącza [podążanie](#podążanie-za-osobą): mój widok idzie za jej widokiem. Naciśnięte drugi raz je kończy, a przy innej
-osobie przełącza na nią. Gdy lista jest zwinięta, mówi o tym karta pod nią, z przyciskiem „Zakończ”. W wąskiej liście (okna szerokie
-na około 560–670 px) oko i „×” stoją w drugim rzędzie wiersza. O początku i końcu podążania mówi czytnikowi ekranu
+osobie przełącza na nią. Gdy lista jest zwinięta, mówi o tym karta pod nią, z przyciskiem „Zakończ”. W wąskiej liście (okna
+węższe niż około 350 px, szerokie na około 600–705 px oraz niskie, szerokie na około 560–730 px) oko i „×” stoją w drugim
+rzędzie wiersza, a osoby oddziela linia. O początku i końcu podążania mówi czytnikowi ekranu
 `OglaszaniePodazania.tsx`, bo koniec często nie wynika z naciśnięcia przycisku.
 
 Właściciel usuwa stąd obecne osoby, po potwierdzeniu w tym samym wierszu, i otwiera okno „Zaproś”. Nieobecne usuwa się w tym oknie.
