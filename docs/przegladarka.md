@@ -12,6 +12,8 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/Tablica.tsx` | wejście na tablicę: ładowanie, brak dostępu albo `Whiteboard.tsx` |
 | `src/Components/Zaproszenie.tsx`, `NoweKonto.tsx` | [wejście z linku](#zaproszenie): dołączenie albo założenie konta |
 | `src/Components/Zapros.tsx`, `OknoZaproszen.tsx` | przycisk zapraszania i jego okno, na górze ekranu i w [panelu osób](#panel-osób). Części okna: `TworzenieLinku.tsx`, `ListaZaproszen.tsx`, `ListaCzlonkow.tsx`. |
+| `src/Components/KopiujLinkTablicy.tsx` | przycisk „Kopiuj link” w [panelu osób](#panel-osób) |
+| `src/Components/useKopiowanie.ts`, `ZdaniaKopiowania.tsx` | kopiowanie do schowka z potwierdzeniem i obsługą odmowy, wspólne dla zaproszenia i linku do tablicy |
 | `src/Components/WierszCzlonka.tsx` | wiersz osoby z pytaniem o usunięcie, wspólny dla okna „Zaproś” i panelu osób |
 | `src/Components/Okno.tsx` | wspólna podstawa okna „Zaproś” i `OknoUtraty`: otwiera się jako modalne i łączy z nagłówkiem |
 | `src/Components/OknoUtraty.tsx` | okno o zmianach, które [przepadły](#zmiany-po-wyjściu-z-tablicy) już po wyjściu z tablicy |
@@ -115,6 +117,10 @@ na około 560–670 px) oko i „×” stoją w drugim rzędzie wiersza. O pocz�
 `OglaszaniePodazania.tsx`, bo koniec często nie wynika z naciśnięcia przycisku.
 
 Właściciel usuwa stąd obecne osoby, po potwierdzeniu w tym samym wierszu, i otwiera okno „Zaproś”. Nieobecne usuwa się w tym oknie.
+
+Na końcu listy każdy członek ma „Kopiuj link”: kopiuje adres `/tablica/{id}`, złożony z identyfikatora tablicy. To nie jest
+[zaproszenie](#zaproszenie): tablicę otworzy tylko ktoś, kto już jest jej członkiem, a inni zobaczą „Nie ma takiej tablicy”.
+Gdy przeglądarka nie pozwoli kopiować, pod przyciskiem pojawia się pole z zaznaczonym adresem.
 
 Listę zwija nagłówek. Na starcie jest rozwinięta w oknie od 600×480, a w mniejszym zwinięta. W mniejszym zwija ją też przejście
 do widoku osoby, bo zasłaniałaby to, na co ta osoba patrzy, a fokus przechodzi wtedy na nagłówek; liczy się rozmiar okna w
