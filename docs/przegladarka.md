@@ -29,12 +29,16 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/PrzyciskNarzedzia.tsx` | przycisk z samą ikoną, wspólny dla paska narzędzi, cofania, przybliżania i podążania. Gdy chwilowo nie ma nic do zrobienia, zostaje w kolejności klawisza Tab i zachowuje fokus (`niedostepny`). |
 | `src/Components/CofnijPonow.tsx` | przyciski [cofania i ponawiania](#cofnij-i-ponów) obok nazwy tablicy |
 | `src/Components/Nawigacja.tsx` | prawy dolny róg: [„Wróć”](#przejście-do-obszaru) po skoku oraz panel z procentem i przyciskami [przybliżania](#przybliżanie) |
+| `src/Components/PrzyciskObrazu.tsx`, `UpuszczanieObrazow.tsx`, `KartaWysylania.tsx` | [dodawanie obrazu](#obrazy): przycisk z wyborem pliku, przeciąganie nad stronę i karta z postępem |
+| `src/Components/useDodawanieObrazow.ts` | łączy ekran z kolejką obrazów |
+| `src/Components/useOddanieFokusu.ts` | oddaje fokus przyciskowi, gdy znika karta lub panel, które go miały |
 | `src/Components/PanelRysowania.tsx`, `WyborKoloru.tsx` | [panel rysowania](#panel-rysowania): ołówek albo zakreślacz, jego grubość i kolor |
 | `src/Components/PanelZaznaczenia.tsx` | [panel zaznaczenia](#panel-zaznaczenia): przyciski „Powiel”, „Na wierzch”, „Pod spód” i „Usuń” |
 | `src/Components/Suwak.tsx` | suwak liczby z zakresu, na razie dla grubości kreski |
 | `src/Components/ustawieniaRysowania.ts` | kolor i grubość narzędzi [zapamiętane w przeglądarce](#panel-rysowania) |
 | `src/Components/wygladKresek.ts` | ikony, kolory, zakresy grubości i początkowe style narzędzi rysowania |
 | `src/tablica/` | [płótno](#płótno): rysowanie, elementy i narzędzia, bez Reacta |
+| `src/obrazy/` | [obraz od wyboru pliku do przyjęcia przez serwer](#dodawanie), bez Reacta |
 | `src/polaczenie/` | wszystko, co rozmawia z serwerem: żądania, stan sesji, pobieranie danych ekranu i [rozmowa na żywo](#rozmowa-na-żywo) |
 | `src/App.scss` | wygląd całej aplikacji: składa arkusze z `src/style/`, w kolejności reguł w CSS |
 | `src/style/_zmienne.scss` | kolory, progi rozmiaru okna i wszystkie mixiny |
@@ -45,7 +49,7 @@ Czego jeszcze nie ma, choć widać to na ekranie albo w kodzie:
 
 - **Zapisu niewysłanych zmian w przeglądarce.** Zmiany bez potwierdzenia serwera żyją tylko w otwartej karcie: przepadają po jej
   zamknięciu lub odświeżeniu i gdy [zaloguje się ktoś inny](#zmiany-po-wyjściu-z-tablicy). Wygaśnięcie sesji przeżywają.
-- **Działania części przycisków.** Obraz i tekst są wyłączone, więc klawisz Tab je pomija.
+- **Działania przycisku „Tekst”.** Jest wyłączony, więc klawisz Tab go pomija.
 
 ## Logowanie
 
@@ -287,7 +291,7 @@ Ctrl znaczy też Cmd. Skutki są w `dzialaniaNaZaznaczeniu.ts`, wspólnym dla sk
 |---|---|
 | Delete, Backspace | usuwa zaznaczone |
 | Ctrl+C | zapamiętuje zaznaczone |
-| Ctrl+V | wkleja kopie i je zaznacza |
+| Ctrl+V | wkleja kopie i je zaznacza albo [dodaje obraz](#dodawanie) ze schowka systemu |
 | Ctrl+D | wstawia kopie obok zaznaczonych i je zaznacza; schowka nie rusza |
 | Ctrl+] | przenosi zaznaczone nad wszystkie inne |
 | Ctrl+[ | przenosi zaznaczone pod wszystkie inne |
@@ -295,11 +299,16 @@ Ctrl znaczy też Cmd. Skutki są w `dzialaniaNaZaznaczeniu.ts`, wspólnym dla sk
 
 - **Ctrl+A bierze tylko to, co widać**, choćby częściowo, także pod panelami. Przeglądarka zna tylko wczytane kawałki, więc nie
   może zaznaczyć całej tablicy. Tego, co wczyta się później, nie dokłada.
-- **Schowek** to pamięć otwartej tablicy, a nie schowek systemu: znika po odświeżeniu i wyjściu z tablicy. Trzyma elementy,
-  więc wklei je także po usunięciu oryginałów.
+- **Schowek elementów** to pamięć otwartej tablicy: znika po odświeżeniu i wyjściu z tablicy. Wklei je także po usunięciu
+  oryginałów.
+- **Schowek systemu** rozstrzyga, co wkleić. Skopiowanie elementów zapisuje w nim znacznik `application/x-kreda`, bez treści
+  rysunku, który zastępuje to, co tam było. Jeśli więc przy wklejaniu jest tam obraz, skopiowano go później i to on wygrywa.
+  W każdym innym przypadku wklejają się elementy. Dlatego `schowek.ts` słucha zdarzeń `copy` i `paste`, a nie klawiszy.
+  Sprawdzone w Chromium; Firefoksa i Safari nie sprawdzaliśmy.
 - **Kopie** mają nowe identyfikatory, leżą nad resztą i zachowują wzajemną kolejność. Są o 24 px ekranu w prawo i w dół od
   zaznaczonych (Ctrl+D) albo od ostatniego wklejenia (Ctrl+V, za pierwszym razem od miejsca skopiowania). Gdy środek
   wklejanych wypadłby tam poza ekranem, trafiają na środek ekranu. Widok się nie rusza.
+- Przytrzymane Ctrl+V wkleja raz.
 - Ctrl+A i Ctrl+V działają przy każdym narzędziu i przełączają na zaznaczanie, żeby ramkę dało się złapać.
 - **Na wierzch i pod spód:** zaznaczone zachowują wzajemną kolejność i zostają zaznaczone. Wysyłane są
   [same identyfikatory](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#kolejność), a miejsce wybiera serwer. Do
@@ -323,6 +332,48 @@ skrótach.
 - **Klawiatura:** Tab idzie do niego z przycisku „Zaznaczanie”. Gdy panel znika z fokusem w środku, fokus wraca na ten
   przycisk. Przytrzymany Enter naciska tylko raz.
 - **Kreska przed „Usuń”** oddziela go od „Pod spód”, żeby palec nie usuwał przez pomyłkę.
+
+### Obrazy
+
+Element „obraz” to prostokąt i skrót pliku ([PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#obraz)).
+Rodzaj ma `trzymaProporcje`, więc zaznaczenie z obrazem zawsze zmienia rozmiar proporcjonalnie.
+
+#### Dodawanie
+
+Przycisk „Obraz”, przeciągnięcie pliku nad stronę i Ctrl+V prowadzą do tej samej kolejki, `src/obrazy/dodawanie.ts`. Ekran od
+razu przechodzi na zaznaczanie, a tablicy można w tym czasie normalnie używać. Każdy plik przechodzi po kolei:
+
+1. **Sprawdzenie i oczyszczenie** (`przygotowanie.ts`, `metadane.ts`): rozmiar, format po zawartości, dekodowanie i liczba
+   pikseli. Zły plik nie jest wysyłany.
+2. **Wysłanie** (`src/polaczenie/obrazy.ts`), chyba że `HEAD` mówi, że tablica już go ma. Postęp to prawdziwie wysłane bajty,
+   dlatego używamy tu `XMLHttpRequest`: `fetch` ich nie podaje.
+3. **Wstawienie** dopiero po przyjęciu pliku przez serwer, jako zwykłe `dodaj` z własnym „Cofnij”. Miejsce i rozmiar liczy
+   `src/tablica/miejsceObrazu.ts`: środek ekranu z tej chwili, piksel pliku to jednostka tablicy, ale najwyżej 60% szerokości
+   i wysokości ekranu. Następne z kilku plików leżą po 24 px dalej. Nowy obraz jest zaznaczony, chyba że osoba wzięła
+   w tym czasie inne narzędzie albo coś przeciąga.
+
+- **Metadane** nie opuszczają przeglądarki. Z pliku JPEG, PNG i WebP zostaje tylko to, od czego zależy wygląd, a z EXIF sam obrót.
+  Znika też to, co telefon dopisuje za końcem zdjęcia, na przykład film. Bajty są wycinane, a zdjęcie nie zapisuje się od nowa, więc
+  nie traci jakości, a ten sam plik zawsze ma ten sam skrót. GIF idzie bez zmian.
+- **Błąd** jednego pliku nie zatrzymuje następnych, ale brak połączenia kończy kolejkę. Zdania są w `zdania.ts`; tylko powód
+  odmowy 422 podaje serwer. O braku sesji i dostępu mówią całe ekrany.
+- **„Anuluj” i wyjście z tablicy** przerywają obecny plik i porzucają następne.
+- Przy otwartym oknie dialogowym przeciągnięty plik nie jest dodawany, ale strona i tak go przyjmuje, bo inaczej przeglądarka
+  otworzyłaby go zamiast tablicy.
+
+#### Pokazywanie
+
+Plikami w pamięci zarządza `src/tablica/bitmapy.ts`. Zanim plik się pobierze, element rysuje się jako szare pole.
+
+- **Pobiera się tylko to, co widać:** o plik prosi dopiero rysowanie elementu. Obraz, który właśnie dodałem, nie wraca z serwera.
+- **Bitmapa** jest zdekodowana raz i zmniejszona o połowę tyle razy, żeby miała na ekranie od jednego do dwóch pikseli na piksel.
+  Dekodowanie w każdej klatce zatrzymywałoby przesuwanie. Po zmianie przybliżenia powstaje nowa, a do tego czasu widać poprzednią.
+  Pliki dekodują się po jednym, bo zdjęcie w pełnym rozmiarze zajmuje przy tym nawet 200 MB.
+- **Z pamięci znikają** obrazy, które odeszły dalej niż o jeden rząd kawałków od widocznych. Usunięty element liczy się tam,
+  gdzie był, więc po „Cofnij” widać go od razu.
+- **Nieudane pobranie** zostawia szare pole. Następna próba jest po powrocie połączenia albo gdy obraz znów wejdzie na ekran.
+- [Polityka treści](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#ochrona) nie pozwala na `blob:`
+  w `<img>`, dlatego obraz powstaje przez `createImageBitmap`.
 
 ### Laser
 
@@ -475,7 +526,7 @@ pięć funkcji opisanych w `rodzaje/rodzaj.ts`:
 
 | Funkcja | Co robi |
 |---|---|
-| `narysuj` | rysuje element na płótnie. Dostaje też obszar, poza którym nic nie będzie widać. |
+| `narysuj` | rysuje element na płótnie. Dostaje też obszar, poza którym nic nie będzie widać, i dostęp do [gotowych bitmap](#pokazywanie). |
 | `obrys` | podaje prostokąt, w którym element się mieści, razem z grubością linii. Poza nim nic nie może zostać narysowane, bo zostałby ślad po usunięciu. |
 | `trafiony` | mówi, czy element leży nie dalej od punktu niż podany promień |
 | `przesun` | zwraca element w nowym miejscu, bez zmieniania starego |
@@ -515,6 +566,7 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
 | `widoki.ts` | na co patrzą karty: wysyłanie mojego widoku, wybór karty osoby, do której przechodzę, i celu [podążania](#podążanie-za-osobą) |
 | `kursory.ts` | wysyłanie mojego [kursora](#kursory) oraz które cudze widać i jak długo |
 | `niewyslane.ts` | czyje zmiany czekają i czy jakieś przepadły: tyle o rozmowach wiedzą ekrany poza tablicą |
+| `obrazy.ts` | żądania HTTP o [pliki obrazów](#obrazy) |
 | `protokol.ts`, `odstep.ts` | kształt wiadomości i ograniczenie, jak często je wysyłać |
 
 - **Moja zmiana** jest na ekranie od razu i dostaje identyfikator listy. Po powrocie połączenia każda lista bez potwierdzenia
