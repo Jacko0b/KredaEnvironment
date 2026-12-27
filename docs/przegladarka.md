@@ -30,9 +30,10 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/CofnijPonow.tsx` | przyciski [cofania i ponawiania](#cofnij-i-ponów) obok nazwy tablicy |
 | `src/Components/Nawigacja.tsx` | prawy dolny róg: [„Wróć”](#przejście-do-obszaru) po skoku oraz panel z procentem i przyciskami [przybliżania](#przybliżanie) |
 | `src/Components/PanelRysowania.tsx`, `WyborKoloru.tsx` | [panel rysowania i panel kształtów](#panel-rysowania): narzędzie, grubość i kolor jego linii |
-| `src/Components/PanelZaznaczenia.tsx` | [panel zaznaczenia](#panel-zaznaczenia): przyciski „Powiel”, „Na wierzch”, „Pod spód” i „Usuń” |
+| `src/Components/WygladKsztaltu.tsx` | [obrys i wypełnienie](#obrys-i-wypełnienie), wspólne dla panelu kształtów i panelu zaznaczenia |
+| `src/Components/PanelZaznaczenia.tsx` | [panel zaznaczenia](#panel-zaznaczenia): przyciski „Powiel”, „Na wierzch”, „Pod spód” i „Usuń”, a dla kształtów [obrys i wypełnienie](#obrys-i-wypełnienie) |
 | `src/Components/Suwak.tsx` | suwak liczby z zakresu, na razie dla grubości linii |
-| `src/Components/ustawieniaRysowania.ts` | kolor i grubość linii [zapamiętane w przeglądarce](#panel-rysowania) |
+| `src/Components/ustawieniaRysowania.ts` | kolory, włączone części kształtu i grubość linii [zapamiętane w przeglądarce](#panel-rysowania) |
 | `src/Components/wygladKresek.ts` | co jest w panelach rysowania i kształtów: narzędzia, ikony, kolory, zakresy grubości i początkowe style |
 | `src/tablica/` | [płótno](#płótno): rysowanie, elementy i narzędzia, bez Reacta |
 | `src/polaczenie/` | wszystko, co rozmawia z serwerem: żądania, stan sesji, pobieranie danych ekranu i [rozmowa na żywo](#rozmowa-na-żywo) |
@@ -96,7 +97,8 @@ Tak samo działa przycisk „Kształty” z prostokątem i kołem. Otwiera ten s
 narzędzia są w którym panelu, decyduje `wygladKresek.ts`. Przejście między „Rysowanie” i „Kształty” od razu zamienia panel.
 Escape oddaje fokus przyciskowi, który panel otworzył.
 
-Ołówek i zakreślacz mają własne style, a prostokąt i koło jeden wspólny. Styl to kolor, grubość i krycie.
+Ołówek i zakreślacz mają własne style, a prostokąt i koło jeden wspólny. Styl to kolor, grubość i krycie, a u kształtów także
+[wypełnienie](#obrys-i-wypełnienie).
 Każdy pamięta ostatni własny kolor, ustawiony w oknie wyboru. Kolor, własny kolor i grubość są zapamiętane w tej przeglądarce
 (`localStorage`, klucz `kreda.rysowanie`), wspólnie dla wszystkich tablic i kont; krycie zawsze pochodzi z kodu. Dwie karty
 nie uzgadniają ich na żywo, zostaje ostatni zapis. Style, narzędzia wybrane ostatnio
@@ -108,6 +110,22 @@ stoi w jednym rzędzie z nagłówkiem.
 `Suwak.tsx` i `WyborKoloru.tsx` nie wiedzą nic o kreskach, żeby mogły ich używać także inne rodzaje elementów.
 `WyborKoloru` dostaje paletę, wybrany i własny kolor. Własny stale widać w środku kółka „Własny kolor”. Naciśnięcie kółka
 wybiera go, a gdy jest już wybrany albo jeszcze go nie ma, otwiera okno wyboru. Kolor spoza palety zaznacza kółko.
+
+### Obrys i wypełnienie
+
+Kształt ma obrys, wypełnienie albo oba, każde w swoim kolorze, a suwak grubości dotyczy obrysu. `WygladKsztaltu.tsx` pokazuje
+dwa rzędy, w każdym przełącznik i kolory, i stoi w obu panelach: w panelu kształtów dotyczy następnego kształtu, a w
+[panelu zaznaczenia](#panel-zaznaczenia) wszystkich zaznaczonych.
+
+- **Ostatniej części nie da się wyłączyć**, bo kształtu nie byłoby widać: dotyczy to też zaznaczenia, w którym choć jeden
+  kształt nie ma drugiej części.
+- **Naciśnięcie koloru włącza tę część.** Włączenie przełącznikiem bierze kolor zapamiętany w panelu kształtów, a w
+  zaznaczeniu dostają go tylko kształty, które tej części nie miały.
+- **Różne kolory** w zaznaczeniu: żadna próbka nie jest wybrana, a pasek pod przełącznikiem dzieli się na najwyżej trzy
+  z nich. Przełącznik części, którą ma tylko część kształtów, ma stan „mieszany”, a naciśnięcie włącza ją wszystkim.
+- **Zmiana w zaznaczeniu** to jedna lista zmian samych kształtów, więc cofa się w całości. Nie zmienia stylu następnego
+  kształtu, poza zapamiętaniem własnego koloru. Kolor z okna wyboru zmienia zaznaczone dopiero po zatwierdzeniu, żeby każdy
+  ruch w oknie nie był osobnym działaniem.
 
 ### Pasek w małych oknach
 
@@ -151,7 +169,8 @@ Poza tym decyduje osoba, a wyboru nie zapisujemy. [Stan połączenia](#stan-poł
 poziomo, panel stoi w jednym rzędzie z nagłówkiem tablicy. Gdy okno jest za niskie na niego razem z kartą połączenia,
 komunikatem i [panelem rysowania](#panel-rysowania), ten ostatni leży wyżej i je zasłania. W takim rzędzie dzieje się to poniżej
 360 px wysokości, a w oknie węższym niż 640 px, gdzie przybliżanie podnosi panel rysowania, poniżej 432 px. Gdy pasek narzędzi
-leży poziomo, a panel osób stoi pod nagłówkiem, poniżej 568 px.
+leży poziomo, a panel osób stoi pod nagłówkiem, poniżej 568 px. Panel z [obrysem i wypełnieniem](#obrys-i-wypełnienie) jest
+o 48 px wyższy, więc przy nim te progi są o tyle wyższe.
 
 ## Płótno
 
@@ -204,8 +223,8 @@ wszędzie stałą szerokość. Dla serwera to zwykła kreska, tylko szersza i z 
 
 **Prostokąt i koło** (`narzedzia/ksztalty.ts`) rozciągają się między miejscem naciśnięcia a wskaźnikiem, a z Shiftem mają równe
 boki. Shift działa od razu, bez ruchu myszy. Dopóki wskaźnik jest najwyżej 5 px od początku, nic nie widać i puszczenie nic nie
-dodaje, więc powrót do początku to rezygnacja. Inni widzą kształt dopiero po puszczeniu. Kształt jest pusty w środku
-i trafia się tylko w jego linię, żeby dało się sięgnąć do tego, co leży pod nim. Nacisk pena go nie zmienia.
+dodaje, więc powrót do początku to rezygnacja. Inni widzą kształt dopiero po puszczeniu. Kształt bez wypełnienia trafia się
+tylko w jego linię, żeby dało się sięgnąć do tego, co leży pod nim, a wypełniony także we wnętrze. Nacisk pena go nie zmienia.
 
 **Nacisk pena** zwęża linię najwyżej do 0,35 grubości. Pen, który przy naciśnięciu podaje dokładnie 0,5, nie mierzy nacisku
 (tak każe Pointer Events), więc cała kreska ma stałą grubość, jak mysz i palec.
@@ -340,12 +359,12 @@ Powielanie, zmiana kolejności i usuwanie mają też przyciski, bo na telefonie 
 skrótach.
 
 - **Kiedy widać:** gdy wybrane jest zaznaczanie i coś jest zaznaczone. Płótno zgłasza ekranowi (`poCzyZaznaczono`) tylko
-  zmianę między „nic” a „coś”, więc przesuwanie nie odświeża paneli. W trakcie ramki wybierania nie zgłasza nic, żeby
-  panel nie migał i nie zasłaniał miejsca, które właśnie obejmuję.
+  zmianę między „nic” a „coś” oraz zmianę kolorów zaznaczonych kształtów (`poKsztaltach`), więc przesuwanie nie odświeża
+  paneli. W trakcie ramki wybierania nie zgłasza nic, żeby panel nie migał i nie zasłaniał miejsca, które właśnie obejmuję.
 - **Miejsce** jest to samo co [paneli rysowania i kształtów](#panel-rysowania) (klasa `panel-przy-pasku`); nigdy nie widać dwóch
   naraz. Stoi w nim na stałe, więc nie zasłania ramki i nie ucieka przy przesuwaniu tablicy.
-- **Klawiatura:** Tab idzie do niego z przycisku „Zaznaczanie”. Gdy panel znika z fokusem w środku, fokus wraca na ten
-  przycisk. Przytrzymany Enter naciska tylko raz.
+- **Klawiatura:** Tab idzie do niego z przycisku „Zaznaczanie”. Gdy panel albo rzędy obrysu i wypełnienia znikają z fokusem w
+  środku, fokus wraca na ten przycisk. Przytrzymany Enter naciska tylko raz.
 - **Kreska przed „Usuń”** oddziela go od „Pod spód”, żeby palec nie usuwał przez pomyłkę.
 
 ### Laser
