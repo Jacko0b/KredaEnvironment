@@ -261,6 +261,19 @@ Ctrl znaczy też Cmd. Skutki są w `dzialaniaNaZaznaczeniu.ts`, wspólnym dla sk
   zaznaczenie zostaje, a pod panelem osób pojawia się to samo zdanie co przy przesuwaniu.
 - W trakcie ruchu wskaźnikiem te skróty nic nie zmieniają.
 
+#### Panel zaznaczenia
+
+Powielanie i usuwanie mają też przyciski, bo na telefonie i tablecie nie ma skrótów. Kopiowanie i wklejanie zostają przy
+skrótach.
+
+- **Kiedy widać:** gdy wybrane jest zaznaczanie i coś jest zaznaczone. Płótno zgłasza ekranowi (`poCzyZaznaczono`) tylko
+  zmianę między „nic” a „coś”, więc przesuwanie nie odświeża paneli. W trakcie ramki wybierania nie zgłasza nic, żeby
+  panel nie migał i nie zasłaniał miejsca, które właśnie obejmuję.
+- **Miejsce** jest to samo co [panelu rysowania](#panel-rysowania) (klasa `panel-przy-pasku`); oba nigdy nie są widoczne
+  razem. Stoi w nim na stałe, więc nie zasłania ramki i nie ucieka przy przesuwaniu tablicy.
+- **Klawiatura:** Tab idzie do niego z przycisku „Zaznaczanie”. Gdy panel znika z fokusem w środku, fokus wraca na ten
+  przycisk. Przytrzymany Enter naciska tylko raz.
+
 ### Laser
 
 Przycisk „Laser” ma pod ikoną pasek w kolorze osoby. Narzędzie `narzedzia/laser.ts` niczego na tablicy nie zmienia: podaje punkty, a `slady.ts` składa z nich świecące linie
@@ -307,19 +320,6 @@ Dlatego historia nie zna rodzajów elementów, a cofnięcie widzą wszyscy.
 - Skróty, razem z Escape do [odznaczania](#zaznaczanie) i [skrótami na zaznaczeniu](#skróty-na-zaznaczeniu), są w
   `src/tablica/skroty.ts`. W polu do pisania i przy każdym otwartym
   oknie dialogowym należą do przeglądarki.
-
-#### Panel zaznaczenia
-
-Powielanie i usuwanie mają też przyciski, bo na telefonie i tablecie nie ma skrótów. Kopiowanie i wklejanie zostają przy
-skrótach.
-
-- **Kiedy widać:** gdy wybrane jest zaznaczanie i coś jest zaznaczone. Płótno zgłasza ekranowi (`poCzyZaznaczono`) tylko
-  zmianę między „nic” a „coś”, więc przesuwanie nie odświeża paneli. W trakcie ramki wybierania nie zgłasza nic, żeby
-  panel nie migał i nie zasłaniał miejsca, które właśnie obejmuję.
-- **Miejsce** jest to samo co [panelu rysowania](#panel-rysowania) (klasa `panel-przy-pasku`); oba nigdy nie są widoczne
-  razem. Stoi w nim na stałe, więc nie zasłania ramki i nie ucieka przy przesuwaniu tablicy.
-- **Klawiatura:** Tab idzie do niego z przycisku „Zaznaczanie”. Gdy panel znika z fokusem w środku, fokus wraca na ten
-  przycisk. Przytrzymany Enter naciska tylko raz.
 
 ### Kliknięcie, które coś zamyka
 
