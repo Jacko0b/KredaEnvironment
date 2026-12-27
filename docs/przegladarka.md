@@ -266,9 +266,10 @@ Ctrl znaczy też Cmd. Skutki są w `dzialaniaNaZaznaczeniu.ts`, wspólnym dla sk
 - **Na wierzch i pod spód:** zaznaczone zachowują wzajemną kolejność i zostają zaznaczone. Wysyłane są
   [same identyfikatory](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#kolejność), a miejsce wybiera serwer. Do
   potwierdzenia `Elementy` nadają tymczasowe, dalej od zera niż wszystkie z serwera. Każde naciśnięcie trafia do historii, także gdy
-  nic nie zmienia, bo przeglądarka zna tylko wczytane kawałki i nie wie, czy coś leży wyżej.
-- Usunięcie, zmiana kolejności i kopie to po jednej liście zmian, więc jedno „Cofnij”. Gdy się nie mieści w wiadomości, nic się nie zmienia,
-  zaznaczenie zostaje, a pod panelem osób pojawia się to samo zdanie co przy przesuwaniu.
+  nic nie zmienia, bo przeglądarka zna tylko wczytane kawałki i nie wie, czy coś leży wyżej. Naraz da się przenieść około 500
+  elementów, bo w jednej wiadomości musi się zmieścić także [dłuższe od przeniesienia cofnięcie](#rozmowa-na-żywo).
+- Usunięcie, zmiana kolejności i kopie to po jednej liście zmian, więc jedno „Cofnij”. Gdy się nie mieści w wiadomości, nic
+  się nie zmienia, zaznaczenie zostaje, a pod panelem osób pojawia się to samo zdanie co przy przesuwaniu.
 - W trakcie ruchu wskaźnikiem te skróty nic nie zmieniają.
 
 #### Panel zaznaczenia
@@ -304,13 +305,14 @@ odświeżeniu nic nie zostaje.
 ### Cofnij i ponów
 
 `src/tablica/historia.ts` pamięta działania z otwartej karty, bez limitu i tylko do odświeżenia strony. Działanie to jedna
-kreska, jeden ruch gumką, jedno przesunięcie, usunięcie, przeniesienie na wierzch lub pod spód, wklejenie albo powielenie. Zanim je wykona, pyta `Elementy` o listę odwrotną, a cofnięcie wysyła ją
-jak każdą inną zmianę.
+kreska, jeden ruch gumką, jedno przesunięcie, usunięcie, przeniesienie na wierzch lub pod spód, wklejenie albo powielenie. Zanim
+je wykona, pyta `Elementy` o listę odwrotną, a cofnięcie wysyła ją jak każdą inną zmianę.
 Dlatego historia nie zna rodzajów elementów, a cofnięcie widzą wszyscy.
 
 - Odwrotnością usunięcia jest [przywrócenie](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#przywracanie) po samym
-  identyfikatorze: wygląd, autora i kolejność pamięta serwer. `Elementy` też pamiętają ostatni wygląd i miejsce tego, co
-  sam zmieniałem, więc przywrócony element widać od razu.
+  identyfikatorze: wygląd, autora i kolejność pamięta serwer. `Elementy` też pamiętają ostatni stan z serwera tego, co
+  sam zmieniałem, więc przywrócony element widać od razu. Moje niepotwierdzone zmiany zawsze nakładają na niego od nowa, więc
+  po odrzuceniu jednej z nich nic z niej nie zostaje.
 - Odwrotność zmiany kolejności podaje cofaną listę, a nie numer miejsca. Dzięki temu da się ją cofnąć i ponowić także bez połączenia,
   gdy numeru jeszcze nie ma. Jak długo serwer pamięta dawne miejsca, mówi
   [protokół](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#kolejność).
@@ -320,8 +322,8 @@ Dlatego historia nie zna rodzajów elementów, a cofnięcie widzą wszyscy.
 - Odrzucone cofnięcie lub ponowienie rysowania i gumki nie zmienia stanu listy, więc można je powtórzyć. Działanie wraca na
   dawne miejsce, pod nowsze. Gdy odrzucona była tylko część cofnięcia, „Cofnij” je kończy, a „Ponów” przywraca to, co zdążyło
   zniknąć.
-- Gdy ktoś usunął element, cofnięcie i ponowienie jego przesunięcia lub zmiany kolejności nic nie zmienia i nic nie wysyła, a następne „Cofnij” dotyczy
-  wcześniejszego działania. Przy kilku elementach dotyczy to tylko usuniętych. O takich usunięciach pamiętają `Elementy`,
+- Gdy ktoś usunął element albo serwer odrzucił jego dodanie, cofnięcie i ponowienie jego przesunięcia lub zmiany kolejności
+  nic nie zmienia i nic nie wysyła, a następne „Cofnij” dotyczy wcześniejszego działania. Przy kilku elementach dotyczy to tylko usuniętych. O takich usunięciach pamiętają `Elementy`,
   osobno od zapominania po odejściu daleko: przesunięcie zapomnianego elementu nadal można cofnąć.
 - Karta może o usunięciu nie wiedzieć, bo nie miała połączenia albo nie patrzyła na to miejsce. Wtedy taki element pomija
   serwer, a pozostałe wracają.
@@ -475,7 +477,7 @@ Całe połączenie jest w `src/polaczenie/`, bez Reacta:
 - **Moja zmiana** jest na ekranie od razu i dostaje identyfikator listy. Po powrocie połączenia każda lista bez potwierdzenia
   idzie jeszcze raz z tym samym identyfikatorem, więc zapisuje się raz. Odrzucona znika z ekranu i zostaje stan serwera. Listę
   większą niż wiadomość karta odrzuca sama i od razu, także bez połączenia. Tak samo taką, której cofnięcie by się nie zmieściło:
-  dawne współrzędne mogą być dłuższe od nowych.
+  dawne współrzędne mogą być dłuższe od nowych, a cofnięcie zmiany kolejności podaje jeszcze identyfikator listy.
 - **Cudza zmiana przed moim przesunięciem lub zmianą kolejności**, która czeka na potwierdzenie, zmienia od razu wygląd elementu,
   a miejsce zostaje moje. Element usunięty przez kogoś znika od razu. Tak samo zapisze to serwer.
 - **Powtórzona lista** dostaje potwierdzenie bez kolejności elementów. Do przyjścia kawałków zostaje na ekranie, a potem
