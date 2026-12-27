@@ -207,7 +207,7 @@ usuwa najwyżej 1000 elementów, bo tyle mieści wiadomość, a pozostałe zosta
 ### Zaznaczanie
 
 Narzędzie `narzedzia/zaznaczanie.ts` nie sprawdza rodzaju elementu: korzysta tylko z jego
-[wspólnych funkcji](#nowy-rodzaj-elementu). Shift liczy się z chwili naciśnięcia, a ruch do 5 px to jeszcze kliknięcie,
+[wspólnych funkcji](#nowy-rodzaj-elementu). Poza [zmianą rozmiaru](#zmiana-rozmiaru) Shift liczy się z chwili naciśnięcia, a ruch do 5 px to jeszcze kliknięcie,
 żeby drżenie ręki nie ruszało elementu. To ten sam próg, co przy [kliknięciu, które coś zamyka](#kliknięcie-które-coś-zamyka).
 
 | Działanie | Skutek |
@@ -216,8 +216,10 @@ Narzędzie `narzedzia/zaznaczanie.ts` nie sprawdza rodzaju elementu: korzysta ty
 | Shift i klik w element albo w puste | dodaje go lub odejmuje albo nic nie robi |
 | ciągnięcie od niezaznaczonego elementu | zaznacza tylko jego i przesuwa |
 | ciągnięcie od zaznaczonego albo z wnętrza wspólnej ramki | przesuwa wszystkie zaznaczone. W cienką kreskę trudno trafić, więc wystarczy ramka. |
+| ciągnięcie za uchwyt ramki | [zmienia rozmiar](#zmiana-rozmiaru) wszystkich zaznaczonych. Uchwyt ma pierwszeństwo przed elementem pod nim i przed Shiftem. |
+| klik w uchwyt | zaznacza element pod spodem, a gdy nic tam nie ma, nic nie robi |
 | ciągnięcie od pustego poza ramką | ramka wybierania: zaznacza to, co leży w niej w całości |
-| Shift i ciągnięcie skądkolwiek | ramka wybierania, która niezaznaczone dodaje, a zaznaczone odejmuje |
+| Shift i ciągnięcie skądkolwiek poza uchwytem | ramka wybierania, która niezaznaczone dodaje, a zaznaczone odejmuje |
 
 - **Zaznaczenie** to zbiór identyfikatorów w `zaznaczenie.ts`. Miejsca zna tylko `Elementy`, więc ramka idzie za cofaniem i za
   zmianami innych osób, a znika, gdy ktoś usunie element albo gdy wypadnie on z pamięci daleko od ekranu. Zaznaczenia nikt
@@ -225,7 +227,7 @@ Narzędzie `narzedzia/zaznaczanie.ts` nie sprawdza rodzaju elementu: korzysta ty
 - **Trafianie:** 6 px od wskaźnika, a gdy nic tam nie ma i jest nim palec, 22 px. Że to palec, podaje przy punkcie `wskaznik.ts`.
 - **Ramka wybierania** pokazuje wynik już w trakcie ciągnięcia i zawsze liczy go od zaznaczenia sprzed niej. „W całości” znaczy, że
   mieści się w niej `obrys` elementu, razem z grubością linii.
-- **Przesuwanie** nie rysuje elementów co klatkę, bo przy kilkuset trwałoby to kilka klatek. Warstwa przenoszonych rysuje je raz,
+- **Przesuwanie** nie rysuje elementów co klatkę, bo przy kilkuset trwałoby to kilka klatek. Warstwa ruszanych rysuje je raz,
   w dawnych miejscach, ale z widokiem cofniętym o przebytą drogę. Każdy następny ruch jest więc dla niej zwykłym
   [przesunięciem widoku](#przesuwanie): przesuwa gotowy obraz i dorysowuje to, co wychodzi zza ekranu. W gotowych są wtedy ukryte.
 - Inni widzą nowe miejsce dopiero po puszczeniu, wszystkie elementy naraz: to jedna lista operacji
@@ -234,15 +236,45 @@ Narzędzie `narzedzia/zaznaczanie.ts` nie sprawdza rodzaju elementu: korzysta ty
 - **Za duże zaznaczenie** wraca na miejsce i zostaje zaznaczone, a pod [panelem osób](#panel-osób) pojawia się zdanie, że elementów było
   za dużo. Lista nigdy nie dzieli się na części.
 - **Odznaczają** też wybór innego narzędzia niż zaznaczanie i Escape. W trakcie ruchu Escape, drugi palec i cofnięcie tylko go przerywają:
-  przesuwanie oddaje dawne miejsca, a ramka wybierania zaznaczenie sprzed niej.
+  przesuwanie i zmiana rozmiaru oddają dawny stan, a ramka wybierania zaznaczenie sprzed niej.
 - **Wygląd** jest w `ramkaZaznaczenia.ts`, w pikselach płótna, jak kropki. Dzięki temu linie mają stałą grubość przy każdym
   przybliżeniu i nie drgają daleko od początku tablicy. Przy co najmniej dwóch zaznaczonych, a w trakcie wybierania zawsze, każdy
   ma też cienką obwódkę, bo wspólna ramka nie mówi, czy element w jej środku jest zaznaczony. Na czas wybierania znika
-  wspólna ramka, a na czas przesuwania obwódki.
+  wspólna ramka, a na czas przesuwania i zmiany rozmiaru obwódki.
 
 Kursor `move` pokazuje, że naciśnięcie złapie element: nad nim i we wnętrzu ramki, ale nie z Shiftem i nie palcem.
+Nad uchwytem kursor pokazuje kierunek ciągnięcia (`nwse-resize` i podobne), także z Shiftem.
 Decyduje ta sama funkcja co przy naciśnięciu (`zlapie`). Wynik z naciśnięcia obowiązuje do puszczenia, a przerwane
 przesuwanie go kasuje. Nad nieruchomą myszą element może zniknąć lub się pojawić: kursor nadąża przy następnym ruchu.
+
+#### Zmiana rozmiaru
+
+Róg zmienia szerokość i wysokość, uchwyt na boku tylko jedną z nich, a przeciwległa krawędź stoi w miejscu. Elementy skalują się
+razem ze swoim położeniem, a grubość linii zostaje.
+
+- **Które uchwyty widać**, decyduje `uchwyty.ts`, według boku ramki w pikselach ekranu. Bok jest krótki, gdy ma mniej niż 44 px albo
+  nie ma na nim czego skalować, jak w wysokości poziomej linii.
+
+  | Ramka | Uchwyty |
+  |---|---|
+  | oba boki długie | rogi oraz środki boków od 88 px |
+  | jeden krótki | dwa, na końcach długiego |
+  | oba krótkie | prawy dolny róg |
+  | kropka | żadnego |
+
+- **Łapanie:** pole uchwytu ma 20 px, a dla palca 44 px. Przy małej ramce wychodzi na zewnątrz, żeby środek został do przesuwania.
+- **Shift** trzyma proporcje i działa od razu po wciśnięciu lub puszczeniu, także w trakcie ciągnięcia. Bok rośnie wtedy na drugiej
+  osi symetrycznie. Tak samo zachowuje się całe zaznaczenie, w którym jest rodzaj ze znacznikiem `trzymaProporcje`.
+- **Najmniejszy rozmiar** to 8 px ekranu bez grubości linii, a dla mniejszych elementów ich rozmiar z chwili naciśnięcia. Z zachowaniem
+  proporcji pilnuje tego dłuższy bok. Zaznaczenia nie da się więc odwrócić.
+- **Liczenie** jest w `skalowanie.ts`. Każdy ruch liczy się od elementów z chwili naciśnięcia, więc zaokrąglenia się nie sumują.
+  Część sztywną obrysu, czyli grubość linii, poznaje po elemencie ściśniętym do zera i dlatego nie sprawdza rodzaju.
+- **Rysowanie:** elementy rysują się w każdej klatce od nowa, bo rozciągnięty obraz miałby złą grubość linii. Tyle krótkich kresek, ile
+  mieści jedna wiadomość (do 190), rysuje się prawie płynnie: na ekranie 1920×1080 bez karty graficznej klatka trwa średnio 19 ms.
+  Przy 500 trwa 38 ms, ale takiej zmiany i tak nie da się zapisać.
+- **Zapis** po puszczeniu to jedna lista operacji `zmien` z całymi elementami, więc [za duże zaznaczenie](#zaznaczanie) zdarza się
+  dużo wcześniej niż przy przesuwaniu. Ile elementów się mieści, mówi
+  [protokół](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#przesuwanie).
 
 #### Skróty na zaznaczeniu
 
@@ -300,7 +332,7 @@ odświeżeniu nic nie zostaje.
 ### Cofnij i ponów
 
 `src/tablica/historia.ts` pamięta działania z otwartej karty, bez limitu i tylko do odświeżenia strony. Działanie to jedna
-kreska, jeden ruch gumką, jedno przesunięcie, usunięcie, wklejenie albo powielenie. Zanim je wykona, pyta `Elementy` o listę odwrotną, a cofnięcie wysyła ją
+kreska, jeden ruch gumką, jedno przesunięcie, zmiana rozmiaru, usunięcie, wklejenie albo powielenie. Zanim je wykona, pyta `Elementy` o listę odwrotną, a cofnięcie wysyła ją
 jak każdą inną zmianę.
 Dlatego historia nie zna rodzajów elementów, a cofnięcie widzą wszyscy.
 
@@ -352,7 +384,7 @@ się nie zmienia. Które zdarzenie należy do kogo, rozstrzyga wyłącznie `wska
 - samo kółko przesuwa, z Ctrl lub Cmd [przybliża](#przybliżanie), a w trakcie rysowania i przeciągania nic nie robi.
 
 Kursor wynika z dwóch atrybutów, które płótno ustawia na swoim kontenerze: `data-przesuwanie` (`mozna` albo `trwa`)
-i `data-mozna-zlapac` przy [zaznaczaniu](#zaznaczanie). Pierwszy ma pierwszeństwo.
+i `data-mozna-zlapac` przy [zaznaczaniu](#zaznaczanie) (`element` albo kierunek uchwytu). Pierwszy ma pierwszeństwo.
 
 Narysowanie gęstego ekranu od nowa trwa dłużej niż klatka, więc przy przesuwaniu warstwa kopiuje gotowy obraz o całe
 piksele i rysuje tylko odsłonięte paski. Dlatego `widok.ts` zaokrągla przesunięcie widoku do pikseli ekranu.
@@ -424,7 +456,7 @@ widok funkcją `prowadz`. Robi to `ruchWidoku.ts`, ten sam plik co przy [skoku](
 ### Nowy rodzaj elementu
 
 Dodaj plik w `src/tablica/rodzaje/` i wpisz go w `rodzaje/index.ts`: do typu `ElementTablicy` i do spisu. Rodzaj daje
-cztery funkcje opisane w `rodzaje/rodzaj.ts`:
+pięć funkcji opisanych w `rodzaje/rodzaj.ts`:
 
 | Funkcja | Co robi |
 |---|---|
@@ -432,6 +464,9 @@ cztery funkcje opisane w `rodzaje/rodzaj.ts`:
 | `obrys` | podaje prostokąt, w którym element się mieści, razem z grubością linii. Poza nim nic nie może zostać narysowane, bo zostałby ślad po usunięciu. |
 | `trafiony` | mówi, czy element leży nie dalej od punktu niż podany promień |
 | `przesun` | zwraca element w nowym miejscu, bez zmieniania starego |
+| `skaluj` | zwraca element ze skalowanym położeniem i wymiarami, ale z tą samą grubością linii |
+
+Rodzaj, którego nie wolno zniekształcić, ma też znacznik `trzymaProporcje`.
 
 Rysowanie, gumka, zaznaczanie i pamięć elementów działają wtedy z nowym rodzajem bez zmian.
 
@@ -440,8 +475,8 @@ Rysowanie, gumka, zaznaczanie i pamięć elementów działają wtedy z nowym rod
 Dodaj plik w `src/tablica/narzedzia/` i wpisz go w `narzedzia/index.ts`, a przycisk na liście w `PasekNarzedzi.tsx`.
 Narzędzie to funkcja, która dostaje `Otoczenie`, czyli wszystko, co wolno jej zrobić z tablicą, i zwraca trzy funkcje
 opisane w `narzedzia/narzedzie.ts`. Narzędzie, które nie zmienia tablicy, ma też znacznik: `przesuwaWidok`, gdy przesuwa
-widok, albo `tylkoPokazuje`. Narzędzie, które łapie elementy, ma też `zlapie`: mówi, czy naciśnięcie w danym miejscu
-któryś złapie, i niczego przy tym nie zmienia. Z niej bierze się kursor `move`.
+widok, albo `tylkoPokazuje`. Narzędzie, które łapie elementy, ma też `zlapie`: mówi, co złapie naciśnięcie w danym miejscu,
+element czy uchwyt, i niczego przy tym nie zmienia. Z niej bierze się kursor.
 
 | Funkcja | Kiedy |
 |---|---|
