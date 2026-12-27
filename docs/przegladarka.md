@@ -182,7 +182,9 @@ wszędzie stałą szerokość. Dla serwera to zwykła kreska, tylko szersza i z 
 linia pena może powstawać z wielu małych wypełnień. Jedno duże trwałoby przy długiej kresce dłużej niż klatka.
 
 **Kreska w trakcie rysowania** odświeża tylko fragment z nowymi punktami i trzema poprzednimi, bo nowy punkt zmienia
-też koniec narysowanej krzywej. Narzędzie podaje go w `pokazNaZywo` razem z elementem.
+też koniec narysowanej krzywej. Narzędzie podaje go w `pokazNaZywo` razem z elementem. Nowe punkty dopisują się do tej samej
+kreski, a `rodzaje/kreska.ts` tworzy tylko łuki, które sięgają odświeżanego fragmentu. Przy pozostałych punktach tylko dodaje
+liczby, więc ruch kosztuje prawie tyle samo na początku kreski i po kilkunastu tysiącach punktów.
 
 **Bardzo długa kreska** może po usunięciu zbędnych punktów mieć ich nadal ponad 3000, a tyle najwyżej mieści jeden element,
 bo wiadomość ma limit 64 KB. Kreska ołówka dzieli się wtedy na kilka elementów. Stykają się w środku odcinka, gdzie i tak
