@@ -238,8 +238,14 @@ Dlatego historia nie zna rodzajów elementów, a cofnięcie widzą wszyscy.
 - Historia pomija to, czego [serwer nie przyjął](#rozmowa-na-żywo). Każdą listę z działania śledzi osobno, bo serwer może
   przyjąć tylko część z nich. Po odrzuceniu samego wykonania lista znika z historii, więc „Cofnij” dotyczy reszty działania,
   a gdy nic z niego nie zostało, wcześniejszego.
-- Odrzucone cofnięcie lub ponowienie nie zmienia stanu listy, więc można je powtórzyć. Działanie wraca na dawne miejsce,
-  pod nowsze. Gdy odrzucona była tylko część cofnięcia, „Cofnij” je kończy, a „Ponów” przywraca to, co zdążyło zniknąć.
+- Odrzucone cofnięcie lub ponowienie rysowania i gumki nie zmienia stanu listy, więc można je powtórzyć. Działanie wraca na
+  dawne miejsce, pod nowsze. Gdy odrzucona była tylko część cofnięcia, „Cofnij” je kończy, a „Ponów” przywraca to, co zdążyło
+  zniknąć.
+- Gdy ktoś usunął element, cofnięcie i ponowienie jego przesunięcia nic nie zmienia i nic nie wysyła, a następne „Cofnij” dotyczy
+  wcześniejszego działania. O takich usunięciach pamiętają `Elementy`, osobno od zapominania po odejściu daleko: przesunięcie
+  zapomnianego elementu nadal można cofnąć.
+- Karta może o usunięciu nie wiedzieć, bo nie miała połączenia albo nie patrzyła na to miejsce. Wtedy cofnięcie przesunięcia
+  odrzuca serwer. Powtórka też by się nie udała, więc to działanie znika z historii.
 - Nowe działanie kończy możliwość ponowienia wcześniejszych, nawet jeśli serwer je potem odrzuci.
 - Cofnięcie w trakcie rysowania, ruchu gumką lub przesuwania elementu przerywa tylko ten ruch, a ponowienie nic wtedy nie robi.
   U innych przerwana kreska znika od razu, bo karta wysyła
