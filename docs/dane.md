@@ -15,12 +15,13 @@ W bazie są tabele:
 |---|---|
 | `konta` | nick i skrót hasła (bcrypt) |
 | `sesje` | kto jest zalogowany i kiedy ostatnio się odezwał. Zamiast klucza sesji jest jego skrót SHA-256. |
-| `tablice` | identyfikator tablicy, nazwa, czas utworzenia, numer wersji i wersja, od której są ślady |
+| `tablice` | identyfikator tablicy, nazwa, czas utworzenia, numer wersji, wersja, od której są ślady, i ostatnie miejsca wydane w kolejności elementów |
 | `czlonkowie` | kto jest na której tablicy i czy jest jej właścicielem |
 | `odwiedziny` | kiedy która osoba ostatnio używała której tablicy i [na czym ją zostawiła](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#ostatni-widok). Znika razem z członkostwem. |
 | `zaproszenia` | na którą tablicę, ile miejsc jest wolnych i do kiedy. Zamiast klucza z linku jest jego skrót SHA-256. |
 | `elementy` | elementy tablic: położenie, kolejność, autor, wersja i wygląd jako JSON |
 | `usuniete` | które z elementów są usunięte, przez kogo i kiedy |
+| `dawne_kolejnosci` | jakie miejsce w kolejności miał element przed listą, która je zmieniła |
 | `kawalki` | który element jest w którym kawałku i ślady tych, które odeszły |
 | `pliki` | na której tablicy jest który obraz, jego typ i rozmiar |
 | `miejsce_plikow` | jedna liczba: ile bajtów zajmują razem wszystkie obrazy |
@@ -48,6 +49,10 @@ ograniczenia czasu, żeby także bardzo spóźniona powtórka niczego nie zmieni
 Usunięty element znika z kawałków, ale w tabeli `elementy` zostaje jeszcze 7 dni, żeby osoba, która go usunęła, mogła go
 [przywrócić](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#przywracanie). Potem znika na stałe, porcjami przy
 kolejnych zapisach. Porcja liczy się do limitu transakcji tak samo jak skasowane ślady.
+
+Miejsca w kolejności wydają dwa liczniki w tabeli `tablice`: nad wszystkimi rosnący, a pod wszystkimi malejący. Zwolnione nie wraca do
+użycia, więc element, który po [cofnięciu](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#kolejność) odzyskuje dawne miejsce, nikogo
+na nim nie zastaje. Dawne miejsca czekają na to 7 dni w tabeli `dawne_kolejnosci` i znikają tak samo jak usunięte elementy.
 
 ### Kawałki i różnice
 
