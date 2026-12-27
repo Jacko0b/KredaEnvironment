@@ -57,6 +57,10 @@ Logowanie nie ma własnego adresu. Gdy sesji nie ma, pokazuje się zamiast ekran
 wraca ta sama tablica. Klucza sesji strona nie widzi, bo ciasteczko ma `HttpOnly`. O braku sesji decyduje wyłącznie odpowiedź
 401 na żądanie, które jej wymaga. Rozpoznaje ją jedno miejsce: `src/polaczenie/sesja.ts`.
 
+Karta, która dostała 401 w trakcie pracy, mówi „Sesja wygasła” albo, po kliknięciu „Wyloguj” w innej karcie, „Wylogowano”.
+Powód zna ze znacznika `kreda.wylogowano` w `localStorage`, bez danych o osobie. „Wyloguj” zapisuje go przed wysłaniem
+żądania, a usuwa go nieudane wylogowanie i każde następne zalogowanie. Sam znacznik niczego nie przełącza.
+
 Gdy w karcie czekają [niewysłane zmiany](#zmiany-po-wyjściu-z-tablicy), ekran mówi, czyje są i kiedy przepadną, a nick autora jest
 już wpisany. Kreska, która w chwili wygaśnięcia sesji nie była jeszcze puszczona, nie jest zmianą i przepada.
 
