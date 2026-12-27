@@ -99,10 +99,11 @@ Escape oddaje fokus przyciskowi, który panel otworzył.
 
 Ołówek i zakreślacz mają własne style, a prostokąt i koło jeden wspólny. Styl to kolor, grubość i krycie, a u kształtów także
 [wypełnienie](#obrys-i-wypełnienie).
-Każdy pamięta ostatni własny kolor, ustawiony w oknie wyboru. Kolor, własny kolor i grubość są zapamiętane w tej przeglądarce
-(`localStorage`, klucz `kreda.rysowanie`), wspólnie dla wszystkich tablic i kont; krycie zawsze pochodzi z kodu. Dwie karty
-nie uzgadniają ich na żywo, zostaje ostatni zapis. Style, narzędzia wybrane ostatnio
-w panelach i to, czy panel jest otwarty, zna tylko `Whiteboard.tsx`.
+Każdy pamięta ostatni własny kolor, ustawiony w oknie wyboru. Kolor, własny kolor i grubość, a u kształtów także kolor
+i własny kolor wypełnienia oraz to, które części są włączone, są zapamiętane w tej przeglądarce (`localStorage`, klucz
+`kreda.rysowanie`), wspólnie dla wszystkich tablic i kont; krycie zawsze pochodzi z kodu. Dwie karty nie uzgadniają ich
+na żywo, zostaje ostatni zapis. Style, narzędzia wybrane ostatnio w panelach i to, czy panel jest otwarty, zna tylko
+`Whiteboard.tsx`.
 
 Panel otwiera się przy pasku narzędzi: nad poziomym albo z prawej strony pionowego. Przy pionowym pasku i oknie od 1024 px
 stoi w jednym rzędzie z nagłówkiem.
