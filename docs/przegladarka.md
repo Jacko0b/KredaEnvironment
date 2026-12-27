@@ -357,9 +357,12 @@ Zakres i progi przycisków są w `widok.ts`. Przybliżyć można tak:
 
 ### Przejście do obszaru
 
-Do wskazanego obszaru tablicy prowadzi funkcja płótna `pokazObszar`. Cel liczy `widokNaObszar` w `widok.ts`: środek obszaru
-trafia na środek ekranu, a przybliżenie jest największym, przy którym widać cały obszar. Gdy wymagałoby to wyjścia poza zakres, zostaje
-jego granica i ten sam środek. Procent może więc wypaść między progami przycisków.
+Do wskazanego obszaru tablicy prowadzi funkcja płótna `pokazObszar`. O tym, dokąd i kiedy rusza się widok, decyduje wyłącznie
+`src/tablica/ruchWidoku.ts`: tylko on zmienia widok i ogłasza obszar, procent i to, czy można wrócić.
+
+Cel liczy `widokNaObszar` w `widok.ts`: środek obszaru trafia na środek ekranu, a przybliżenie jest największym, przy którym
+widać cały obszar. Gdy wymagałoby to wyjścia poza zakres, zostaje jego granica i ten sam środek. Procent może więc wypaść między
+progami przycisków.
 
 - Drogę i animację ma `przejscie.ts`. Przejście trwa 300 ms niezależnie od odległości: z daleka zaczyna się 1,5 przekątnej ekranu
   od celu. Przy systemowym ograniczeniu ruchu (`prefers-reduced-motion`) cel widać od razu.
@@ -384,7 +387,7 @@ urządzeniu tej osoby.
 
 Za kim podążam, wie tylko `rozmowa.ts`. Po każdej zmianie cudzych widoków szuka celu według
 [protokołu](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#podążanie) i podaje go płótnu, a ono prowadzi do niego
-widok funkcją `prowadz`. Cel liczy się tak samo jak przy skoku.
+widok funkcją `prowadz`. Robi to `ruchWidoku.ts`, ten sam plik co przy [skoku](#przejście-do-obszaru), i tak samo liczy cel.
 
 - Pierwsze przejście jest takie jak skok. Następne trwają 150 ms i nie hamują: widoki przychodzą co 100 ms, więc hamowanie przed
   każdym dawałoby szarpanie.
