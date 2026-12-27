@@ -23,6 +23,7 @@ W bazie są tabele:
 | `usuniete` | które z elementów są usunięte, przez kogo i kiedy |
 | `dawne_kolejnosci` | jakie miejsce w kolejności miał element przed listą, która je zmieniła |
 | `kawalki` | który element jest w którym kawałku i ślady tych, które odeszły |
+| `przypiecia` | który koniec której strzałki leży na obrysie którego elementu i w jakim jego miejscu |
 | `pliki` | na której tablicy jest który obraz, jego typ i rozmiar |
 | `miejsce_plikow` | jedna liczba: ile bajtów zajmują razem wszystkie obrazy |
 | `listy` | identyfikatory zapisanych list zmian i wersje, które dostały |
@@ -37,7 +38,8 @@ Przeglądarka trzyma tylko ciasteczko z kluczem sesji.
 
 Kształt elementu i listy zmian opisuje [PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#elementy-i-zmiany).
 Baza zna z wyglądu tylko `x` i `y`, czyli punkt początkowy, który ma każdy rodzaj: przesunięcie zmienia go razem z kolumnami
-położenia, jednym poleceniem. Do reszty nie zagląda, więc nowy rodzaj elementu nie wymaga zmiany tabel elementów. Skrót
+położenia, jednym poleceniem. Do reszty zagląda tylko przy [przypięciach](#przypięcia-strzałek), więc nowy rodzaj elementu nie wymaga
+zmiany tabel elementów. Skrót
 obrazu dostaje osobno i przed zapisem sprawdza w tabeli `pliki`, czy ten obraz jest na tej tablicy.
 
 Listy zmian zapisuje jedna gorutyna, wspólna dla wszystkich tablic. Łączy te, które akurat czekają, w jedną transakcję,
@@ -53,6 +55,16 @@ kolejnych zapisach. Porcja liczy się do limitu transakcji tak samo jak skasowan
 Miejsca w kolejności wydają dwa liczniki w tabeli `tablice`: nad wszystkimi rosnący, a pod wszystkimi malejący. Zwolnione nie wraca do
 użycia, więc element, który po [cofnięciu](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#kolejność) odzyskuje dawne miejsce, nikogo
 na nim nie zastaje. Dawne miejsca czekają na to 7 dni w tabeli `dawne_kolejnosci` i znikają tak samo jak usunięte elementy.
+
+### Przypięcia strzałek
+
+O tym, że koniec strzałki jest [przypięty](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#przypięte-końce), mówi tylko tabela `przypiecia`. W wyglądzie
+strzałki tego nie ma, a odczyt dołącza przypięcia osobnym zapytaniem. Po wszystkich zmianach listy zapisujący
+znajduje strzałki przypięte do ruszonych elementów i w tej samej transakcji przesuwa ich końce, więc nikt nie zobaczy kształtu bez
+strzałki, a jedno cofnięcie oddaje miejsce obu.
+
+Po usunięciu kształtu wpis zostaje i czeka na jego przywrócenie, a odczyt go pomija. Znika razem z kształtem albo strzałką, gdy te po
+7 dniach są kasowane na stałe.
 
 ### Kawałki i różnice
 

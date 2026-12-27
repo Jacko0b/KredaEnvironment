@@ -220,7 +220,7 @@ i trafia się tylko w jego linię, żeby dało się sięgnąć do tego, co leży
 **Linia i strzałki** (`narzedzia/strzalki.ts`) biegną od miejsca naciśnięcia do wskaźnika. To jeden rodzaj elementu, a różni je
 pole `groty`. Przeciąganie, próg 5 px i rezygnacja są wspólne z kształtami, w `narzedzia/rozciaganie.ts`. Z Shiftem koniec jest
 rzutem wskaźnika na najbliższy kierunek co 45 stopni. Wymiary grotu i obrys podaje [protokół](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#strzałka), a liczy
-je `rodzaje/strzalka.ts`. Trafia się w linię i w widoczny grot.
+je `rodzaje/strzalka.ts`. Trafia się w linię i w widoczny grot. Koniec blisko kształtu [przypina się](#przypięte-strzałki) do niego.
 
 **Nacisk pena** zwęża linię najwyżej do 0,35 grubości. Pen, który przy naciśnięciu podaje dokładnie 0,5, nie mierzy nacisku
 (tak każe Pointer Events), więc cała kreska ma stałą grubość, jak mysz i palec.
@@ -330,6 +330,24 @@ przesuwa jeden koniec o drogę wskaźnika, a drugi stoi. W zaznaczeniu z innymi 
 - **Shift** prostuje co 45 stopni względem drugiego końca.
 - **Najbliżej** drugiego końca zatrzymuje się 8 px ekranu, w stronę wskaźnika. Krótszej strzałki nie da się już skrócić.
 - Podgląd, przerwanie i zapis są te same co przy [zmianie rozmiaru](#zmiana-rozmiaru).
+- Koniec blisko kształtu [przypina się](#przypięte-strzałki), a odciągnięty dalej odpina. Uchwyt przypiętego ma w środku kropkę.
+
+#### Przypięte strzałki
+
+Koniec linii lub strzałki, rysowany albo ciągnięty za uchwyt, przyciąga się do obrysu prostokąta i koła z odległości 10 px ekranu od
+jego linii, a palcem 22 px, tak samo z zewnątrz i od środka. Potem idzie za kształtem u wszystkich. Znaczenie pola `przypiecia`
+i to, co robi z nim serwer, opisuje [protokół](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#przypięte-końce), a po stronie przeglądarki liczy je `przypiecia.ts`.
+
+- **Wybór miejsca:** najbliższy punkt najbliższego obrysu, a z równie bliskich tego, który leży wyżej. Liczy się miejsce czubka
+  strzałki, a nie wskaźnika. Z Shiftem ciągnięty koniec się nie przypina, bo ma być prosto. Nie przypina się też bliżej niż 8 px od drugiego końca.
+- **Przed puszczeniem** cel ma pomarańczowy kontur, a koniec żółte kółko. Początek przypięty przy naciśnięciu ma samo kółko.
+- **W trakcie ruchu kształtu** strzałki idą za nim w każdej klatce. Podaje je `zaznaczenie.ts` (`idace`), a rysuje warstwa na żywo,
+  więc na ten czas leżą nad innymi elementami.
+- **Po puszczeniu** na serwer idzie sama zmiana kształtu. Strzałki dopasuje serwer, a do jego odpowiedzi robią to `Elementy`, tylko
+  przy kształtach z moimi niepotwierdzonymi zmianami. Dzięki temu strzałka nie wraca na chwilę w dawne miejsce, także bez połączenia.
+  Serwer przysyła dopasowaną strzałkę przed potwierdzeniem, a `Elementy` poznają po wersji, że moja starsza jej nie zastąpi.
+- **Ruszona bez kształtu** strzałka się odpina, a „Cofnij” oddaje jej miejsce i przypięcie. Ruszona razem z nim zostaje przypięta.
+- **Kopia** jest przypięta do kopii kształtu. Skopiowana bez niego ma wolny koniec.
 
 #### Skróty na zaznaczeniu
 
@@ -590,7 +608,9 @@ pięć funkcji opisanych w `rodzaje/rodzaj.ts`:
 | `skaluj` | zwraca element ze skalowanym położeniem i wymiarami, ale z tą samą grubością linii |
 
 Rodzaj, którego nie wolno zniekształcić, ma też znacznik `trzymaProporcje`, a rodzaj będący prostą linią `konce`: zaznaczony sam
-dostaje wtedy [uchwyty na końcach](#końce-linii-i-strzałki) zamiast ramki.
+dostaje wtedy [uchwyty na końcach](#końce-linii-i-strzałki) zamiast ramki. Do rodzaju, który ma `cel`, można [przypiąć
+strzałkę](#przypięte-strzałki): `cel` podaje najbliższe miejsce na obrysie, jego punkt i ścieżkę konturu. Musi na to pozwalać też serwer
+(`rodzajCelu` w `internal/magazyn/przypiecia.go`).
 
 Rysowanie, gumka, zaznaczanie i pamięć elementów działają wtedy z nowym rodzajem bez zmian.
 

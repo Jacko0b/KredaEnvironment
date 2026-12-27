@@ -66,6 +66,11 @@ mniej.
 a cofnąć trzeba umieć od razu. Ceną jest tabela dawnych miejsc, sprzątana po 7 dniach. Gdyby numer wysyłała przeglądarka,
 cofnięcie musiałoby czekać na potwierdzenia, a serwer pilnować, żeby nikt nie zajął cudzego miejsca.
 
+**Końce przypiętych strzałek liczą serwer i przeglądarka.** Prawdą jest wynik serwera, bo tylko on zna strzałki, których
+przeglądarka nie wczytała. Gdyby jednak autor na niego czekał, po puszczeniu kształtu strzałka wracałaby na chwilę w stare miejsce, a bez
+połączenia zostałaby tam na długo. Ceną jest to samo zaokrąglenie w dwóch językach. Zobacz
+[przypięte strzałki](przegladarka.md#przypięte-strzałki).
+
 **Ruszane elementy mają czwartą warstwę płótna.** Architektura mówi o trzech: tło, gotowe elementy i ruch na żywo. Rysowanie
 500 kresek od nowa zajmuje kilka klatek, więc przy przesuwaniu trzeba ruszać gotowym obrazem, a w warstwie na żywo leżą też ramki
 i cudzy ruch, które mają zostać na miejscu. Ceną jest pamięć na jedno płótno więcej. Warstwę widać tylko
