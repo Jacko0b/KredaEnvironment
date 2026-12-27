@@ -227,12 +227,36 @@ drżenie ręki nie ruszało elementu.
   wygrywa moje puszczenie, a „Cofnij” oddaje miejsce nadane przez tę osobę. Usuniętego w tym czasie nic nie przywraca.
 - **Za duże zaznaczenie** wraca na miejsce i zostaje zaznaczone, a pod [panelem osób](#panel-osób) pojawia się zdanie, że elementów było
   za dużo. Lista nigdy nie dzieli się na części.
-- **Odznaczają** też wybór innego narzędzia i Escape. W trakcie ruchu Escape, drugi palec i cofnięcie tylko go przerywają:
+- **Odznaczają** też wybór innego narzędzia niż zaznaczanie i Escape. W trakcie ruchu Escape, drugi palec i cofnięcie tylko go przerywają:
   przesuwanie oddaje dawne miejsca, a ramka wybierania zaznaczenie sprzed niej.
 - **Wygląd** jest w `ramkaZaznaczenia.ts`, w pikselach płótna, jak kropki. Dzięki temu linie mają stałą grubość przy każdym
   przybliżeniu i nie drgają daleko od początku tablicy. Przy co najmniej dwóch zaznaczonych, a w trakcie wybierania zawsze, każdy
   ma też cienką obwódkę, bo wspólna ramka nie mówi, czy element w jej środku jest zaznaczony. Na czas wybierania znika
   wspólna ramka, a na czas przesuwania obwódki.
+
+#### Skróty na zaznaczeniu
+
+Ctrl znaczy też Cmd. Skutki są w `dzialaniaNaZaznaczeniu.ts`.
+
+| Klawisz | Skutek |
+|---|---|
+| Delete, Backspace | usuwa zaznaczone |
+| Ctrl+C | zapamiętuje zaznaczone |
+| Ctrl+V | wkleja kopie i je zaznacza |
+| Ctrl+D | wstawia kopie obok zaznaczonych i je zaznacza; schowka nie rusza |
+| Ctrl+A | zaznacza elementy widoczne na ekranie |
+
+- **Ctrl+A bierze tylko to, co widać**, choćby częściowo, także pod panelami. Przeglądarka zna tylko wczytane kawałki, więc nie
+  może zaznaczyć całej tablicy. Tego, co wczyta się później, nie dokłada.
+- **Schowek** to pamięć otwartej tablicy, a nie schowek systemu: znika po odświeżeniu i wyjściu z tablicy. Trzyma elementy,
+  więc wklei je także po usunięciu oryginałów.
+- **Kopie** mają nowe identyfikatory, leżą nad resztą i zachowują wzajemną kolejność. Są o 24 px ekranu w prawo i w dół od
+  zaznaczonych (Ctrl+D) albo od ostatniego wklejenia (Ctrl+V, za pierwszym razem od miejsca skopiowania). Gdy środek
+  wklejanych wypadłby tam poza ekranem, trafiają na środek ekranu. Widok się nie rusza.
+- Ctrl+A i Ctrl+V działają przy każdym narzędziu i przełączają na zaznaczanie, żeby ramkę dało się złapać.
+- Usunięcie i kopie to po jednej liście zmian, więc jedno „Cofnij”. Gdy się nie mieści w wiadomości, nic się nie zmienia,
+  zaznaczenie zostaje, a pod panelem osób pojawia się to samo zdanie co przy przesuwaniu.
+- W trakcie ruchu wskaźnikiem te skróty nic nie zmieniają.
 
 ### Laser
 
@@ -253,7 +277,7 @@ odświeżeniu nic nie zostaje.
 ### Cofnij i ponów
 
 `src/tablica/historia.ts` pamięta działania z otwartej karty, bez limitu i tylko do odświeżenia strony. Działanie to jedna
-kreska, jeden ruch gumką albo jedno przesunięcie. Zanim je wykona, pyta `Elementy` o listę odwrotną, a cofnięcie wysyła ją
+kreska, jeden ruch gumką, jedno przesunięcie, usunięcie, wklejenie albo powielenie. Zanim je wykona, pyta `Elementy` o listę odwrotną, a cofnięcie wysyła ją
 jak każdą inną zmianę.
 Dlatego historia nie zna rodzajów elementów, a cofnięcie widzą wszyscy.
 
@@ -277,7 +301,8 @@ Dlatego historia nie zna rodzajów elementów, a cofnięcie widzą wszyscy.
   U innych przerwana kreska znika od razu, bo karta wysyła
   [`porzuc`](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#od-przeglądarki). Tak samo jest po przerwaniu
   drugim palcem.
-- Skróty, razem z Escape do [odznaczania](#zaznaczanie), są w `src/tablica/skroty.ts`. W polu do pisania i przy każdym otwartym
+- Skróty, razem z Escape do [odznaczania](#zaznaczanie) i [skrótami na zaznaczeniu](#skróty-na-zaznaczeniu), są w
+  `src/tablica/skroty.ts`. W polu do pisania i przy każdym otwartym
   oknie dialogowym należą do przeglądarki.
 
 ### Przesuwanie
