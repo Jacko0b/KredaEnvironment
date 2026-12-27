@@ -25,11 +25,12 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/PanelOsob.tsx` | [panel osób](#panel-osób), a pod nim komunikaty o błędach |
 | `src/Components/KartaPodazania.tsx`, `OglaszaniePodazania.tsx` | za kim [podążam](#podążanie-za-osobą): karta pod zwiniętą listą i komunikat dla czytnika ekranu |
 | `src/Components/StanPolaczenia.tsx` | karta ze [stanem połączenia](#stan-połączenia) |
-| `src/Components/PasekNarzedzi.tsx` | pasek narzędzi: pionowy z lewej, a w małym oknie poziomy na dole. W najwęższych oknach, gdzie siedem przycisków inaczej by się nie zmieściło (`$pasek-ciasny`), nie ma między nimi odstępów. |
+| `src/Components/PasekNarzedzi.tsx` | pasek narzędzi: pionowy z lewej, a w małym oknie poziomy na dole. W najwęższych oknach, gdzie siedem przycisków inaczej by się nie zmieściło (`$pasek-ciasny`), nie ma między nimi odstępów. Przy nim otwierają się [panel rysowania](#panel-rysowania) i [panel zaznaczenia](#panel-zaznaczenia). |
 | `src/Components/PrzyciskNarzedzia.tsx` | przycisk z samą ikoną, wspólny dla paska narzędzi, cofania, przybliżania i podążania. Gdy chwilowo nie ma nic do zrobienia, zostaje w kolejności klawisza Tab i zachowuje fokus (`niedostepny`). |
 | `src/Components/CofnijPonow.tsx` | przyciski [cofania i ponawiania](#cofnij-i-ponów) obok nazwy tablicy |
 | `src/Components/Nawigacja.tsx` | prawy dolny róg: [„Wróć”](#przejście-do-obszaru) po skoku oraz panel z procentem i przyciskami [przybliżania](#przybliżanie) |
 | `src/Components/PanelRysowania.tsx`, `WyborKoloru.tsx` | [panel rysowania](#panel-rysowania): ołówek albo zakreślacz, jego grubość i kolor |
+| `src/Components/PanelZaznaczenia.tsx` | [panel zaznaczenia](#panel-zaznaczenia): przyciski „Powiel” i „Usuń” |
 | `src/Components/Suwak.tsx` | suwak liczby z zakresu, na razie dla grubości kreski |
 | `src/Components/ustawieniaRysowania.ts` | kolor i grubość narzędzi [zapamiętane w przeglądarce](#panel-rysowania) |
 | `src/Components/wygladKresek.ts` | ikony, kolory, zakresy grubości i początkowe style narzędzi rysowania |
@@ -241,7 +242,7 @@ Narzędzie `narzedzia/zaznaczanie.ts` nie sprawdza rodzaju elementu: korzysta ty
 
 #### Skróty na zaznaczeniu
 
-Ctrl znaczy też Cmd. Skutki są w `dzialaniaNaZaznaczeniu.ts`.
+Ctrl znaczy też Cmd. Skutki są w `dzialaniaNaZaznaczeniu.ts`, wspólnym dla skrótów i [panelu zaznaczenia](#panel-zaznaczenia).
 
 | Klawisz | Skutek |
 |---|---|
@@ -262,6 +263,19 @@ Ctrl znaczy też Cmd. Skutki są w `dzialaniaNaZaznaczeniu.ts`.
 - Usunięcie i kopie to po jednej liście zmian, więc jedno „Cofnij”. Gdy się nie mieści w wiadomości, nic się nie zmienia,
   zaznaczenie zostaje, a pod panelem osób pojawia się to samo zdanie co przy przesuwaniu.
 - W trakcie ruchu wskaźnikiem te skróty nic nie zmieniają.
+
+#### Panel zaznaczenia
+
+Powielanie i usuwanie mają też przyciski, bo na telefonie i tablecie nie ma skrótów. Kopiowanie i wklejanie zostają przy
+skrótach.
+
+- **Kiedy widać:** gdy wybrane jest zaznaczanie i coś jest zaznaczone. Płótno zgłasza ekranowi (`poCzyZaznaczono`) tylko
+  zmianę między „nic” a „coś”, więc przesuwanie nie odświeża paneli. W trakcie ramki wybierania nie zgłasza nic, żeby
+  panel nie migał i nie zasłaniał miejsca, które właśnie obejmuję.
+- **Miejsce** jest to samo co [panelu rysowania](#panel-rysowania) (klasa `panel-przy-pasku`); oba nigdy nie są widoczne
+  razem. Stoi w nim na stałe, więc nie zasłania ramki i nie ucieka przy przesuwaniu tablicy.
+- **Klawiatura:** Tab idzie do niego z przycisku „Zaznaczanie”. Gdy panel znika z fokusem w środku, fokus wraca na ten
+  przycisk. Przytrzymany Enter naciska tylko raz.
 
 ### Laser
 
@@ -318,6 +332,10 @@ Gdy w chwili naciśnięcia płótna otwarty jest [panel rysowania](#panel-rysowa
 
 O tym, co jest otwarte nad płótnem, wie ekran: `wskaznik.ts` pyta go przez `zamknijOtwarte`, a ekran w tej samej funkcji
 zamyka panel. Czekanie i próg są w `narzedzia/przeciaganie.ts`, więc narzędzia nic o tym nie wiedzą.
+
+Po dotknięciu palcem przeglądarka tworzy jeszcze `click` w tym samym miejscu. Trafiłby w przycisk, który właśnie się pod
+palcem pojawił, np. „Usuń”, więc `wskaznik.ts` zatrzymuje go w `touchstart`. Wyjątkiem jest dotknięcie, gdy fokus ma pole
+do pisania: pole traci go i zapisuje się dopiero razem z tym kliknięciem.
 
 ### Przesuwanie
 
