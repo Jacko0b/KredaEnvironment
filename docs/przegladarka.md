@@ -151,8 +151,9 @@ gumka, przyjmowanie kawałków i ich zapominanie. Element w ponad 64 kawałkach 
 Kształt elementów i zmian opisuje
 [PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#elementy-i-zmiany).
 
-**Cztery warstwy** to elementy `canvas`, jeden nad drugim: kropki, gotowe elementy, [przenoszone](#zaznaczanie) i ruch na żywo.
-Każda rysuje się tylko po zmianie, a od nowa najwyżej raz na klatkę. Przenoszone widać tylko w trakcie przesuwania.
+**Cztery warstwy** to elementy `canvas`, jeden nad drugim: kropki, gotowe elementy, [ruszane](#zaznaczanie) i ruch na żywo.
+Każda rysuje się tylko po zmianie, a od nowa najwyżej raz na klatkę. Ruszane widać tylko w trakcie
+przesuwania i zmiany rozmiaru.
 W warstwie na żywo leżą też [ślady lasera](#laser) i [ramki zaznaczania](#zaznaczanie). Nowy element leży nad pozostałymi,
 więc warstwa gotowych tylko go dorysowuje i gęsta tablica nie przycina się przy rysowaniu. Po zmianie lub usunięciu elementu rysuje od nowa prostokąt,
 w którym coś się zmieniło. Zmiany poza ekranem, na przykład w rzędzie zapasu, niczego nie odświeżają. Nad płótnami leżą
@@ -207,8 +208,9 @@ usuwa najwyżej 1000 elementów, bo tyle mieści wiadomość, a pozostałe zosta
 ### Zaznaczanie
 
 Narzędzie `narzedzia/zaznaczanie.ts` nie sprawdza rodzaju elementu: korzysta tylko z jego
-[wspólnych funkcji](#nowy-rodzaj-elementu). Poza [zmianą rozmiaru](#zmiana-rozmiaru) Shift liczy się z chwili naciśnięcia, a ruch do 5 px to jeszcze kliknięcie,
-żeby drżenie ręki nie ruszało elementu. To ten sam próg, co przy [kliknięciu, które coś zamyka](#kliknięcie-które-coś-zamyka).
+[wspólnych funkcji](#nowy-rodzaj-elementu). Poza [zmianą rozmiaru](#zmiana-rozmiaru) Shift liczy się z chwili naciśnięcia,
+a ruch do 5 px to jeszcze kliknięcie, żeby drżenie ręki nie ruszało elementu. To ten sam próg, co przy
+[kliknięciu, które coś zamyka](#kliknięcie-które-coś-zamyka).
 
 | Działanie | Skutek |
 |---|---|
