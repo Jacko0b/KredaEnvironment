@@ -33,7 +33,7 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/useDodawanieObrazow.ts` | łączy ekran z kolejką obrazów |
 | `src/Components/useOddanieFokusu.ts` | oddaje fokus przyciskowi, gdy znika karta lub panel, które go miały |
 | `src/Components/PanelRysowania.tsx`, `WyborKoloru.tsx` | [panel rysowania i panel kształtów](#panel-rysowania): narzędzie, grubość i kolor jego linii |
-| `src/Components/PanelZaznaczenia.tsx` | [panel zaznaczenia](#panel-zaznaczenia): przyciski „Powiel”, „Na wierzch”, „Pod spód” i „Usuń” |
+| `src/Components/PanelZaznaczenia.tsx` | [panel zaznaczenia](#panel-zaznaczenia): przyciski „Powiel”, „Na wierzch”, „Pod spód” i „Usuń”, a przy strzałkach także wybór grotów |
 | `src/Components/Suwak.tsx` | suwak liczby z zakresu, na razie dla grubości linii |
 | `src/Components/ustawieniaRysowania.ts` | kolor i grubość linii [zapamiętane w przeglądarce](#panel-rysowania) |
 | `src/Components/wygladKresek.ts` | co jest w panelach rysowania i kształtów: narzędzia, ikony, kolory, zakresy grubości i początkowe style |
@@ -96,11 +96,11 @@ pokazuje jego ikonę, a pod nią pasek w jego kolorze (także gdy wybrane jest i
 je zmienić. Ponowne naciśnięcie zamyka panel lub otwiera. Zamyka go też Escape, wybór innego narzędzia i każde naciśnięcie
 płótna, przy czym [samo kliknięcie nic nie rysuje](#kliknięcie-które-coś-zamyka).
 
-Tak samo działa przycisk „Kształty” z prostokątem i kołem. Otwiera ten sam komponent `PanelRysowania.tsx`, a o tym, które
+Tak samo działa przycisk „Kształty” z prostokątem, kołem, linią i trzema strzałkami, które różnią się miejscem grotu. Otwiera ten sam komponent `PanelRysowania.tsx`, a o tym, które
 narzędzia są w którym panelu, decyduje `wygladKresek.ts`. Przejście między „Rysowanie” i „Kształty” od razu zamienia panel.
 Escape oddaje fokus przyciskowi, który panel otworzył.
 
-Ołówek i zakreślacz mają własne style, a prostokąt i koło jeden wspólny. Styl to kolor, grubość i krycie.
+Ołówek i zakreślacz mają własne style, a prostokąt, koło, linia i strzałki jeden wspólny. Styl to kolor, grubość i krycie.
 Każdy pamięta ostatni własny kolor, ustawiony w oknie wyboru. Kolor, własny kolor i grubość są zapamiętane w tej przeglądarce
 (`localStorage`, klucz `kreda.rysowanie`), wspólnie dla wszystkich tablic i kont; krycie zawsze pochodzi z kodu. Dwie karty
 nie uzgadniają ich na żywo, zostaje ostatni zapis. Style, narzędzia wybrane ostatnio
@@ -108,6 +108,10 @@ w panelach i to, czy panel jest otwarty, zna tylko `Whiteboard.tsx`.
 
 Panel otwiera się przy pasku narzędzi: nad poziomym albo z prawej strony pionowego. Przy pionowym pasku i oknie od 1024 px
 stoi w jednym rzędzie z nagłówkiem.
+
+Sześć narzędzi panelu kształtów zajmuje cały rząd, więc suwak stoi pod nimi, a panel ma trzy rzędy zamiast dwóch. W niskim,
+szerokim oknie trzy rzędy weszłyby na nagłówek, dlatego panel jest tam szerszy i suwak stoi obok narzędzi. Różni je tylko klasa
+`panel-ksztaltow`. Wysokość otwartego panelu podaje w CSS `--wysokosc-panelu-przy-pasku`, od której zależy wysokość panelu osób.
 
 `Suwak.tsx` i `WyborKoloru.tsx` nie wiedzą nic o kreskach, żeby mogły ich używać także inne rodzaje elementów.
 `WyborKoloru` dostaje paletę, wybrany i własny kolor. Własny stale widać w środku kółka „Własny kolor”. Naciśnięcie kółka
@@ -155,13 +159,15 @@ Poza tym decyduje osoba, a wyboru nie zapisujemy. [Stan połączenia](#stan-poł
 poziomo, panel stoi w jednym rzędzie z nagłówkiem tablicy. Gdy okno jest za niskie na niego razem z kartą połączenia,
 komunikatem i [panelem rysowania](#panel-rysowania), ten ostatni leży wyżej i je zasłania. W takim rzędzie dzieje się to poniżej
 360 px wysokości, a w oknie węższym niż 640 px, gdzie przybliżanie podnosi panel rysowania, poniżej 432 px. Gdy pasek narzędzi
-leży poziomo, a panel osób stoi pod nagłówkiem, poniżej 568 px.
+leży poziomo, a panel osób stoi pod nagłówkiem, poniżej 568 px. Przy otwartym panelu kształtów, wyższym o 48 px, ta ostatnia
+granica przesuwa się o tyle samo, do 616 px.
 
 ## Płótno
 
 Hook `src/Components/useTablica.ts` tworzy `Elementy`, płótno, [historię](#cofnij-i-ponów) i [rozmowę z serwerem](#rozmowa-na-żywo)
 i łączy je ze sobą. Ekran dostaje od niego stan do pokazania i funkcje dla przycisków, a do tych modułów odzywa się tylko przez
 nie, gdy ktoś coś wybierze lub kliknie. Ruch wskaźnika nigdy nie wraca do Reacta, więc nie odświeża komponentów.
+Przy wyjściu z tablicy hook sprząta, zanim płótno zniknie ze strony, więc jako ostatni widok zostaje ten, który osoba widziała.
 
 **Stan elementów** jest w jednym miejscu, w `src/tablica/elementy.ts`. Przy każdym elemencie są tam obok siebie: to, co ma serwer,
 i moje zmiany, których jeszcze nie potwierdził. Na ekranie wygrywa moja zmiana. Gdy zmieni się stan serwera, moje zmiany
@@ -211,6 +217,11 @@ boki. Shift działa od razu, bez ruchu myszy. Dopóki wskaźnik jest najwyżej 5
 dodaje, więc powrót do początku to rezygnacja. Inni widzą kształt dopiero po puszczeniu. Kształt jest pusty w środku
 i trafia się tylko w jego linię, żeby dało się sięgnąć do tego, co leży pod nim. Nacisk pena go nie zmienia.
 
+**Linia i strzałki** (`narzedzia/strzalki.ts`) biegną od miejsca naciśnięcia do wskaźnika. To jeden rodzaj elementu, a różni je
+pole `groty`. Przeciąganie, próg 5 px i rezygnacja są wspólne z kształtami, w `narzedzia/rozciaganie.ts`. Z Shiftem koniec jest
+rzutem wskaźnika na najbliższy kierunek co 45 stopni. Wymiary grotu i obrys podaje [protokół](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#strzałka), a liczy
+je `rodzaje/strzalka.ts`. Trafia się w linię i w widoczny grot.
+
 **Nacisk pena** zwęża linię najwyżej do 0,35 grubości. Pen, który przy naciśnięciu podaje dokładnie 0,5, nie mierzy nacisku
 (tak każe Pointer Events), więc cała kreska ma stałą grubość, jak mysz i palec.
 
@@ -247,6 +258,7 @@ a ruch do 5 px to jeszcze kliknięcie, żeby drżenie ręki nie ruszało element
 | Shift i klik w element albo w puste | dodaje go lub odejmuje albo nic nie robi |
 | ciągnięcie od niezaznaczonego elementu | zaznacza tylko jego i przesuwa |
 | ciągnięcie od zaznaczonego albo z wnętrza wspólnej ramki | przesuwa wszystkie zaznaczone. W cienką kreskę trudno trafić, więc wystarczy ramka. |
+| ciągnięcie za uchwyt zaznaczonej samej strzałki | [przesuwa jeden koniec](#końce-linii-i-strzałki) |
 | ciągnięcie za uchwyt ramki | [zmienia rozmiar](#zmiana-rozmiaru) wszystkich zaznaczonych. Uchwyt ma pierwszeństwo przed elementem pod nim i przed Shiftem. |
 | klik w uchwyt | zaznacza element pod spodem, a gdy nic tam nie ma, nic nie robi |
 | ciągnięcie od pustego poza ramką | ramka wybierania: zaznacza to, co leży w niej w całości |
@@ -274,7 +286,7 @@ a ruch do 5 px to jeszcze kliknięcie, żeby drżenie ręki nie ruszało element
   wspólna ramka, a na czas przesuwania i zmiany rozmiaru obwódki.
 
 Kursor `move` pokazuje, że naciśnięcie złapie element: nad nim i we wnętrzu ramki, ale nie z Shiftem i nie palcem.
-Nad uchwytem kursor pokazuje kierunek ciągnięcia (`nwse-resize` i podobne), także z Shiftem.
+Nad uchwytem kursor pokazuje kierunek ciągnięcia (`nwse-resize` i podobne), a nad końcem linii `crosshair`, także z Shiftem.
 Decyduje ta sama funkcja co przy naciśnięciu (`zlapie`). Wynik z naciśnięcia obowiązuje do puszczenia, a przerwane
 przesuwanie go kasuje. Nad nieruchomą myszą element może zniknąć lub się pojawić: kursor nadąża przy następnym ruchu.
 
@@ -306,6 +318,18 @@ razem ze swoim położeniem, a grubość linii zostaje.
 - **Zapis** po puszczeniu to jedna lista operacji `zmien` z całymi elementami, więc [za duże zaznaczenie](#zaznaczanie) zdarza się
   dużo wcześniej niż przy przesuwaniu. Ile elementów się mieści, mówi
   [protokół](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#przesuwanie).
+
+#### Końce linii i strzałki
+
+Linia lub strzałka zaznaczona sama nie ma ramki, tylko dwa kółka na przedłużeniu linii, 8 px ekranu za końcami. Ciągnięcie kółka
+przesuwa jeden koniec o drogę wskaźnika, a drugi stoi. W zaznaczeniu z innymi elementami obowiązuje zwykła ramka. Robi to
+`konceLinii.ts` dla każdego rodzaju elementu, który ma [`konce`](#nowy-rodzaj-elementu).
+
+- **Łapanie:** promień 10 px, a dla palca 22 px. Środkowa jedna trzecia linii zawsze przesuwa całość, także gdy kółka są tuż obok.
+  Puste miejsce obok linii niczego nie łapie, choć leży w jej obrysie.
+- **Shift** prostuje co 45 stopni względem drugiego końca.
+- **Najbliżej** drugiego końca zatrzymuje się 8 px ekranu, w stronę wskaźnika. Krótszej strzałki nie da się już skrócić.
+- Podgląd, przerwanie i zapis są te same co przy [zmianie rozmiaru](#zmiana-rozmiaru).
 
 #### Skróty na zaznaczeniu
 
@@ -351,6 +375,10 @@ skrótach.
 - **Kiedy widać:** gdy wybrane jest zaznaczanie i coś jest zaznaczone. Płótno zgłasza ekranowi (`poCzyZaznaczono`) tylko
   zmianę między „nic” a „coś”, więc przesuwanie nie odświeża paneli. W trakcie ramki wybierania nie zgłasza nic, żeby
   panel nie migał i nie zasłaniał miejsca, które właśnie obejmuję.
+- **Groty:** gdy zaznaczone są same linie i strzałki, drugi rząd zmienia im groty, wszystkim naraz i jednym cofnięciem.
+  Wciśnięty jest przycisk tego, co mają wszystkie, a przy różnych żaden. O zmianie wspólnych grotów, także po cofnięciu i cudzej,
+  płótno mówi osobno (`poGrotach`), a liczy je `groty.ts`. Nad poziomym paskiem rząd stoi nad działaniami, a przy pionowym pod nimi,
+  więc „Usuń” się nie rusza.
 - **Miejsce** jest to samo co [paneli rysowania i kształtów](#panel-rysowania) (klasa `panel-przy-pasku`); nigdy nie widać dwóch
   naraz. Stoi w nim na stałe, więc nie zasłania ramki i nie ucieka przy przesuwaniu tablicy.
 - **Klawiatura:** Tab idzie do niego z przycisku „Zaznaczanie”. Gdy panel znika z fokusem w środku, fokus wraca na ten
@@ -422,8 +450,9 @@ odświeżeniu nic nie zostaje.
 ### Cofnij i ponów
 
 `src/tablica/historia.ts` pamięta działania z otwartej karty, bez limitu i tylko do odświeżenia strony. Działanie to jedna
-kreska lub kształt, jeden ruch gumką, jedno przesunięcie, zmiana rozmiaru, usunięcie, przeniesienie na wierzch lub pod spód,
-wklejenie albo powielenie. Zanim je wykona, pyta `Elementy` o listę odwrotną, a cofnięcie wysyła ją jak każdą inną zmianę.
+kreska, kształt lub strzałka, jeden ruch gumką, jedno przesunięcie, zmiana rozmiaru, końca lub grotów, usunięcie,
+przeniesienie na wierzch lub pod spód, wklejenie albo powielenie. Zanim je wykona, pyta `Elementy` o listę odwrotną,
+a cofnięcie wysyła ją jak każdą inną zmianę.
 Dlatego historia nie zna rodzajów elementów, a cofnięcie widzą wszyscy.
 
 - Odwrotnością usunięcia jest [przywrócenie](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#przywracanie) po samym
@@ -560,7 +589,8 @@ pięć funkcji opisanych w `rodzaje/rodzaj.ts`:
 | `przesun` | zwraca element w nowym miejscu, bez zmieniania starego |
 | `skaluj` | zwraca element ze skalowanym położeniem i wymiarami, ale z tą samą grubością linii |
 
-Rodzaj, którego nie wolno zniekształcić, ma też znacznik `trzymaProporcje`.
+Rodzaj, którego nie wolno zniekształcić, ma też znacznik `trzymaProporcje`, a rodzaj będący prostą linią `konce`: zaznaczony sam
+dostaje wtedy [uchwyty na końcach](#końce-linii-i-strzałki) zamiast ramki.
 
 Rysowanie, gumka, zaznaczanie i pamięć elementów działają wtedy z nowym rodzajem bez zmian.
 
