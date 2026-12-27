@@ -60,6 +60,9 @@ Wiadomości i limity opisuje [PROTOKOL.md](https://github.com/Jacko0b/KredaServe
   granicę, choćby takich kart było wiele i choćby od razu wracały, a osoba, która odbiera powoli, ale zajmuje mniej, zostaje.
   Zmianę, którą kilka kart widzi tak samo, pokój koduje raz i wstawia do ich kolejek, zanim zakoduje następną. Granica jest
   dobrana razem z celem pamięci dla Go w `cmd/kreda`, żeby cały serwer mieścił się w 60 MB.
+- **Odrzucona karta**, na przykład ponad limit kart osoby, dostaje powód i chwilę na odpowiedź. Tak żegnanych jest naraz
+  najwyżej 20, a następnym serwer od razu zrywa połączenie. Bez tego osoba, której karty wciąż wracają, zajmowałaby tym więcej
+  pamięci, im szybszy jest komputer.
 - **Lista zmian** czeka na zapis w gorutynie autora, więc baza nie wstrzymuje ruchu na żywo. Jedna tablica zapisuje i ogłasza listy
   po kolei, dzięki czemu wszyscy dostają je w kolejności wersji. Listy różnych tablic baza łączy w jedną transakcję.
   Wyjątkiem są listy, które przywracają usunięte elementy lub przesuwają elementy, choćby jeden. Są krótkie, bo nie mają wyglądu
