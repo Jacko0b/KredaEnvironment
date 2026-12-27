@@ -373,6 +373,10 @@ Plikami w pamięci zarządza `src/tablica/bitmapy.ts`. Zanim plik się pobierze,
 - **Bitmapa** jest zdekodowana raz i zmniejszona o połowę tyle razy, żeby miała na ekranie od jednego do dwóch pikseli na piksel.
   Dekodowanie w każdej klatce zatrzymywałoby przesuwanie. Po zmianie przybliżenia powstaje nowa, a do tego czasu widać poprzednią.
   Pliki dekodują się po jednym, bo zdjęcie w pełnym rozmiarze zajmuje przy tym nawet 200 MB.
+- **Limit pamięci:** wszystkie bitmapy razem mają najwyżej 67 108 864 piksele (`LIMIT_PIKSELI` w `wielkoscBitmap.ts`), czyli 256 MB,
+  niezależnie od liczby obrazów oraz rozmiaru plików i elementów. Gdy potrzeba więcej, największe są zmniejszane mocniej i widać
+  je mniej ostro, a mniejsze zostają bez zmian. Miejsce zwalnia się, zanim dojdzie nowa bitmapa. Ponad limit wychodzi tylko
+  jeden plik, który właśnie się dekoduje.
 - **Z pamięci znikają** obrazy, które odeszły dalej niż o jeden rząd kawałków od widocznych. Usunięty element liczy się tam,
   gdzie był, więc po „Cofnij” widać go od razu.
 - **Nieudane pobranie** zostawia szare pole. Następna próba jest po powrocie połączenia albo gdy obraz znów wejdzie na ekran.
