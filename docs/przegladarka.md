@@ -356,8 +356,9 @@ przesuwa jeden koniec o drogę wskaźnika, a drugi stoi. W zaznaczeniu z innymi 
 #### Przypięte strzałki
 
 Koniec linii lub strzałki, rysowany albo ciągnięty za uchwyt, przyciąga się do obrysu prostokąta i koła z odległości 10 px ekranu od
-jego linii, a palcem 22 px, tak samo z zewnątrz i od środka. Potem idzie za kształtem u wszystkich. Znaczenie pola `przypiecia`
-i to, co robi z nim serwer, opisuje [protokół](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#przypięte-końce), a po stronie przeglądarki liczy je `przypiecia.ts`.
+jego linii, a palcem 22 px, tak samo z zewnątrz i od środka. Środek wypełnionego kształtu nie przyciąga.
+Potem koniec idzie za kształtem u wszystkich. Znaczenie pola `przypiecia` i to, co robi z nim serwer, opisuje
+[protokół](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#przypięte-końce), a po stronie przeglądarki liczy je `przypiecia.ts`.
 
 - **Wybór miejsca:** najbliższy punkt najbliższego obrysu, a z równie bliskich tego, który leży wyżej. Liczy się miejsce czubka
   strzałki, a nie wskaźnika. Z Shiftem ciągnięty koniec się nie przypina, bo ma być prosto. Nie przypina się też bliżej niż 8 px od drugiego końca.
@@ -648,8 +649,8 @@ pięć funkcji opisanych w `rodzaje/rodzaj.ts`:
 
 Rodzaj, którego nie wolno zniekształcić, ma też znacznik `trzymaProporcje`, a rodzaj będący prostą linią `konce`: zaznaczony sam
 dostaje wtedy [uchwyty na końcach](#końce-linii-i-strzałki) zamiast ramki. Do rodzaju, który ma `cel`, można [przypiąć
-strzałkę](#przypięte-strzałki): `cel` podaje najbliższe miejsce na obrysie, jego punkt i ścieżkę konturu. Musi na to pozwalać też serwer
-(`rodzajCelu` w `internal/magazyn/przypiecia.go`).
+strzałkę](#przypięte-strzałki): `cel` mówi, czy linia obrysu jest w zasięgu, i podaje najbliższe miejsce na niej, jego punkt
+i ścieżkę konturu. Musi na to pozwalać też serwer (`rodzajCelu` w `internal/magazyn/przypiecia.go`).
 
 Rysowanie, gumka, zaznaczanie i pamięć elementów działają wtedy z nowym rodzajem bez zmian.
 
