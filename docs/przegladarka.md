@@ -483,7 +483,7 @@ a wpisany HTML nie trafia na stronę.
 - **Folder `edytor/` i czcionka** nie są w kodzie, który pobiera każdy. Przychodzą po wybraniu „Tekst” albo zaznaczeniu
   tekstu, a sama czcionka także wtedy, gdy na ekranie jest tekst. Do tego czasu tekstów nie widać, a gdy czcionki nie da się
   pobrać, rysują się krojem zapasowym. Kliknięcie przed końcem wczytywania otwiera pole, gdy tylko się da, chyba że osoba
-  zdąży nacisnąć gdzie indziej. Po nieudanym następne kliknięcie próbuje jeszcze raz.
+  zdąży nacisnąć cokolwiek innego na stronie albo przejść tam klawiaturą. Po nieudanym następne kliknięcie próbuje jeszcze raz.
 - **Pisanie kończy** wyjście z pola: kliknięcie obok, Escape, Tab albo inny przycisk. Przełączenie na inne okno nim nie jest.
   Wyjście z tablicy najpierw zapisuje tekst. Zamknięcie lub odświeżenie karty w trakcie pisania go gubi.
 - **Na tablicę trafia** najwyżej jedna zmiana. Nietknięty tekst nic nie wysyła, a sama spacja i puste wiersze liczą się jako

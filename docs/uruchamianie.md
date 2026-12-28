@@ -54,7 +54,8 @@ Oprócz testów bramka pilnuje pięciu zasad:
 - Każdy plik `.go`, `.ts`, `.tsx`, `.scss`, `.sql`, `.sh`, `.yml` i `.yaml` zaczyna się opisem, po co jest.
   Opis mówi więcej niż nazwa pliku. Wyżej może stać tylko to, co musi, na przykład `#!/usr/bin/env bash`.
 - Serwisy w serwerze wołają się tylko tak, jak pozwalają [granice serwisów](serwer.md#granice-serwisów).
-- Kod strony ma po kompresji najwyżej 150 KB. Mierzy to `testy/porzadek.spec.ts`.
+- Kod strony pobierany przy otwarciu tablicy ma po kompresji najwyżej 150 KB. Nie liczą się edytor tekstu i czcionka, które
+  przychodzą [dopiero wtedy, gdy są potrzebne](przegladarka.md#tekst). Mierzy to `testy/tekst.spec.ts`.
 - Tablica z 50 000 kresek na ekranie 1920×1080 pokazuje rysunek w ciągu sekundy od otwarcia linku, a widoczny fragment ma
   najwyżej 500 KB. Mierzy to `testy/duza-tablica.spec.ts`.
 - Po przejściu przez ponad 200 kawałków takiej tablicy przesuwanie, rysowanie i gumka są płynne, a strona pamięta najwyżej
