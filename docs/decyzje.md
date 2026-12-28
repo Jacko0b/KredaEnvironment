@@ -71,5 +71,10 @@ cofnięcie musiałoby czekać na potwierdzenia, a serwer pilnować, żeby nikt n
 i cudzy ruch, które mają zostać na miejscu. Ceną jest pamięć na jedno płótno więcej. Warstwę widać tylko
 w trakcie przesuwania i zmiany rozmiaru. Zobacz [zaznaczanie](przegladarka.md#zaznaczanie).
 
+**Pisany tekst rysuje płótno, a pole ma przezroczyste litery.** Przeglądarka ustawia litery w polu do pełnych pikseli, a na płótnie
+nie, więc po zakończeniu pisania skakałyby o 1–2 piksele. Zwykła `textarea` wystarcza zamiast `contenteditable` i biblioteki
+edytora: nie wpuszcza HTML i nie powiększa strony. Ceną jest własne liczenie rozmiaru pola i miejsca karetki. Zobacz
+[tekst](przegladarka.md#tekst).
+
 **Wszystko zamknięte, dopóki nie zostanie jawnie otwarte.** Kreda może stać w internecie, więc zapomniane ustawienie ma
 blokować dostęp, a nie go dawać.

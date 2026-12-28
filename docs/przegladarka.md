@@ -26,7 +26,7 @@ Klient z repo [KredaClient](https://github.com/Jacko0b/KredaClient/tree/rozwoj):
 | `src/Components/KartaPodazania.tsx`, `OglaszaniePodazania.tsx` | za kim [podążam](#podążanie-za-osobą): karta pod zwiniętą listą i komunikat dla czytnika ekranu |
 | `src/Components/StanPolaczenia.tsx` | karta ze [stanem połączenia](#stan-połączenia) |
 | `src/Components/PasekNarzedzi.tsx` | pasek narzędzi: pionowy z lewej, a w małym oknie poziomy na dole. Jak mieści się w [małych oknach](#pasek-w-małych-oknach). Przy nim otwierają się [panele rysowania i kształtów](#panel-rysowania) oraz [panel zaznaczenia](#panel-zaznaczenia). |
-| `src/Components/PrzyciskNarzedzia.tsx` | przycisk z samą ikoną, wspólny dla paska narzędzi, cofania, przybliżania i podążania. Gdy chwilowo nie ma nic do zrobienia, zostaje w kolejności klawisza Tab i zachowuje fokus (`niedostepny`). |
+| `src/Components/PrzyciskNarzedzia.tsx` | przycisk z samą ikoną, wspólny dla paska narzędzi, cofania, przybliżania i podążania. Gdy chwilowo nie ma nic do zrobienia, zostaje w kolejności klawisza Tab i zachowuje fokus, a naciśnięcie nie zabiera go innym (`niedostepny`). |
 | `src/Components/CofnijPonow.tsx` | przyciski [cofania i ponawiania](#cofnij-i-ponów) obok nazwy tablicy |
 | `src/Components/Nawigacja.tsx` | prawy dolny róg: [„Wróć”](#przejście-do-obszaru) po skoku oraz panel z procentem i przyciskami [przybliżania](#przybliżanie) |
 | `src/Components/PrzyciskObrazu.tsx`, `UpuszczanieObrazow.tsx`, `KartaWysylania.tsx` | [dodawanie obrazu](#obrazy): przycisk z wyborem pliku, przeciąganie nad stronę i karta z postępem |
@@ -50,7 +50,6 @@ Czego jeszcze nie ma, choć widać to na ekranie albo w kodzie:
 
 - **Zapisu niewysłanych zmian w przeglądarce.** Zmiany bez potwierdzenia serwera żyją tylko w otwartej karcie: przepadają po jej
   zamknięciu lub odświeżeniu i gdy [zaloguje się ktoś inny](#zmiany-po-wyjściu-z-tablicy). Wygaśnięcie sesji przeżywają.
-- **Działania przycisku „Tekst”.** Jest wyłączony, więc klawisz Tab go pomija.
 
 ## Logowanie
 
@@ -268,8 +267,8 @@ usuwa najwyżej 1000 elementów, bo tyle mieści wiadomość, a pozostałe zosta
 
 ### Zaznaczanie
 
-Narzędzie `narzedzia/zaznaczanie.ts` nie sprawdza rodzaju elementu: korzysta tylko z jego
-[wspólnych funkcji](#nowy-rodzaj-elementu). Poza [zmianą rozmiaru](#zmiana-rozmiaru) Shift liczy się z chwili naciśnięcia,
+Narzędzie `narzedzia/zaznaczanie.ts` korzysta tylko ze [wspólnych funkcji](#nowy-rodzaj-elementu) elementów. O rodzaj pyta w jednym
+miejscu: podwójne kliknięcie otwiera [tekst](#tekst) do poprawy. Poza [zmianą rozmiaru](#zmiana-rozmiaru) Shift liczy się z chwili naciśnięcia,
 a ruch do 5 px to jeszcze kliknięcie, żeby drżenie ręki nie ruszało elementu. To ten sam próg, co przy
 [kliknięciu, które coś zamyka](#kliknięcie-które-coś-zamyka).
 
@@ -467,6 +466,37 @@ Plikami w pamięci zarządza `src/tablica/bitmapy.ts`. Zanim plik się pobierze,
 - [Polityka treści](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#ochrona) nie pozwala na `blob:`
   w `<img>`, dlatego obraz powstaje przez `createImageBitmap`.
 
+### Tekst
+
+Element „tekst” ([PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#tekst)) powstaje i zmienia się
+w polu nad płótnem. Litery rysuje zawsze płótno, także w trakcie pisania, funkcją z `src/tablica/pismo.ts`. Pole ma litery
+przezroczyste: daje tylko karetkę, zaznaczanie, podpowiedź i klawiaturę telefonu. Dlatego po zakończeniu nic nie skacze,
+a wpisany HTML nie trafia na stronę.
+
+| Miejsce w `src/tablica/` | Za co odpowiada |
+|---|---|
+| `narzedzia/tekst.ts` | co otwiera kliknięcie: nowe pole albo tekst, w który trafiono |
+| `pisanie.ts` | kiedy pole jest otwarte i jaka zmiana z niego wychodzi |
+| `edytor/` | pole (`pole.ts`), pomiar liter i karetki, oczyszczanie wpisanego tekstu, wolne miejsce dla karetki |
+| `czcionka.ts` | pobieranie Open Sans z własnego adresu |
+
+- **Folder `edytor/` i czcionka** nie są w kodzie, który pobiera każdy. Przychodzą po wybraniu „Tekst” albo zaznaczeniu
+  tekstu, a sama czcionka także wtedy, gdy na ekranie jest tekst. Do tego czasu tekstów nie widać, a gdy czcionki nie da się
+  pobrać, rysują się krojem zapasowym. Kliknięcie przed końcem wczytywania otwiera pole, gdy tylko się da, chyba że osoba
+  zdąży nacisnąć gdzie indziej. Po nieudanym następne kliknięcie próbuje jeszcze raz.
+- **Pisanie kończy** wyjście z pola: kliknięcie obok, Escape, Tab albo inny przycisk. Przełączenie na inne okno nim nie jest.
+  Wyjście z tablicy najpierw zapisuje tekst. Zamknięcie lub odświeżenie karty w trakcie pisania go gubi.
+- **Na tablicę trafia** najwyżej jedna zmiana. Nietknięty tekst nic nie wysyła, a sama spacja i puste wiersze liczą się jako
+  pusty: nowy znika, a poprawiany jest usuwany.
+- **Gdy ktoś w tym czasie** przesunie poprawiany tekst, pole idzie za nim. Gdy go usunie, napisana treść zapisuje się jako
+  nowy element.
+- **Skróty** w polu należą do niego, więc „Cofnij” i „Ponów” są wtedy niedostępne. Kółko nad polem rusza tablicę.
+- **Karetka** nie chowa się pod panelami ani klawiaturą telefonu: `wolneMiejsce.ts` liczy, o ile przesunąć tablicę. Po zamknięciu
+  klawiatury widok zostaje.
+- **Litery pola** mają co najmniej 16 px, bo przy mniejszych iOS przybliża stronę. Mniejsze powstają przez skalowanie pola,
+  a zmienna CSS `--skala` utrzymuje stałą grubość ramki.
+- **Szerokość** liter mierzy się zawsze w jednej wielkości i skaluje, więc nie zależy od przybliżenia.
+
 ### Laser
 
 Przycisk „Laser” ma pod ikoną pasek w kolorze osoby. Narzędzie `narzedzia/laser.ts` niczego na tablicy nie zmienia: podaje punkty, a `slady.ts` składa z nich świecące linie
@@ -486,7 +516,7 @@ odświeżeniu nic nie zostaje.
 ### Cofnij i ponów
 
 `src/tablica/historia.ts` pamięta działania z otwartej karty, bez limitu i tylko do odświeżenia strony. Działanie to jedna
-kreska, kształt lub strzałka, jeden ruch gumką, jedno przesunięcie, zmiana rozmiaru, końca lub grotów, usunięcie,
+kreska, kształt lub strzałka, jeden napisany albo poprawiony tekst, jeden ruch gumką, jedno przesunięcie, zmiana rozmiaru, końca lub grotów, usunięcie,
 przeniesienie na wierzch lub pod spód, wklejenie albo powielenie. Zanim je wykona, pyta `Elementy` o listę odwrotną,
 a cofnięcie wysyła ją jak każdą inną zmianę.
 Dlatego historia nie zna rodzajów elementów, a cofnięcie widzą wszyscy.
@@ -521,8 +551,8 @@ Dlatego historia nie zna rodzajów elementów, a cofnięcie widzą wszyscy.
 
 ### Kliknięcie, które coś zamyka
 
-Gdy w chwili naciśnięcia płótna otwarty jest [panel rysowania lub kształtów](#panel-rysowania) albo fokus ma pole do pisania (dziś
-[nazwa tablicy](#nazwa-tablicy)), samo kliknięcie tylko je zamyka. Narzędzie rusza dopiero, gdy wskaźnik odejdzie dalej niż
+Gdy w chwili naciśnięcia płótna otwarty jest [panel rysowania lub kształtów](#panel-rysowania) albo fokus ma pole do pisania
+([nazwa tablicy](#nazwa-tablicy) lub [tekst](#tekst)), samo kliknięcie tylko je zamyka. Narzędzie rusza dopiero, gdy wskaźnik odejdzie dalej niż
 5 px ekranu, i dostaje wtedy cały ruch od miejsca naciśnięcia. Narzędzia i gesty, które przesuwają widok, działają od razu.
 
 O tym, co jest otwarte nad płótnem, wie ekran: `wskaznik.ts` pyta go przez `zamknijOtwarte`, a ekran w tej samej funkcji
@@ -619,11 +649,11 @@ pięć funkcji opisanych w `rodzaje/rodzaj.ts`:
 
 | Funkcja | Co robi |
 |---|---|
-| `narysuj` | rysuje element na płótnie. Dostaje też obszar, poza którym nic nie będzie widać, i dostęp do [gotowych bitmap](#pokazywanie). |
+| `narysuj` | rysuje element na płótnie. Dostaje też obszar, poza którym nic nie będzie widać, i `Zasoby`, czyli to, co trzeba najpierw pobrać: [bitmapy](#pokazywanie) i [czcionkę](#tekst). |
 | `obrys` | podaje prostokąt, w którym element się mieści, razem z grubością linii. Poza nim nic nie może zostać narysowane, bo zostałby ślad po usunięciu. |
 | `trafiony` | mówi, czy element leży nie dalej od punktu niż podany promień |
 | `przesun` | zwraca element w nowym miejscu, bez zmieniania starego |
-| `skaluj` | zwraca element ze skalowanym położeniem i wymiarami, ale z tą samą grubością linii |
+| `skaluj` | zwraca element ze skalowanym położeniem i wymiarami, ale z tą samą grubością linii. W tekście skalują się też litery. |
 
 Rodzaj, którego nie wolno zniekształcić, ma też znacznik `trzymaProporcje`, a rodzaj będący prostą linią `konce`: zaznaczony sam
 dostaje wtedy [uchwyty na końcach](#końce-linii-i-strzałki) zamiast ramki.
