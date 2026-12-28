@@ -84,7 +84,9 @@ Odpowiedzi i limity opisuje [PROTOKOL.md](https://github.com/Jacko0b/KredaServer
   zdjęcia, też strumieniem. W pamięci nie ma więc nigdy całego obrazu, choćby wysyłających było wielu.
 - Miejsce na dysku jest zarezerwowane od początku wysyłania. Żeby jedna osoba nie zajęła całego wysyłaniami, które stoją
   w połowie, ma limit wysyłań naraz, a po minucie serwer przerywa każde żądanie.
-- Wysyłanie korzysta z tego samego kontekstu co rozmowa na żywo (`konta.DopokiMaPrawo`), więc osoba usunięta w trakcie nie doda
+- Obraz, który osoba ma już na innej tablicy, dochodzi samym wpisem w bazie. Zapytanie zaczyna od jej tablic, więc czas
+  odpowiedzi nie zdradza, że plik leży na cudzej.
+- Dodawanie obrazu korzysta z tego samego kontekstu co rozmowa na żywo (`konta.DopokiMaPrawo`), więc osoba usunięta w trakcie nie doda
   już obrazu.
 
 ## Dziennik
