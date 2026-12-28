@@ -416,8 +416,8 @@ Rodzaj ma `trzymaProporcje`, więc zaznaczenie z obrazem zawsze zmienia rozmiar 
 Przycisk „Obraz”, przeciągnięcie pliku nad stronę i Ctrl+V prowadzą do tej samej kolejki, `src/obrazy/dodawanie.ts`. Ekran od
 razu przechodzi na zaznaczanie, a tablicy można w tym czasie normalnie używać. Każdy plik przechodzi po kolei:
 
-1. **Sprawdzenie i oczyszczenie** (`przygotowanie.ts`, `metadane.ts`): rozmiar, format po zawartości, dekodowanie i liczba
-   pikseli. Zły plik nie jest wysyłany.
+1. **Przygotowanie** (`przygotowanie.ts`): format po zawartości, dekodowanie, [zmniejszenie zdjęcia](#zmniejszanie) albo
+   wycięcie [metadanych](#metadane) i limit rozmiaru gotowego pliku. Zły plik nie jest wysyłany.
 2. **Wysłanie** (`src/polaczenie/obrazy.ts`), chyba że `HEAD` mówi, że tablica już go ma. Postęp to prawdziwie wysłane bajty,
    dlatego używamy tu `XMLHttpRequest`: `fetch` ich nie podaje.
 3. **Wstawienie** dopiero po przyjęciu pliku przez serwer, jako zwykłe `dodaj` z własnym „Cofnij”. Miejsce i rozmiar liczy
@@ -425,14 +425,27 @@ razu przechodzi na zaznaczanie, a tablicy można w tym czasie normalnie używać
    i wysokości ekranu. Następne z kilku plików leżą po 24 px dalej. Nowy obraz jest zaznaczony, chyba że osoba wzięła
    w tym czasie inne narzędzie albo coś przeciąga.
 
-- **Metadane** nie opuszczają przeglądarki. Z pliku JPEG, PNG i WebP zostaje tylko to, od czego zależy wygląd, a z EXIF sam obrót.
-  Znika też to, co telefon dopisuje za końcem zdjęcia, na przykład film. Bajty są wycinane, a zdjęcie nie zapisuje się od nowa, więc
-  nie traci jakości, a ten sam plik zawsze ma ten sam skrót. GIF idzie bez zmian.
 - **Błąd** jednego pliku nie zatrzymuje następnych, ale brak połączenia kończy kolejkę. Zdania są w `zdania.ts`; tylko powód
   odmowy 422 podaje serwer. O braku sesji i dostępu mówią całe ekrany.
 - **„Anuluj” i wyjście z tablicy** przerywają obecny plik i porzucają następne.
 - Przy otwartym oknie dialogowym przeciągnięty plik nie jest dodawany, ale strona i tak go przyjmuje, bo inaczej przeglądarka
   otworzyłaby go zamiast tablicy.
+
+#### Zmniejszanie
+
+Obraz o dłuższym boku ponad 2560 px jest zapisywany od nowa w tym samym formacie, już obrócony i z tym bokiem równym
+2560 px. PNG i WebP zachowują przezroczystość. Limit 10 MB dotyczy tego, co wyjdzie, więc większe zdjęcie też się dodaje.
+Mniejsze obrazy nie są zapisywane od nowa, więc nie tracą jakości. GIF idzie zawsze bez zmian, bo straciłby animację;
+animowany PNG i WebP ponad 2560 px zostają z jedną klatką, tą, którą i tak pokazuje tablica.
+
+Przeliczanie pikseli i zapis robi osobny wątek (`zmniejszanie.worker.ts`), który dostaje zdekodowaną bitmapę: w wątku strony
+zatrzymywałyby rysowanie na ułamek sekundy.
+
+#### Metadane
+
+Dane o zdjęciu nie opuszczają przeglądarki. Zmniejszony plik ma same piksele. Z obrazu JPEG, PNG i WebP, który nie jest
+zmniejszany, zostaje tylko to, od czego zależy wygląd, a z EXIF sam obrót (`metadane.ts`). Znika też to, co telefon dopisuje
+za końcem zdjęcia, na przykład film. Bajty są wycinane, więc ten sam plik zawsze ma ten sam skrót.
 
 #### Pokazywanie
 
