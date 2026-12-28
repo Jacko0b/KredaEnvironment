@@ -38,9 +38,9 @@ Przeglądarka trzyma tylko ciasteczko z kluczem sesji.
 
 Kształt elementu i listy zmian opisuje [PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#elementy-i-zmiany).
 Baza zna z wyglądu tylko `x` i `y`, czyli punkt początkowy, który ma każdy rodzaj: przesunięcie zmienia go razem z kolumnami
-położenia, jednym poleceniem. Do reszty zagląda tylko przy [przypięciach](#przypięcia-strzałek), więc nowy rodzaj elementu nie wymaga
-zmiany tabel elementów. Skrót
-obrazu dostaje osobno i przed zapisem sprawdza w tabeli `pliki`, czy ten obraz jest na tej tablicy.
+położenia, jednym poleceniem. Do reszty zagląda tylko przy [przypięciach](#przypięcia-strzałek), więc nowy rodzaj elementu
+nie wymaga zmiany tabel elementów. Skrót obrazu dostaje osobno i przed zapisem sprawdza w tabeli `pliki`, czy ten obraz jest
+na tej tablicy.
 
 Listy zmian zapisuje jedna gorutyna, wspólna dla wszystkich tablic. Łączy te, które akurat czekają, w jedną transakcję,
 a błędną wycofuje bez ruszania pozostałych. Gdy transakcja skasowała lub zmieniła już tyle wpisów w kawałkach, ile wynosi
