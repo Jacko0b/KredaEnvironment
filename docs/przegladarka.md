@@ -489,7 +489,8 @@ a wpisany HTML nie trafia na stronę.
 - **Na tablicę trafia** najwyżej jedna zmiana. Nietknięty tekst nic nie wysyła, a sama spacja i puste wiersze liczą się jako
   pusty: nowy znika, a poprawiany jest usuwany.
 - **Gdy ktoś w tym czasie** przesunie poprawiany tekst, pole idzie za nim. Gdy go usunie, napisana treść zapisuje się jako
-  nowy element.
+  nowy element. O usunięciu mówią `Elementy`, a gdy karta je przegapiła, serwer odrzuca poprawkę i dopiero wtedy powstaje
+  nowy element. Tekst tylko zapomniany po odjechaniu daleko zmienia się zwyczajnie i da się to cofnąć.
 - **Skróty** w polu należą do niego, więc „Cofnij” i „Ponów” są wtedy niedostępne. Kółko nad polem rusza tablicę.
 - **Karetka** nie chowa się pod panelami ani klawiaturą telefonu: `wolneMiejsce.ts` liczy, o ile przesunąć tablicę. Po zamknięciu
   klawiatury widok zostaje.
