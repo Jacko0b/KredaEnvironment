@@ -25,6 +25,7 @@ W bazie są tabele:
 | `kawalki` | który element jest w którym kawałku i ślady tych, które odeszły |
 | `przypiecia` | który koniec której strzałki leży na obrysie którego elementu i w jakim jego miejscu |
 | `pliki` | na której tablicy jest który obraz, jego typ i rozmiar |
+| `oryginaly` | z którego oryginału każda osoba zrobiła który plik |
 | `miejsce_plikow` | jedna liczba: ile bajtów zajmują razem wszystkie obrazy |
 | `listy` | identyfikatory zapisanych list zmian i wersje, które dostały |
 | `migracje` | nazwy plików SQL, które ta baza już wykonała |
@@ -83,6 +84,10 @@ Plik obrazu leży w `obrazy/` pod nazwą równą skrótowi SHA-256 swojej treśc
 miejsce raz. Tabela `pliki` ma wtedy po jednym wierszu na tablicę. Limity i powody odmowy są
 w [PROTOKOL.md](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#obrazy).
 
+Tabela `oryginaly` pozwala tej samej osobie [nie wysyłać drugi raz](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#obrazy)
+zdjęcia, które inna przeglądarka zmniejszyła do innych bajtów. Dostęp i tak wynika tylko z tabel `pliki` i `czlonkowie`. Każda osoba
+ma najwyżej jeden wpis na plik, więc tabela nie urośnie bez końca.
+
 Zajęte miejsce to jedna liczba w tabeli `miejsce_plikow`. Rośnie w tej samej transakcji, w której powstaje pierwszy wpis
 o danym pliku, więc sprawdzenie limitu trwa tyle samo przy każdej liczbie obrazów.
 
@@ -106,4 +111,4 @@ nowych opisuje [README serwera](https://github.com/Jacko0b/KredaServer/blob/rozw
 ## Plan
 
 - Kasowanie obrazów, których nie pokazuje już żaden element. Dziś zostają na dysku i liczą się do limitu 5 GB.
-  Kasowanie ostatniego wpisu o pliku musi w tej samej transakcji zmniejszyć `miejsce_plikow`.
+  Kasowanie ostatniego wpisu o pliku musi w tej samej transakcji zmniejszyć `miejsce_plikow` i skasować wpisy o nim w `oryginaly`.

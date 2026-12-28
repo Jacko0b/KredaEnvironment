@@ -441,9 +441,11 @@ Przycisk „Obraz”, przeciągnięcie pliku nad stronę i Ctrl+V prowadzą do t
 razu przechodzi na zaznaczanie, a tablicy można w tym czasie normalnie używać. Każdy plik przechodzi po kolei:
 
 1. **Przygotowanie** (`przygotowanie.ts`): format po zawartości, dekodowanie, [zmniejszenie zdjęcia](#zmniejszanie) albo
-   wycięcie [metadanych](#metadane) i limit rozmiaru gotowego pliku. Zły plik nie jest wysyłany.
-2. **Wysłanie** (`src/polaczenie/obrazy.ts`), chyba że `HEAD` mówi, że tablica już go ma. Postęp to prawdziwie wysłane bajty,
-   dlatego używamy tu `XMLHttpRequest`: `fetch` ich nie podaje.
+   wycięcie [metadanych](#metadane), limit rozmiaru gotowego pliku i skrót. Zły plik nie jest wysyłany.
+2. **Wysłanie** (`src/polaczenie/obrazy.ts`), chyba że osoba
+   [ma go już na którejś tablicy](https://github.com/Jacko0b/KredaServer/blob/rozwoj/PROTOKOL.md#obrazy). Zmniejszone zdjęcie
+   poznajemy też po skrócie oryginału: gdy serwer wskaże plik z innej przeglądarki, pobieramy go i to on trafia na tablicę.
+   Postęp to prawdziwie wysłane bajty, dlatego używamy tu `XMLHttpRequest`: `fetch` ich nie podaje.
 3. **Wstawienie** dopiero po przyjęciu pliku przez serwer, jako zwykłe `dodaj` z własnym „Cofnij”. Miejsce i rozmiar liczy
    `src/tablica/miejsceObrazu.ts`: środek ekranu z tej chwili, piksel pliku to jednostka tablicy, ale najwyżej 60% szerokości
    i wysokości ekranu. Następne z kilku plików leżą po 24 px dalej. Nowy obraz jest zaznaczony, chyba że osoba wzięła
