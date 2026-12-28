@@ -346,6 +346,9 @@ i to, co robi z nim serwer, opisuje [protokół](https://github.com/Jacko0b/Kred
 - **Po puszczeniu** na serwer idzie sama zmiana kształtu. Strzałki dopasuje serwer, a do jego odpowiedzi robią to `Elementy`, tylko
   przy kształtach z moimi niepotwierdzonymi zmianami. Dzięki temu strzałka nie wraca na chwilę w dawne miejsce, także bez połączenia.
   Serwer przysyła dopasowaną strzałkę przed potwierdzeniem, a `Elementy` poznają po wersji, że moja starsza jej nie zastąpi.
+- **Po usunięciu kształtu** końca nie widać jako przypiętego, ale w stanach między moimi niepotwierdzonymi zmianami `Elementy` pamiętają
+  przypięcie, tak jak tabela na serwerze. Dlatego „Cofnij” przypina strzałkę z powrotem także bez połączenia. Gdy serwer zdążył już
+  potwierdzić usunięcie, przypięcie wraca dopiero z jego odpowiedzią na cofnięcie.
 - **Ruszona bez kształtu** strzałka się odpina, a „Cofnij” oddaje jej miejsce i przypięcie. Ruszona razem z nim zostaje przypięta.
 - **Kopia** jest przypięta do kopii kształtu. Skopiowana bez niego ma wolny koniec.
 
